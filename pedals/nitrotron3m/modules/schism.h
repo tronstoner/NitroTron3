@@ -287,6 +287,7 @@ class Schism : public Module {
     if (z > SCH_PLL_ZONES - 1) z = SCH_PLL_ZONES - 1;
     pll_.SetMode(SCH_PLL_FB_DIV[z], SCH_PLL_OUT_DIV[z], SCH_PLL_PC2[z], false);
     pll_.SetOutKind(SCH_PLL_OUT_KIND[z]);
+    pll_trim_ = SCH_PLL_TRIM * SCH_PLL_ZONE_GAIN[z];   // stepped with the zone
     pll_.SetLoopFilterHz(SCH_PLL_ZONE_LF_HZ[z] * exp2f(SCH_PLL_DYN_LF_OCT * (2.f * pll_dyn_ - 1.f)));
   }
 
@@ -400,7 +401,7 @@ class Schism : public Module {
       float d = (20.f * log10f(ev + 1e-9f) - SCH_PLL_DYN_DB_LO) / (SCH_PLL_DYN_DB_HI - SCH_PLL_DYN_DB_LO);
       pll_dyn_ = d < 0.f ? 0.f : (d > 1.f ? 1.f : d);
       wet = (pll_.Process(dry) * SCH_PLL_LEVEL * (ev / SCH_PLL_DYN_REF) * gate
-             + dry * SCH_PLL_CLEAN_MIX) * SCH_PLL_TRIM;
+             + dry * SCH_PLL_CLEAN_MIX) * pll_trim_;
     } else if (mid_legacy) {
       // K4 CW = gated bit-flipper, K4 CCW = tanh overdrive, noon = clean.
       if (k4_cw > 0.001f) {
@@ -571,4 +572,5 @@ float od_clean_lp_g = 0.f;
   EnvFollower pll_envf_;                 // PLL dynamics + level (MoogerFooger follower)
   float pll_env_ = 0.f, pll_gate_atk_ = 0.f, pll_gate_rel_ = 0.f;   // gate envelope
   float pll_dyn_ = 0.f;                  // dynamics 0..1 (loop filter bend)
+  float pll_trim_ = SCH_PLL_TRIM;        // SCH_PLL_TRIM x the zone's SCH_PLL_ZONE_GAIN
 };

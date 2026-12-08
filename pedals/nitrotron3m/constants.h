@@ -98,3 +98,7 @@ constexpr float SCH_PLL_DYN_LF_OCT    = 2.f;      // = MNEM_PLL_DYN_LF_OCT
 // -21.3. Zone spread ~6 dB (7 = x2 quietest, then 9 = x4, 13 = x8).
 // (0.134 = the clean level, ~8 dB too quiet; mnemonic's MNEM_PLL_OUT_TRIM 0.15.)
 constexpr float SCH_PLL_TRIM          = 0.34f;
+// Per-zone level (x SCH_PLL_TRIM), 2026-12-08: evens out the ~6 dB zone
+// spread. Each = the zone's mean offset (over Moog / Grendel / Phaser) from the
+// old drive modes' level, same host measurement as above.
+constexpr float SCH_PLL_ZONE_GAIN[SCH_PLL_ZONES] = {0.829f, 0.902f, 0.955f, 0.905f, 0.981f, 1.059f, 1.543f, 0.930f, 1.283f, 0.832f, 1.109f, 1.000f, 1.135f};
