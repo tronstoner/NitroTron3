@@ -49,7 +49,7 @@ enum : uint8_t { kTbLfo = 0, kTbAnalog = 2, kTbLofi = 3 };  // preset kind (1 wa
 // Generators: spectral (harmonic amplitudes, sine phase) or time domain (DFT at EXP_TB_TD_SIZE, as legacy). Legacy
 // recipes are reused 1:1 (explorer.h TbStageSpec maps them onto the legacy TbSpectral / TbTimeDomain cases).
 enum : uint8_t {
-  kTbgSaw = 0,     // spectral: a_h = h^-p, every h (p = 1: exactly 1 / h, the raw saw; p = EXP_TB_FUZZ_EXP: fuzz reed)
+  kTbgSaw = 0,     // spectral: a_h = h^-p, every h (p = 1: exactly 1 / h, the raw saw; p = EXP_TB_FUZZ_EXP: fuzz reed, legacy)
   kTbgOdd,         // spectral: a_h = h^-p, odd h only (p = 1: exactly 1 / h, the raw square)
   kTbgList,        // spectral: the harmonic list {h, a} (list / n)
   kTbgHarmonium,   // spectral: legacy SOFT B 1 (EXP_TB_HARMONIUM_*)
@@ -132,9 +132,6 @@ constexpr ExpTbStage EXP_TB_ST_VOCAL[]  = { { 0.f, kTbgVocal, 0.f, nullptr, 0, 1
 constexpr ExpTbStage EXP_TB_ST_WOOD[]   = { { 0.f,  kTbgList, 0.f, EXP_TB_L(EXP_TB_W_CLARINET), 1.f },
                                             { .5f,  kTbgList, 0.f, EXP_TB_L(EXP_TB_W_MARIMBA), 1.f },
                                             { 1.f,  kTbgList, 0.f, EXP_TB_L(EXP_TB_W_BASSBELL), 1.f } };
-constexpr ExpTbStage EXP_TB_ST_REED[]   = { { 0.f,  kTbgList, 0.f, EXP_TB_L(EXP_TB_W_CLARINET), 1.f },
-                                            { .5f,  kTbgOboe, 0.f, nullptr, 0, 1.f },
-                                            { 1.f,  kTbgSaw,  EXP_TB_FUZZ_EXP, nullptr, 0, 1.f } };
 constexpr ExpTbStage EXP_TB_ST_BRASS[]  = { { 0.f,  kTbgHarmonium, 0.f,  nullptr, 0, 1.f },
                                             { .2f,  kTbgBrass,     4.f,  nullptr, 0, 1.f },
                                             { .8f,  kTbgBrass,     12.f, nullptr, 0, 1.f },
@@ -191,7 +188,6 @@ constexpr ExpTbPreset EXP_TB_PRESETS[EXP_TB_BANK_N] = {
   { "SYNC",   kTbLfo,    16, EXP_TB_S(EXP_TB_ST_SYNC),   true,  true,  EXP_TB_I16_SCALE_WIDE, -1, EXP_TB_MOD(.276f, .7f, .94f, .7f, .268f, 0.f, 12.f, 20.f, .644f, true, 0.f, false, false, false) },
   { "VOCAL",  kTbLfo,    16, EXP_TB_S(EXP_TB_ST_VOCAL),  false, false, EXP_TB_I16_SCALE,      -1, EXP_TB_MOD(.146f, 0.f, 0.f, .7f, .241f, 0.f, 20.f, 20.f, .393f, true, 0.f, false, false, false) },
   { "WOOD",   kTbLfo,    16, EXP_TB_S(EXP_TB_ST_WOOD),   true,  true,  EXP_TB_I16_SCALE_WIDE, -1, EXP_TB_MOD(.108f, 0.f, 0.f, .7f, .23f, 25.f, 20.f, 20.f, .338f, true, 25.f, false, true, false) },
-  { "REED",   kTbLfo,    16, EXP_TB_S(EXP_TB_ST_REED),   true,  true,  EXP_TB_I16_SCALE_WIDE, -1, EXP_TB_MOD(0.f, 0.f, 0.f, .7f, 0.f, 0.f, 20.f, 20.f, 1.f, true, 0.f, false, false, false) },
   { "BRASS",  kTbLfo,    16, EXP_TB_S(EXP_TB_ST_BRASS),  true,  true,  EXP_TB_I16_SCALE_WIDE, -1, EXP_TB_MOD(.55f, 0.f, 0.f, .7f, .399f, 0.f, 20.f, 20.f, 1.f, true, 0.f, false, false, false) },
   { "ORGAN",  kTbLfo,    36, EXP_TB_S(EXP_TB_ST_ORGAN),  true,  true,  EXP_TB_I16_SCALE_WIDE, -1, EXP_TB_MOD(.06f, 0.f, 0.f, 1.5f, .245f, 20.f, 30.f, 30.f, .125f, true, 0.f, false, false, false) },
   { "PPG",    kTbLfo,    16, EXP_TB_S(EXP_TB_ST_PPG),    true,  true,  EXP_TB_I16_SCALE_WIDE, -1, EXP_TB_MOD(.15f, 0.f, 0.f, .7f, .613f, 0.f, 20.f, 20.f, .3f, true, 0.f, false, true, false) },
@@ -270,12 +266,11 @@ constexpr bool ExpTbStrEq(const char* a, const char* b) {
   X(3, SYNC)                  \
   X(4, VOCAL)                 \
   X(5, WOOD)                  \
-  X(6, REED)                  \
-  X(7, BRASS)                 \
-  X(8, ORGAN)                 \
-  X(9, PPG)                   \
-  X(10, METAL)                \
-  X(11, LOFI)
+  X(6, BRASS)                 \
+  X(7, ORGAN)                 \
+  X(8, PPG)                   \
+  X(9, METAL)                 \
+  X(10, LOFI)
 #define EXP_TB_MOD_DECLARE(Z, N)                                                                      \
   static_assert(ExpTbStrEq(EXP_TB_PRESETS[Z].name, #N), "EXP_TB_PRESET_MODS: name / index mismatch"); \
   TUNABLE(float, EXP_TB_##N##_TIMBRE, EXP_TB_PRESETS[Z].mod.timbre);                                  \
@@ -293,7 +288,7 @@ constexpr bool ExpTbStrEq(const char* a, const char* b) {
   TUNABLE(bool, EXP_TB_##N##_LOFI, EXP_TB_PRESETS[Z].mod.lofi);                                      \
   TUNABLE(bool, EXP_TB_##N##_LAND, EXP_TB_PRESETS[Z].mod.land);
 EXP_TB_PRESET_MODS(EXP_TB_MOD_DECLARE)
-static_assert(EXP_TB_BANK_N == 12, "EXP_TB_PRESET_MODS lists 12 presets");
+static_assert(EXP_TB_BANK_N == 11, "EXP_TB_PRESET_MODS lists 11 presets");
 // The current values of every preset's MOD tunables (explorer.h: Init, and DIAG TunableRefresh after a set).
 inline void ExpTbModRead(ExpTbMod* out) {
 #define EXP_TB_MOD_READ(Z, N)                                                                             \
