@@ -7,14 +7,15 @@
 // directions), but each mode is a Module:
 //
 //   A  bordun   modules/bordun.h   NitroTron3 Mode A, carved verbatim
-//   B  sprawl   modules/sprawl.h   NitroTron3 Mode B, carved verbatim
+//   B  explorer pedals/nitrolab/modules/explorer.h (as is), DEFAULT since
+//               2026-12-08 (the current Armitage model)
+//      — or —   sprawl   modules/sprawl.h   NitroTron3 Mode B, carved verbatim,
+//                                  build flag NT3M_SLOT_B=sprawl
 //      — or —   armitage           pedals/nitrolab/modules/armitage.h (as is),
-//                                  build flag NT3M_SLOT_B=armitage
-//      — or —   explorer           pedals/nitrolab/modules/explorer.h (as is),
-//                                  build flag NT3M_SLOT_B=explorer
+//                                  build flag NT3M_SLOT_B=armitage (old)
 //   C  schism   modules/schism.h   NitroTron3 Mode C, carved verbatim
 //
-// Build: `make PEDAL=nitrotron3m [NT3M_SLOT_B=sprawl|armitage]
+// Build: `make PEDAL=nitrotron3m [NT3M_SLOT_B=explorer|sprawl|armitage]
 //         [INSTRUMENT=bass|guitar] [DIAG=1]`.
 //
 // The shell around the modules:

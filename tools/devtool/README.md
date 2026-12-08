@@ -101,7 +101,7 @@ from the pedal) and `terr` (a `T ERR` line).
 ## Flash flow (only on a click, one at a time)
 
 1. `make <args> -j<cpus>` with the Taskfile `*-debug` arguments
-   (`PEDAL=<p> DIAG=1`; nitrotron3m adds `NT3M_SLOT_B=sprawl INSTRUMENT=bass`).
+   (`PEDAL=<p> DIAG=1`; nitrotron3m adds `NT3M_SLOT_B=explorer INSTRUMENT=bass`).
 2. If a pedal is on the serial port: send `dfu`. A DIAG firmware answers
    `DFU entering bootloader` and jumps to the Daisy bootloader.
    No pedal, or no DFU device after 15 s: the page asks for the

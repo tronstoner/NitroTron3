@@ -87,7 +87,7 @@ KEEPALIVE_S = 15.0
 PEDALS = collections.OrderedDict([
     ("nitrolab", ["PEDAL=nitrolab", "DIAG=1"]),
     ("chronotron3", ["PEDAL=chronotron3", "DIAG=1"]),
-    ("nitrotron3m", ["PEDAL=nitrotron3m", "NT3M_SLOT_B=sprawl", "INSTRUMENT=bass", "DIAG=1"]),
+    ("nitrotron3m", ["PEDAL=nitrotron3m", "NT3M_SLOT_B=explorer", "INSTRUMENT=bass", "DIAG=1"]),
 ])
 DEFAULT_PEDAL = "nitrolab"
 DFU_ID = "0483:df11"      # Daisy bootloader (libDaisy core/Makefile DAISY_PID)
@@ -1745,7 +1745,7 @@ def selftest():
     pedal["dfu"] = True
     check(has("flash", lambda d: d.get("state") == "done" and d.get("pedal") == "nitrotron3m"),
           "flash without pedal: done after DFU appears")
-    check(calls and calls[0][:4] == ["PEDAL=nitrotron3m", "NT3M_SLOT_B=sprawl", "INSTRUMENT=bass",
+    check(calls and calls[0][:4] == ["PEDAL=nitrotron3m", "NT3M_SLOT_B=explorer", "INSTRUMENT=bass",
                                      "DIAG=1"], "nitrotron3m: INSTRUMENT + NT3M_SLOT_B on make")
 
     # 6) a reconnecting page gets the backlog

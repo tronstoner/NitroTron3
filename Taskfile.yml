@@ -85,27 +85,30 @@ tasks:
   # NT3M_SLOT_B go on EVERY make call, or the profile stamp wipes build/ and the
   # flash step rebuilds another profile. Guitar: `task flash-nitrotron3m INSTRUMENT=guitar`.
   build-nitrotron3m:
-    desc: Build NitroTron3m (slot B = sprawl; INSTRUMENT=bass|guitar, default bass)
+    desc: Build NitroTron3m (slot B = explorer; SLOT=sprawl for Mode B; INSTRUMENT=bass|guitar, default bass)
     vars:
       INSTRUMENT: '{{.INSTRUMENT | default "bass"}}'
+      SLOT: '{{.SLOT | default "explorer"}}'
     cmds:
-      - make PEDAL=nitrotron3m NT3M_SLOT_B=sprawl INSTRUMENT={{.INSTRUMENT}}
+      - make PEDAL=nitrotron3m NT3M_SLOT_B={{.SLOT}} INSTRUMENT={{.INSTRUMENT}}
 
   flash-nitrotron3m:
-    desc: Build + flash NitroTron3m (slot B = sprawl) via DFU (INSTRUMENT=bass|guitar, default bass)
+    desc: Build + flash NitroTron3m (slot B = explorer; SLOT=sprawl for Mode B) via DFU (INSTRUMENT=bass|guitar, default bass)
     vars:
       INSTRUMENT: '{{.INSTRUMENT | default "bass"}}'
+      SLOT: '{{.SLOT | default "explorer"}}'
     cmds:
-      - make PEDAL=nitrotron3m NT3M_SLOT_B=sprawl INSTRUMENT={{.INSTRUMENT}}
-      - make PEDAL=nitrotron3m NT3M_SLOT_B=sprawl INSTRUMENT={{.INSTRUMENT}} program-dfu
+      - make PEDAL=nitrotron3m NT3M_SLOT_B={{.SLOT}} INSTRUMENT={{.INSTRUMENT}}
+      - make PEDAL=nitrotron3m NT3M_SLOT_B={{.SLOT}} INSTRUMENT={{.INSTRUMENT}} program-dfu
 
   flash-nitrotron3m-debug:
-    desc: Build + flash the NitroTron3m DIAG firmware (slot B = sprawl) via DFU (read with `task log`; INSTRUMENT=bass|guitar)
+    desc: Build + flash the NitroTron3m DIAG firmware (slot B = explorer; SLOT=sprawl for Mode B) via DFU (read with `task log`; INSTRUMENT=bass|guitar)
     vars:
       INSTRUMENT: '{{.INSTRUMENT | default "bass"}}'
+      SLOT: '{{.SLOT | default "explorer"}}'
     cmds:
-      - make PEDAL=nitrotron3m NT3M_SLOT_B=sprawl INSTRUMENT={{.INSTRUMENT}} DIAG=1
-      - make PEDAL=nitrotron3m NT3M_SLOT_B=sprawl INSTRUMENT={{.INSTRUMENT}} DIAG=1 program-dfu
+      - make PEDAL=nitrotron3m NT3M_SLOT_B={{.SLOT}} INSTRUMENT={{.INSTRUMENT}} DIAG=1
+      - make PEDAL=nitrotron3m NT3M_SLOT_B={{.SLOT}} INSTRUMENT={{.INSTRUMENT}} DIAG=1 program-dfu
 
   flash-nitrotron3m-armitage:
     desc: Build + flash NitroTron3m with armitage in slot B via DFU (INSTRUMENT=bass|guitar, default bass)

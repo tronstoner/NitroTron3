@@ -57,12 +57,12 @@ C_DEFS += -DDIAG_GIT_HASH='"$(DIAG_GIT)"' -DDIAG_BUILD_TIME='"$(DIAG_TIME)"'
 BUILD_PROFILE := $(BUILD_PROFILE)-$(DIAG_GIT)
 endif
 
-# NitroTron3m (PEDAL=nitrotron3m) slot-B module: `NT3M_SLOT_B=sprawl` (default,
-# NitroTron3 Mode B), `NT3M_SLOT_B=armitage` (pedals/nitrolab/modules/armitage.h)
-# or `NT3M_SLOT_B=explorer` (pedals/nitrolab/modules/explorer.h).
+# NitroTron3m (PEDAL=nitrotron3m) slot-B module (SW3 MID): `NT3M_SLOT_B=explorer` (default since
+# 2026-12-08: pedals/nitrolab/modules/explorer.h, the current Armitage model), `NT3M_SLOT_B=sprawl`
+# (NitroTron3 Mode B) or `NT3M_SLOT_B=armitage` (pedals/nitrolab/modules/armitage.h, old).
 # Part of BUILD_PROFILE for that pedal only, so switching it forces the full
 # rebuild; other pedals' profile string is unchanged.
-NT3M_SLOT_B ?= sprawl
+NT3M_SLOT_B ?= explorer
 ifeq ($(PEDAL),nitrotron3m)
 ifeq ($(NT3M_SLOT_B),armitage)
 C_DEFS += -DNT3M_SLOT_B_ARMITAGE
