@@ -89,11 +89,12 @@ constexpr float SCH_PLL_DYN_DB_LO     = -50.f;    // = MNEM_PLL_DYN_DB_LO
 constexpr float SCH_PLL_DYN_DB_HI     = -20.f;    // = MNEM_PLL_DYN_DB_HI
 constexpr float SCH_PLL_DYN_REF       = 0.01f;    // = MNEM_PLL_DYN_REF
 constexpr float SCH_PLL_DYN_LF_OCT    = 2.f;      // = MNEM_PLL_DYN_LF_OCT
-// Fixed level trim on the stage output: a played note through the PLL ~ the
-// clean level (as the other SW1 stages at noon). Measured on the host with the
-// A/B harness's Karplus-Strong bass performance: RMS(dry) / RMS(PLL stage),
-// geometric mean over the 13 zones (2026-12-08: 0.134 = -17.4 dB; per zone
-// -18.2 .. -13.6 dB, zones 7 (x2) / 9 (x4) / 13 (x8) the quietest = after the
-// trim they sit 1-4.5 dB under the clean level, the rest within 1 dB of it).
-// (Mnemonic's own MNEM_PLL_OUT_TRIM is 0.15.)
-constexpr float SCH_PLL_TRIM          = 0.134f;
+// Fixed level trim on the stage output: the PLL ~ the level of Schism's
+// other drive stages (2026-12-08, builder: match the distortion modes, not
+// clean). Host-measured on the whole Schism chain (K1 .7, K2 .3, K3 / K5 noon,
+// K6 full wet, A/B harness's Karplus-Strong bass performance), mean over the
+// 13 zones vs the mean of the shipping SW1 UP + MID K4 positions (noon
+// excluded): Moog -16.0 vs -17.0 dB, Grendel -19.3 vs -17.6, Phaser -21.1 vs
+// -21.3. Zone spread ~6 dB (7 = x2 quietest, then 9 = x4, 13 = x8).
+// (0.134 = the clean level, ~8 dB too quiet; mnemonic's MNEM_PLL_OUT_TRIM 0.15.)
+constexpr float SCH_PLL_TRIM          = 0.34f;
