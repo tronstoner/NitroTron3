@@ -44,3 +44,56 @@ static constexpr uint32_t NT3M_DIAG_HB_MS = 2000;
 // "note this setting" lines on NL_DIAG; their printer lives in the NitroLab
 // shell, so they stay off here in every build.
 constexpr bool NL_DIAG = false;
+
+// ---------------------------------------------------------------------------
+// Schism (Mode C) SW1 MID = PLL (2026-12-08). Replaces the shipping SW1 MID
+// (K4 CCW POG / noon clean / CW bit-flip + fuzz) in THIS build only;
+// pedals/nitrotron3 is untouched. NT3M_SCHISM_MID_LEGACY 1 = the shipping
+// SW1 MID again (the bit-exact A/B gate, tools/host/run.sh, builds that).
+#ifndef NT3M_SCHISM_MID_LEGACY
+#define NT3M_SCHISM_MID_LEGACY 0
+#endif
+// Ported from ChronoTron3 mnemonic SW2 DOWN (pedals/chronotron3/modules/
+// mnemonic_constants.h, MNEM_PLL_* SET 1, as of d495a77): the same Pll4046
+// (src/core/blocks/pll.h), front end, gate, playing-proportional level, clean
+// under the PLL and dynamics -> loop filter. Mnemonic's 15 K3 zones minus its
+// 1-based zones 2 and 14: those differed from their neighbours (3, 13) only by
+// the tempo-synced tremolo, which needs mnemonic's delay tempo (Schism has
+// none); the tremolo of zones 1 and 15 is dropped too. K4 = 13 equal stepped
+// zones, no clean noon (clean = K6). Not in the PLL path: mnemonic's
+// MNEM_PLL_OUT_TRIM (its delay-loop level) -> SCH_PLL_TRIM below.
+constexpr int   SCH_PLL_ZONES = 13;
+//  zone (1-based): 1 CLASH lazy · 2 PC2@5 · 3 SPIKES lazy · 4 CLASH frantic ·
+//  5 SPIKES frantic · 6 x5@2k · 7 x2@2k · 8 x3/2 fifth @2k · 9 x4@2k ·
+//  10 CLASH x2 lazy · 11 x7@2k · 12 x3@2k · 13 x8@2k
+constexpr int   SCH_PLL_FB_DIV[SCH_PLL_ZONES]  = {1, 1, 1, 1, 1, 5, 2, 3, 4, 2, 7, 3, 8};
+constexpr int   SCH_PLL_OUT_DIV[SCH_PLL_ZONES] = {1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1};
+constexpr bool  SCH_PLL_PC2[SCH_PLL_ZONES]     = {true, true, true, true, true, false, false, false, false, true, false, false, false};
+constexpr float SCH_PLL_ZONE_LF_HZ[SCH_PLL_ZONES] = {5.f, 5.f, 5.f, 200.f, 200.f, 2000.f, 2000.f, 2000.f, 2000.f, 5.f, 2000.f, 2000.f, 2000.f};
+constexpr int   SCH_PLL_OUT_KIND[SCH_PLL_ZONES] = {1, 0, 2, 1, 2, 0, 0, 0, 0, 1, 0, 0, 0};   // 0 VCO square, 1 CLASH, 2 SPIKES
+constexpr float SCH_PLL_VCO_MIN_HZ    = 30.f;     // = MNEM_PLL_VCO_MIN_HZ
+constexpr float SCH_PLL_VCO_CENTRE_HZ = 200.f;    // = MNEM_PLL_VCO_CENTRE_HZ
+constexpr float SCH_PLL_VCO_MAX_HZ    = 4000.f;   // = MNEM_PLL_VCO_MAX_HZ
+constexpr float SCH_PLL_TRAP_GAIN     = 3.f;      // = MNEM_PLL_TRAP_GAIN (no triangle zone; kept as mnemonic sets it)
+constexpr bool  SCH_PLL_FRONT_END     = true;     // = MNEM_PLL_FRONT_END
+constexpr float SCH_PLL_FE_HP_HZ      = 34.f;     // = MNEM_PLL_FE_HP_HZ
+constexpr float SCH_PLL_FE_LP_HZ      = 232.f;    // = MNEM_PLL_FE_LP_HZ
+constexpr float SCH_PLL_FE_LP_Q       = 0.6f;     // = MNEM_PLL_FE_LP_Q
+constexpr float SCH_PLL_OUT_HP_HZ     = 10.f;     // = MNEM_PLL_OUT_HP_HZ
+constexpr float SCH_PLL_LEVEL         = 0.1f;     // = MNEM_PLL_LEVEL
+constexpr float SCH_PLL_GATE_THR      = 0.003f;   // = MNEM_PLL_GATE_THR
+constexpr float SCH_PLL_GATE_ATK_MS   = 2.f;      // = MNEM_PLL_GATE_ATK_MS
+constexpr float SCH_PLL_GATE_REL_MS   = 30.f;     // = MNEM_PLL_GATE_REL_MS
+constexpr float SCH_PLL_CLEAN_MIX     = 1.5f;     // = MNEM_PLL_CLEAN_MIX (clean under the PLL: it adds to the note)
+constexpr float SCH_PLL_DYN_DB_LO     = -50.f;    // = MNEM_PLL_DYN_DB_LO
+constexpr float SCH_PLL_DYN_DB_HI     = -20.f;    // = MNEM_PLL_DYN_DB_HI
+constexpr float SCH_PLL_DYN_REF       = 0.01f;    // = MNEM_PLL_DYN_REF
+constexpr float SCH_PLL_DYN_LF_OCT    = 2.f;      // = MNEM_PLL_DYN_LF_OCT
+// Fixed level trim on the stage output: a played note through the PLL ~ the
+// clean level (as the other SW1 stages at noon). Measured on the host with the
+// A/B harness's Karplus-Strong bass performance: RMS(dry) / RMS(PLL stage),
+// geometric mean over the 13 zones (2026-12-08: 0.134 = -17.4 dB; per zone
+// -18.2 .. -13.6 dB, zones 7 (x2) / 9 (x4) / 13 (x8) the quietest = after the
+// trim they sit 1-4.5 dB under the clean level, the rest within 1 dB of it).
+// (Mnemonic's own MNEM_PLL_OUT_TRIM is 0.15.)
+constexpr float SCH_PLL_TRIM          = 0.134f;

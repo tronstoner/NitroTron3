@@ -87,7 +87,7 @@ if g++ $NT3M_S -o /tmp/nt3m_ab_cmp tools/host/nt3m_ab.cpp; then
   for inst in bass guitar; do
     NT3M_D=""; [ "$inst" = guitar ] && NT3M_D="-DNT3_INSTRUMENT_GUITAR"
     if g++ $NT3M_S $NT3M_D -DAB_SHIP -I pedals/nitrotron3  -o /tmp/nt3m_ab_ship tools/host/nt3m_ab.cpp \
-       && g++ $NT3M_S $NT3M_D -DAB_M  -I pedals/nitrotron3m -o /tmp/nt3m_ab_m    tools/host/nt3m_ab.cpp \
+       && g++ $NT3M_S $NT3M_D -DAB_M -DNT3M_SCHISM_MID_LEGACY=1 -I pedals/nitrotron3m -o /tmp/nt3m_ab_m    tools/host/nt3m_ab.cpp \
        && /tmp/nt3m_ab_ship /tmp/nt3m_ab_ship.f32 && /tmp/nt3m_ab_m /tmp/nt3m_ab_m.f32 \
        && /tmp/nt3m_ab_cmp /tmp/nt3m_ab_ship.f32 /tmp/nt3m_ab_m.f32; then
       echo "PASS  nt3m_ab ($inst)"

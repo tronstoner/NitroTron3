@@ -19,6 +19,12 @@
 //
 // Requires daisy.h + hothouse.h + constants.h + knob_map.h + preset_controls.h
 // + module.h + nt3_shared.h included before this file.
+//
+// SW1 MID (2026-12-08, this build only): the mnemonic PLL (see constants.h
+// SCH_PLL_*) replaces the shipping POG / bit-flip + fuzz / OD stage; K4 = 13
+// stepped PLL zones. NT3M_SCHISM_MID_LEGACY 1 = the shipping stage (A/B gate).
+
+#include "pll.h"   // core/blocks — CD4046-style PLL (SW1 MID)
 
 // ---- verbatim from pedals/nitrotron3/main.cpp:275-280 ----
 // Mode C cutoff mapping — extended low end (30 Hz) for a deeper "shut" position.
@@ -96,6 +102,14 @@ class Schism : public Module {
   od_hp_g       = 1.f - expf(-2.f * 3.14159265f * MODE_C_OD_HP_HZ / sr);
   xorfuzz_hp_g  = 1.f - expf(-2.f * 3.14159265f * MODE_C_XOR_FUZZ_RECT_HP_HZ / sr);
   od_clean_lp_g = 1.f - expf(-2.f * 3.14159265f * MODE_C_OD_CLEAN_LP_HZ / sr);
+    // ---- SW1 MID PLL (as mnemonic Init) ----
+    pll_.Init(sr, SCH_PLL_VCO_MIN_HZ, SCH_PLL_VCO_CENTRE_HZ, SCH_PLL_VCO_MAX_HZ);
+    pll_.SetTriGain(SCH_PLL_TRAP_GAIN);
+    pll_.SetFrontEnd(SCH_PLL_FRONT_END, SCH_PLL_FE_HP_HZ, SCH_PLL_FE_LP_HZ, SCH_PLL_FE_LP_Q);
+    pll_.SetOutputHighpass(SCH_PLL_OUT_HP_HZ);
+    pll_envf_.Init(sr);
+    pll_gate_atk_ = 1.f - expf(-1.f / (SCH_PLL_GATE_ATK_MS * 0.001f * sr));
+    pll_gate_rel_ = 1.f - expf(-1.f / (SCH_PLL_GATE_REL_MS * 0.001f * sr));
   }
 
   void Controls(const ControlSurface& cs,
@@ -118,6 +132,9 @@ class Schism : public Module {
     // ---- verbatim from pedals/nitrotron3/main.cpp:1240-1584 (ProcessFreqShift) ----
 
   const uint8_t drive_mode  = eb.sw1;              // 0=UP sinefold, 1=MID bitcrush, 2=DOWN pitch-tracked synth
+  // SW1 MID: the shipping stage (NT3M_SCHISM_MID_LEGACY) or the PLL (this build).
+  const bool mid_legacy = (NT3M_SCHISM_MID_LEGACY != 0) && drive_mode == 1;
+  const bool mid_pll    = (NT3M_SCHISM_MID_LEGACY == 0) && drive_mode == 1;
   const uint8_t filter_mode = eb.sw2;              // 0=UP Moog, 1=MID Grendel, 2=DOWN Phaser
   const float k1        = RemapKnob(eb.knobs[0]);
   const float k2        = RemapKnob(eb.knobs[1]);
@@ -158,7 +175,7 @@ class Schism : public Module {
   // Gain staging across the CCW travel: the pedal (TS) stage builds FIRST —
   // subtle near noon via MODE_C_OD_K4_CURVE — while the amp stage holds at unity
   // until MODE_C_OD_AMP_KNEE, then ramps in only over the TOP of the travel.
-  const float od_blend = (drive_mode == 1) ? k4_ccw : 0.f;  // raw amount: gate + comp
+  const float od_blend = (mid_legacy) ? k4_ccw : 0.f;  // raw amount: gate + comp
   const float od_ped_t = powf(od_blend, MODE_C_OD_K4_CURVE); // pedal gain ramp (curved)
   const float od_amp_t = (od_blend > MODE_C_OD_AMP_KNEE)
       ? (od_blend - MODE_C_OD_AMP_KNEE) / (1.f - MODE_C_OD_AMP_KNEE)
@@ -174,7 +191,7 @@ class Schism : public Module {
   // interpolates across the travel and is folded into the four gain targets;
   // the per-sample Smoothers de-zipper them. At noon (pog_a = 0) the targets
   // are exactly dry-passthrough, so branch entry/exit is seamless.
-  const float pog_a  = (MODE_C_POG_ENABLE && drive_mode == 1) ? k4_ccw : 0.f;
+  const float pog_a  = (MODE_C_POG_ENABLE && mid_legacy) ? k4_ccw : 0.f;
   const float pog_t1 = (pog_a >= MODE_C_POG_SEG1_END)
       ? 1.f : pog_a / MODE_C_POG_SEG1_END;
   const float pog_t2 = (pog_a <= MODE_C_POG_SEG1_END) ? 0.f
@@ -194,7 +211,7 @@ class Schism : public Module {
 
   // SW1=MID CW — XOR post-fuzz ramp: full fuzz early (by RAMP_END), riding at
   // max for the rest of the travel while K4 keeps sweeping the XOR bit.
-  const float xor_fuzz_t = (drive_mode == 1 && k4_cw > 0.f)
+  const float xor_fuzz_t = (mid_legacy && k4_cw > 0.f)
       ? ((k4_cw >= MODE_C_XOR_FUZZ_RAMP_END)
              ? 1.f : k4_cw / MODE_C_XOR_FUZZ_RAMP_END)
       : 0.f;
@@ -262,6 +279,17 @@ class Schism : public Module {
   const bool phaser_on = (filter_mode == 2);
   if (phaser_on) phaser_c.SetParams(k1, k2, k3_signed);
 
+  // SW1 MID PLL, per block (as mnemonic): K4 -> zone (13 equal stepped zones,
+  // no blending), the zone's loop filter bent by the playing's dynamics
+  // (last block's value) +-SCH_PLL_DYN_LF_OCT octaves.
+  if (mid_pll) {
+    int z = (int)(fold_amt * (float)SCH_PLL_ZONES);
+    if (z > SCH_PLL_ZONES - 1) z = SCH_PLL_ZONES - 1;
+    pll_.SetMode(SCH_PLL_FB_DIV[z], SCH_PLL_OUT_DIV[z], SCH_PLL_PC2[z], false);
+    pll_.SetOutKind(SCH_PLL_OUT_KIND[z]);
+    pll_.SetLoopFilterHz(SCH_PLL_ZONE_LF_HZ[z] * exp2f(SCH_PLL_DYN_LF_OCT * (2.f * pll_dyn_ - 1.f)));
+  }
+
   // POG pre-pass: fill the per-voice wet buffers for the whole block (the
   // filterbank runs at 8 kHz internally, so it consumes 6-sample chunks —
   // block size 48 divides evenly). Gated on SW1=MID + K4 on the CCW side:
@@ -269,7 +297,7 @@ class Schism : public Module {
   // unconditionally starved the main-loop YIN on the guitar profile (late
   // hops → glitchy, octave-hopping tracking). Entry staleness (~ms of filter
   // warmup) is masked by the voice gains smoothing up from 0.
-  if (MODE_C_POG_ENABLE && drive_mode == 1 && k4_ccw > 0.001f) {
+  if (MODE_C_POG_ENABLE && mid_legacy && k4_ccw > 0.001f) {
     polyoct_c.ProcessBlock(in[0], polyoct_sub, polyoct_up1, polyoct_up2, size);
   }
 
@@ -360,7 +388,20 @@ class Schism : public Module {
         const float shaped = Chebyshev(xd);
         wet = dry * (1.f - cbl) + shaped * cbl * MODE_C_CHEBY_COMP;
       }
-    } else if (drive_mode == 1) {
+    } else if (mid_pll) {
+      // SW1 MID PLL (as mnemonic's write path): gate = fast envelope, hard
+      // threshold; level proportional to the playing (MoogerFooger follower /
+      // DYN_REF), a little clean under it; SCH_PLL_TRIM brings the stage to the
+      // clean level. Dynamics (dB, 0..1) -> next block's loop filter.
+      const float ia = fabsf(dry);
+      pll_env_ += (ia > pll_env_ ? pll_gate_atk_ : pll_gate_rel_) * (ia - pll_env_);
+      const float gate = (pll_env_ > SCH_PLL_GATE_THR) ? 1.f : 0.f;
+      const float ev = pll_envf_.Process(dry);
+      float d = (20.f * log10f(ev + 1e-9f) - SCH_PLL_DYN_DB_LO) / (SCH_PLL_DYN_DB_HI - SCH_PLL_DYN_DB_LO);
+      pll_dyn_ = d < 0.f ? 0.f : (d > 1.f ? 1.f : d);
+      wet = (pll_.Process(dry) * SCH_PLL_LEVEL * (ev / SCH_PLL_DYN_REF) * gate
+             + dry * SCH_PLL_CLEAN_MIX) * SCH_PLL_TRIM;
+    } else if (mid_legacy) {
       // K4 CW = gated bit-flipper, K4 CCW = tanh overdrive, noon = clean.
       if (k4_cw > 0.001f) {
         wet = bitcrush_c.Process(dry, k4_cw, env_val);
@@ -524,4 +565,10 @@ float xorfuzz_hp_g = 0.f;
 bool  phaser_atk_armed = true;  // S&H attack-sync re-arm state (env hysteresis)
 float od_clean_lp_z = 0.f;  // clean-blend low-pass state
 float od_clean_lp_g = 0.f;
+
+  // SW1 MID PLL state (this build; see constants.h SCH_PLL_*).
+  Pll4046     pll_;
+  EnvFollower pll_envf_;                 // PLL dynamics + level (MoogerFooger follower)
+  float pll_env_ = 0.f, pll_gate_atk_ = 0.f, pll_gate_rel_ = 0.f;   // gate envelope
+  float pll_dyn_ = 0.f;                  // dynamics 0..1 (loop filter bend)
 };
