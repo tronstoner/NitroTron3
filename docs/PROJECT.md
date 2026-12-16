@@ -364,6 +364,7 @@ nobody will find.
 
 ### Preset system
 
+- `HARNESS_CONCEPT.md` — **current (concept).** One harness for all modules: FS1 per module, two presets per mode via both footswitches, scenes, LED rules. Preset part on trial in ChronoTron3; the rest is not built.
 - `PRESET_IMPL.md` — **current.** As-built reference for the preset system.
 - `PRESET_GLOBAL_PLAN.md` — **historical.** The per-mode → global+banks migration plan, with notes on where the implementation diverged.
 - `PROJECT.md` § Preset System — **current.** The behavioural spec (above in this file).
