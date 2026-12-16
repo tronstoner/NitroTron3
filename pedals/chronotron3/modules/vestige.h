@@ -199,6 +199,18 @@ class Vestige : public Module {
     frip_head_ = 0.f; frip_rec_ = 0.f;
   }
 
+  // Presets: the tapped T (samples) and K2 as its follow deadband holds it (T
+  // comes from that value). A free-run T belongs to its loop: not stored.
+  ModuleExtras ReadExtras() const override {
+    ModuleExtras x;
+    x.tempo = (float)tgrid_.TapPeriod();
+    x.aux   = tgrid_.KnobFollowed();
+    return x;
+  }
+  void RestoreExtras(const ModuleExtras& x, const float* knobs) override {
+    tgrid_.Restore((size_t)x.tempo, knobs[1], x.aux);
+  }
+
   // -------------------------------------------------------------------------
   // Control-rate (~10 ms). Footswitch policy, knob mapping, topology, LEDs.
   // -------------------------------------------------------------------------
@@ -4439,12 +4451,12 @@ class Vestige : public Module {
   // K2 / FS1 arbitration (sprawl's, exactly — see sprawl.h Controls): the last
   // gesture wins (Dynquapoteg::UpdatePeriod). FS1 is a DEDICATED tap (no hold
   // function), but the press is still measured the sprawl way: the DOWN-press
-  // is the timing reference, timed from the grid's own rising-edge timestamp —
+  // is the timing reference, timed from the edges' own timestamps (edge_ms) —
   // NOT FootswitchEvent::held_ms, which is 0 whenever the switch is up and
   // therefore always 0 on the falling edge.
   void UpdatePeriod(float k2_raw, float k2, const FootswitchEvent& f1) {
     uint32_t press = 0;
-    if (tgrid_.UpdatePeriod(k2_raw, k2, f1.rising, f1.falling, daisy::System::GetNow(), &press)) {
+    if (tgrid_.UpdatePeriod(k2_raw, k2, f1.rising, f1.falling, f1.edge_ms, &press)) {
       // Nothing captured on this side yet = no capture beat to show, so
       // LED1 flashes from the tap itself (the down-press that closed the
       // interval). Once a capture exists, a tap changes only the period:

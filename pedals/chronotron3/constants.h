@@ -16,6 +16,27 @@ static constexpr float CT3_SAMPLE_RATE_HZ  = 48000.f; // nominal; real value fro
 // Shell: reserved both-footswitch gesture → Daisy bootloader (DFU).
 static constexpr uint32_t CT3_BOOTLOADER_HOLD_MS = 2000;
 
+// ---------------------------------------------------------------------------
+// Presets (preset_layer.h; behaviour: docs/HARNESS_CONCEPT.md). Times in ms,
+// starting values, to be tuned by feel.
+// ---------------------------------------------------------------------------
+static constexpr uint32_t CT3_FS_PAIR_MS         = 60;    // second footswitch within this = "both"; modules get every edge this much later
+static constexpr uint32_t CT3_PRESET_LOAD_MAX_MS = 500;   // preset mode: released before this = load
+static constexpr uint32_t CT3_PRESET_SAVE_MIN_MS = 1500;  // ... released at or after this = save (in between: nothing)
+static constexpr uint32_t CT3_LED_OPEN_MS        = 80;    // preset mode open: alternating, time per side
+static constexpr uint32_t CT3_LED_LOADED_MS      = 1000;  // loaded: that side solid
+static constexpr uint32_t CT3_LED_SAVED_MS       = 2000;  // saved: that side blinks for this long ...
+static constexpr uint32_t CT3_LED_SAVED_BLINK_MS = 80;    // ... on and off for this long each
+static constexpr float    CT3_KNOB_TAKEOVER      = 0.02f; // travel that makes a stored knob live
+static constexpr uint32_t CT3_MODE_USED_MS       = 1000;  // a new mode counts as used after this (SW3 passing through MIDDLE does not)
+static constexpr int      CT3_SETTLE_TICKS       = 5;     // control ticks after start until knobs / switches are read (ADC, debounce)
+static constexpr uint32_t CT3_AUTOSAVE_IDLE_MS   = 3000;  // quiet time (no change, no footswitch) before the current sound is written
+static constexpr float    CT3_AUTOSAVE_KNOB_EPS  = 0.01f; // knob change that counts (above ADC jitter)
+// QSPI flash, two alternating copies. Offset 0 holds NitroTron3's presets, the
+// firmware starts at 0x40000.
+static constexpr uint32_t CT3_FLASH_OFFSETS[2]   = {0x10000, 0x20000};
+static constexpr uint32_t CT3_FLASH_VERSION      = 1;     // raise when the stored layout changes (old data is then dropped)
+
 // Mode slots on SW3 (UP / MIDDLE / DOWN). Order per project decision
 // (2026-07-26): A=vestige, B=mnemonic, C=sprawl (armitage's former slot).
 enum Ct3Mode {

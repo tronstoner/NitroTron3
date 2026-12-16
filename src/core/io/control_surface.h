@@ -7,6 +7,8 @@
 //   - live toggle-switch positions 0/1/2
 //   - per-footswitch EVENTS (down / rising / falling / held_ms)
 //   - BothHeld(ms) convenience for the reserved bootloader gesture
+// Knob / Switch / Foot are virtual: a pedal may put a layer (stored sounds,
+// footswitch gestures) between the hardware and its modules.
 //
 // This is the reusable input layer for any pedal in the family. It reads the
 // hardware and detects footswitch edges/holds; it holds NO policy (what a
@@ -33,6 +35,7 @@ struct FootswitchEvent {
     bool     rising  = false;  // just went down this Tick
     bool     falling = false;  // just went up this Tick
     uint32_t held_ms = 0;      // 0 when up; (now - down_time) while held
+    uint32_t edge_ms = 0;      // time of the latest edge (rising or falling)
 };
 
 class ControlSurface {
@@ -66,6 +69,7 @@ public:
             bool falling = !now_down[f] &&  fs_last_[f];
             if (rising)  fs_down_time_[f] = now;
             if (falling) fs_down_time_[f] = 0;
+            if (rising || falling) fs_[f].edge_ms = now;
 
             fs_[f].down    = now_down[f];
             fs_[f].rising  = rising;
@@ -86,12 +90,12 @@ public:
     }
 
     // LIVE pass-through — do not cache.
-    float Knob(int i) const {
+    virtual float Knob(int i) const {
         return hw_->GetKnobValue(static_cast<Hothouse::Knob>(i));
     }
 
     // LIVE pass-through — 0/1/2 (UP/MIDDLE/DOWN).
-    int Switch(int sw) const {
+    virtual int Switch(int sw) const {
         switch (hw_->GetToggleswitchPosition(
                     static_cast<Hothouse::Toggleswitch>(sw))) {
             case Hothouse::TOGGLESWITCH_UP:     return 0;
@@ -101,7 +105,7 @@ public:
         }
     }
 
-    const FootswitchEvent& Foot(int fs) const { return fs_[fs]; }
+    virtual const FootswitchEvent& Foot(int fs) const { return fs_[fs]; }
 
     // Both currently down AND combo held >= ms. Level query; the one-shot
     // "fire once" latch stays in policy.

@@ -4,8 +4,8 @@
 //
 // A module = one selectable mode (vestige / mnemonic / sprawl). It owns its
 // control mapping, its footswitch policy, and its DSP. The shell (main.cpp)
-// owns: SW3 mode selection, the K6 dry/wet mix (equal-power), and the reserved
-// both-footswitch bootloader gesture. Everything else on the surface is the
+// owns: SW3 mode selection, the K6 dry/wet mix (equal-power), presets, and the
+// both-footswitch gestures (preset mode, bootloader; preset_layer.h). Everything else on the surface is the
 // active module's to define.
 //
 // Requires daisy.h + hothouse.h + control_surface.h included before this file.
@@ -16,6 +16,14 @@
 //                switches / footswitch events, update LEDs, set params.
 //   Process()  — audio-rate, called from the audio callback each block. Produce
 //                mono WET output; the shell crossfades dry/wet via K6.
+
+// What makes up a module's sound besides knobs and toggles. Stored with the
+// current sound and the presets; the shell never interprets the values.
+struct ModuleExtras {
+  float   tempo  = 0.f;        // tapped tempo, module's own unit; 0 = none, the knob sets it
+  float   aux    = 0.f;        // module's own (not watched for autosave)
+  int16_t sel[2] = {0, 0};     // stepped selectors that depend on how the knob got there
+};
 
 class Module {
  public:
@@ -31,6 +39,13 @@ class Module {
   // Control-rate hook (main loop). `cs` is already Tick()'d this pass.
   virtual void Controls(const ControlSurface& cs,
                         daisy::Led& led1, daisy::Led& led2) = 0;
+
+  // Presets: read / put back the extras. RestoreExtras runs right before
+  // Controls() after a preset load, and once at power-up; not on a mode switch.
+  // `knobs` = the 6 stored raw knob values that Controls() will read next: seed
+  // knob-move detectors with them. Must also drop a half-finished tap chain.
+  virtual ModuleExtras ReadExtras() const { return ModuleExtras{}; }
+  virtual void RestoreExtras(const ModuleExtras& x, const float* knobs) { (void)x; (void)knobs; }
 
   // Audio-rate hook. `in` = mono input block, `wet` = mono wet output block to
   // fill (size samples). The shell mixes wet against dry via K6 — unless the

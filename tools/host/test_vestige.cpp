@@ -99,6 +99,7 @@ static void Tick() {
     FootswitchEvent& e = cs.fs[f];
     e.rising = down && !fs_last[f]; e.falling = !down && fs_last[f];
     if (e.rising) fs_since[f] = daisy::System::now_ms;
+    if (e.rising || e.falling) e.edge_ms = daisy::System::now_ms;
     e.down = down; e.held_ms = down ? daisy::System::now_ms - fs_since[f] : 0;
     fs_last[f] = down;
   }

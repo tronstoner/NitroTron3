@@ -92,6 +92,7 @@ static void Tap(int fs) {   // a short footswitch tap (pressed for 3 ticks)
     const bool down = t < 3;
     e.rising = down && !e.down; e.falling = !down && e.down; e.down = down;
     e.held_ms = down ? (uint32_t)(t * 10) : 0;
+    if (e.rising || e.falling) e.edge_ms = daisy::System::now_ms + 10;   // Block() advances the clock before Controls
     float in[48] = {}, pre[48], wet[48];
     for (int b = 0; b < 10; b++) Block(in, pre, wet);
   }

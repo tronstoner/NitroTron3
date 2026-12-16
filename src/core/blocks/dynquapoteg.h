@@ -189,6 +189,25 @@ class Dynquapoteg {
     return tapped;
   }
 
+  // ---- Recall (control thread) ------------------------------------------------
+  // The tapped T (0 = none) and the knob as the follow deadband last let it
+  // through: together with the raw knob, everything T depends on outside a
+  // free-run capture.
+  float  KnobFollowed() const { return k2f_; }
+  // Put a stored T back. k2_raw = the stored raw knob: seeds the move detector,
+  // so the next UpdatePeriod() sees no knob move. A half-finished tap chain, a
+  // free T and a free T posted but not adopted yet are dropped; T itself
+  // changes in the next UpdatePeriod().
+  void Restore(size_t tap_period, float k2_raw, float k2_followed) {
+    tap_period_ = tap_period;
+    tap_prev_ms_ = 0;
+    tap_prev_iv_ms_ = 0;
+    k2_last_ = k2_raw;      k2_seeded_  = true;
+    k2f_     = k2_followed; k2f_seeded_ = true;
+    free_period_   = 0;
+    free_seen_seq_ = free_post_seq_;
+  }
+
   // ---- FREE-RUN handshake (audio thread) ----------------------------------------
   // A free capture decided at length Q: it is to become T. The caller pins
   // whatever must keep its length (FollowLen / PassLen at T_now) BEFORE posting,

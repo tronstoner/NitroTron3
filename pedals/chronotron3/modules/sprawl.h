@@ -97,6 +97,18 @@ class Sprawl : public Module {
   void Activate() override {}
   void Deactivate() override {}
 
+  // Presets: the tapped echo time (samples).
+  ModuleExtras ReadExtras() const override {
+    ModuleExtras x;
+    x.tempo = controls_.tap_samples > 0.f ? controls_.tap_samples : 0.f;
+    return x;
+  }
+  void RestoreExtras(const ModuleExtras& x, const float* knobs) override {
+    controls_.tap_samples = x.tempo > 0.f ? x.tempo : -1.f;
+    k2_last_ = knobs[1]; k2_seeded_ = true;      // the loaded K2 is not a knob move
+    tap_prev_ms_ = 0;
+  }
+
   // -------------------------------------------------------------------------
   // Control-rate: raw surface snapshot + FS2 bypass + LEDs. All knob math lives
   // in DeriveParams() (the UI seam), run once per audio block as the original
@@ -130,15 +142,14 @@ class Sprawl : public Module {
     // LENGTH disambiguates. Released < TAP_RELEASE = tap; held >= LONGPRESS =
     // freeze toggle, fired once on crossing the threshold so the state flips
     // under the foot; released in between = no-op.
-    const uint32_t now = daisy::System::GetNow();
     const FootswitchEvent& f1 = cs.Foot(0);
-    if (f1.rising) { f1_down_ms_ = now; f1_fired_ = false; }
+    if (f1.rising) { f1_down_ms_ = f1.edge_ms; f1_fired_ = false; }
     if (f1.down && !f1_fired_ && f1.held_ms >= SPRAWL_LONGPRESS_MS) {
       frozen_  = !frozen_;                 // HOLD: freeze / release the buffer
       f1_fired_ = true;
     }
     if (f1.falling) {
-      const uint32_t press = now - f1_down_ms_;
+      const uint32_t press = f1.edge_ms - f1_down_ms_;
       if (!f1_fired_ && press < SPRAWL_TAP_RELEASE_MS) {
         // TAP: the interval between two DOWN-presses IS the echo time (one
         // "quarter note" = the whole span, no subdivisions). Hard cut, no glide.

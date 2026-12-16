@@ -195,6 +195,23 @@ class Mnemonic : public Module {
     sec_hp_.Reset(); sec_lp_.Reset();
   }
 
+  // Presets: the tapped quarter (ms) and the two stepped selectors with
+  // hysteresis (K2 division, K3 shift step).
+  ModuleExtras ReadExtras() const override {
+    ModuleExtras x;
+    x.tempo  = have_tempo_ ? quarter_ms_ : 0.f;
+    x.sel[0] = (int16_t)div_idx_;
+    x.sel[1] = (int16_t)tel_step_;
+    return x;
+  }
+  void RestoreExtras(const ModuleExtras& x, const float* /*knobs*/) override {
+    have_tempo_ = x.tempo > 0.f;
+    if (have_tempo_) quarter_ms_ = x.tempo;
+    div_idx_  = x.sel[0];
+    tel_step_ = x.sel[1];
+    last_tap_ms_ = 0; tap_wr_ = 0;
+  }
+
   // -------------------------------------------------------------------------
   // Control-rate: knobs / switches / footswitches / LEDs.
   // -------------------------------------------------------------------------
@@ -412,7 +429,7 @@ class Mnemonic : public Module {
     // short tap never disturbs the loop already playing.
     const FootswitchEvent& f1 = cs.Foot(0);
     if (f1.rising) {
-      f1_down_ms_ = now;
+      f1_down_ms_ = f1.edge_ms;
       f1_mode_ = sw1_;                       // latch SW1 for the whole press
       f1_gesture_committed_ = false;
       loop_committed_this_press_ = false;
@@ -427,7 +444,7 @@ class Mnemonic : public Module {
       }
     }
     if (f1.down && !f1_gesture_committed_ &&
-        (now - f1_down_ms_) >= MNEM_LONGPRESS_MS) {
+        f1.held_ms >= MNEM_LONGPRESS_MS) {
       f1_gesture_committed_ = true;          // crossed into sustained-gesture land
       if (f1_mode_ == 0) { gesture_engaged_ = true; gest_dir_ = +1; }   // spin-up
       // f1_mode_ == 1 (loop): record confirmed -> duck the currently-playing loop
@@ -443,7 +460,7 @@ class Mnemonic : public Module {
       }
     }
     if (f1.falling) {
-      uint32_t held = now - f1_down_ms_;
+      uint32_t held = f1.edge_ms - f1_down_ms_;
       if (!loop_committed_this_press_) {
         if (f1_gesture_committed_) {
           if (f1_mode_ == 1) CommitLoopFromScratch();       // loop: commit + play

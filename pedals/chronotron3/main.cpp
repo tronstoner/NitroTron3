@@ -1,10 +1,11 @@
 // ChronoTron3 — bundle shell.
 //
 // A curated bundle of three modules (vestige / mnemonic / sprawl) on the shared
-// NitroTron3 platform (src/core/). The shell owns only: SW3 mode selection
-// (uniform across the family), the K6 dry/wet mix, and the reserved both-
-// footswitch bootloader gesture. Each active module owns everything else on the
-// surface — including both footswitches. Build: `make PEDAL=chronotron3`.
+// NitroTron3 platform (src/core/). The shell owns: SW3 mode selection (uniform
+// across the family), the K6 dry/wet mix, the stored sounds and presets, and the
+// both-footswitch gestures (preset mode, bootloader; preset_layer.h). Each active
+// module owns everything else on the surface — including single presses of both
+// footswitches. Build: `make PEDAL=chronotron3`.
 
 #include "daisy.h"
 #include <cstdarg>        // va_list (DiagLine)
@@ -16,12 +17,14 @@
 #include "diag_link.h"          // src/core/io: DIAG `?` -> BUILD line
 #include "knob_map.h"           // src/core/util        (-Isrc/core/util)
 #include "module.h"             // pedals/chronotron3/
+#include "preset_layer.h"       // pedals/chronotron3/
 
 #include "modules/vestige.h"
 #include "modules/mnemonic.h"
 #include "modules/sprawl.h"
 
 #include <math.h>
+#include <cstring>   // memcpy (QspiPort)
 #include <cstdio>    // snprintf (integer formats only — the sprawl diag lines)
 
 using namespace daisy;
@@ -66,13 +69,32 @@ using clevelandmusicco::Hothouse;
 // Hardware + control surface + modules
 // ---------------------------------------------------------------------------
 Hothouse       hw;
-ControlSurface cs;
+PresetLayer    cs;           // what the modules see: the active mode's current sound
 Led            led1, led2;   // Hothouse LED_1 / LED_2 (single-colour)
 
 Vestige  vestige;
 Mnemonic mnemonic;
 Sprawl   sprawl;
 Module*  modules[CT3_MODE_COUNT] = { &vestige, &mnemonic, &sprawl };
+
+// The two preset copies in QSPI flash. Main loop only: an erase takes tens of
+// ms up to a few hundred; audio keeps running (interrupt, code in SRAM).
+struct QspiPort {
+  void Read(uint32_t offset, void* dst, size_t size) {
+    void* p = hw.seed.qspi.GetData(offset);
+    // As PersistentStorage.h: outside internal flash the mapped QSPI is cached,
+    // so drop what the cache still holds from before the last write.
+    if (System::GetProgramMemoryRegion() != System::MemoryRegion::INTERNAL_FLASH)
+      dsy_dma_invalidate_cache_for_buffer((uint8_t*)p, size);
+    memcpy(dst, p, size);
+  }
+  void Write(uint32_t offset, void* src, size_t size) {
+    hw.seed.qspi.Erase(offset, offset + size);
+    hw.seed.qspi.Write(offset, size, (uint8_t*)src);
+  }
+};
+static QspiPort              qspi_port;
+static PresetStore<QspiPort> store(qspi_port);
 
 // Active mode index. Written in the main loop (SW3), read in the audio ISR.
 volatile int g_active = CT3_MODE_VESTIGE;
@@ -156,6 +178,16 @@ int main() {
 
   for (int i = 0; i < CT3_MODE_COUNT; i++) modules[i]->Init(sr);
 
+  // Stored sounds: every mode that has been used gets its tempo etc. back.
+  {
+    Ct3Image img;
+    if (store.Load(img)) cs.SetImage(img);
+    for (int i = 0; i < CT3_MODE_COUNT; i++) {
+      const Ct3Sound& s = cs.Image().cur[i];
+      if (s.valid) modules[i]->RestoreExtras(s.x, s.knobs);
+    }
+  }
+
   // SW3 (toggle index 2): 0=UP=vestige, 1=MIDDLE=mnemonic, 2=DOWN=sprawl.
   int sel = cs.Switch(2);
   if (sel < 0 || sel >= CT3_MODE_COUNT) sel = 0;
@@ -168,19 +200,26 @@ int main() {
   while (true) {
     hw.DelayMs(10);
     cs.Tick(10);
+    if (!cs.Ready()) continue;   // the first ticks: ADC and switch debounce settle
 
-    // SW3 mode selection (shell-owned, uniform across the bundle).
-    int next = cs.Switch(2);
-    if (next >= 0 && next < CT3_MODE_COUNT && next != g_active) {
+    // SW3 mode selection (shell-owned, uniform across the bundle). Mode(), not
+    // Switch(2): the module must run with the sound the layer selected this tick.
+    const int next = cs.Mode();
+    if (next != g_active) {
       modules[g_active]->Deactivate();
       g_active = next;
       modules[g_active]->Activate();
     }
 
+    if (cs.TakeRestore()) modules[g_active]->RestoreExtras(cs.Sound().x, cs.Sound().knobs);   // preset loaded
+
     // Active module's control-rate hook (its footswitches, knobs, LEDs).
     modules[g_active]->Controls(cs, led1, led2);
+    cs.AfterControls(modules[g_active]->ReadExtras());
+    cs.DrawLeds(led1, led2);     // preset mode / confirmation over the module's LEDs
     led1.Update();
     led2.Update();
+    if (cs.TakeWrite()) store.Write(cs.Image());
 
     DIAG_LINK_POLL(hw.seed, "chronotron3");   // DIAG builds: BUILD line on `?`
 
@@ -326,8 +365,8 @@ int main() {
     }
 
     // Reserved gesture: both footswitches held → Daisy bootloader (DFU).
-    // The pedal is sealed; this is the only entry path.
-    if (cs.BothHeld(CT3_BOOTLOADER_HOLD_MS)) {
+    // The pedal is sealed; this is the only entry path. Not in preset mode.
+    if (cs.BootloaderHold()) {
       hw.StopAdc();
       hw.StopAudio();
       for (int i = 0; i < 8; i++) {
