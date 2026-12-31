@@ -21,11 +21,10 @@ static constexpr uint32_t CT3_BOOTLOADER_HOLD_MS = 2000;
 // starting values, to be tuned by feel.
 // ---------------------------------------------------------------------------
 static constexpr uint32_t CT3_FS_PAIR_MS         = 60;    // second footswitch within this = "both"; modules get every edge this much later
-static constexpr uint32_t CT3_PRESET_LOAD_MAX_MS = 500;   // preset mode: released before this = load
-static constexpr uint32_t CT3_PRESET_SAVE_MIN_MS = 1500;  // ... released at or after this = save (in between: nothing)
+static constexpr uint32_t CT3_PRESET_SAVE_HOLD_MS = 1500; // preset mode: held this long = save, at that moment; released earlier = load
 static constexpr uint32_t CT3_LED_OPEN_MS        = 80;    // preset mode open: alternating, time per side
-static constexpr uint32_t CT3_LED_LOADED_MS      = 1000;  // loaded: that side solid
-static constexpr uint32_t CT3_LED_SAVED_MS       = 2000;  // saved: that side blinks for this long ...
+static constexpr uint32_t CT3_LED_LOADED_MS      = 1000;  // loaded: that side solid (preset zero: both sides)
+static constexpr uint32_t CT3_LED_SAVED_MS       = 2000;  // saved: that side blinks from the save until this long after the release ...
 static constexpr uint32_t CT3_LED_SAVED_BLINK_MS = 80;    // ... on and off for this long each
 static constexpr float    CT3_KNOB_TAKEOVER      = 0.02f; // travel that makes a stored knob live
 static constexpr uint32_t CT3_MODE_USED_MS       = 1000;  // a new mode counts as used after this (SW3 passing through MIDDLE does not)

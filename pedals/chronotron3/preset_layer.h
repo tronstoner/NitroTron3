@@ -36,7 +36,7 @@ struct Ct3Sound {
 static_assert(sizeof(Ct3Sound) == 40, "stored layout: raise CT3_FLASH_VERSION");
 
 struct Ct3Image {
-  Ct3Sound cur[CT3_MODE_COUNT];
+  Ct3Sound cur[CT3_MODE_COUNT];         // preset zero: the working sound, saves itself
   Ct3Sound preset[CT3_MODE_COUNT][CT3_PRESETS];
 };
 static_assert(std::is_trivially_copyable<Ct3Image>::value, "stored as bytes");
@@ -54,7 +54,10 @@ class PresetCore {
 
   void SetImage(const Ct3Image& img) {
     img_ = img;
-    for (int m = 0; m < CT3_MODE_COUNT; m++) seen_[m] = written_[m] = img_.cur[m];
+    for (int m = 0; m < CT3_MODE_COUNT; m++) {
+      seen_[m] = written_[m] = work_[m] = img_.cur[m];
+      slot_[m] = 0;                                    // always starts on zero
+    }
   }
   const Ct3Image& Image() const { return img_; }
 
@@ -72,15 +75,18 @@ class PresetCore {
 
   // After the module's Controls(): its extras belong to the current sound.
   void AfterControls(uint32_t now, const ModuleExtras& x) {
-    Ct3Sound& c = img_.cur[mode_];
+    Ct3Sound& c = work_[mode_];
     c.x = x;
+    if (save_side_ >= 0) c.valid = 1;
+    if (slot_[mode_] == 0) img_.cur[mode_] = c;        // on zero: every change is kept
     if (save_side_ >= 0) {
-      c.valid = 1;
       img_.preset[mode_][save_side_] = c;
+      slot_[mode_] = save_side_ + 1;                   // now on the preset just saved
       save_side_ = -1;
       write_ = true;
     }
-    if (Differs(c, seen_[mode_])) { seen_[mode_] = c; last_change_ = now; }
+    const Ct3Sound& z = img_.cur[mode_];
+    if (Differs(z, seen_[mode_])) { seen_[mode_] = z; last_change_ = now; }
     if (state_ == kClosed && !any_down_ && now - last_press_ >= CT3_AUTOSAVE_IDLE_MS &&
         now - last_change_ >= CT3_AUTOSAVE_IDLE_MS) {
       for (int m = 0; m < CT3_MODE_COUNT; m++)
@@ -91,12 +97,12 @@ class PresetCore {
   bool Ready() const { return ready_; }
   int  Mode()  const { return mode_; }
   bool Open()  const { return state_ == kOpen; }
-  const Ct3Sound& Sound() const { return img_.cur[mode_]; }
+  const Ct3Sound& Sound() const { return work_[mode_]; }
   bool  Live(int i)   const { return live_[i]; }
-  float Stored(int i) const { return img_.cur[mode_].knobs[i]; }
+  float Stored(int i) const { return work_[mode_].knobs[i]; }
   const FootswitchEvent& Foot(int f) const { return out_[f]; }
 
-  // One-shot: a preset was loaded, put the module's extras back.
+  // One-shot: a preset (or zero) was loaded, put the module's extras back.
   bool TakeRestore() { const bool r = restore_; restore_ = false; return r; }
   // One-shot: Image() has to be written to flash now.
   bool TakeWrite() {
@@ -115,21 +121,21 @@ class PresetCore {
       return true;
     }
     if (conf_ == kNone) return false;
-    const uint32_t t = now - conf_ms_;
-    if (t >= (conf_ == kLoaded ? CT3_LED_LOADED_MS : CT3_LED_SAVED_MS)) { conf_ = kNone; return false; }
-    const float on = (conf_ == kLoaded || ((t / CT3_LED_SAVED_BLINK_MS) & 1u) == 0) ? 1.f : 0.f;
-    *l1 = (conf_side_ == 0) ? on : 0.f;
-    *l2 = (conf_side_ == 1) ? on : 0.f;
+    if (now - conf_end_ms_ >= (conf_ == kLoaded ? CT3_LED_LOADED_MS : CT3_LED_SAVED_MS)) { conf_ = kNone; return false; }
+    const float on = (conf_ == kLoaded || (((now - conf_ms_) / CT3_LED_SAVED_BLINK_MS) & 1u) == 0) ? 1.f : 0.f;
+    *l1 = (conf_side_ != 1) ? on : 0.f;
+    *l2 = (conf_side_ != 0) ? on : 0.f;
     return true;
   }
 
  private:
   enum State { kClosed, kPairing, kOpen };     // kPairing: both pressed, waiting for both up
   enum Confirm { kNone, kLoaded, kSaved };
+  static constexpr int kBoth = 2;              // conf_side_: both LEDs (preset zero)
 
   // ---- Current sound ------------------------------------------------------
   void Track(const Input& in) {
-    Ct3Sound& c = img_.cur[mode_];
+    Ct3Sound& c = work_[mode_];
     for (int i = 0; i < 6; i++) {
       if (live_[i]) {
         c.knobs[i] = in.knob[i];
@@ -154,7 +160,7 @@ class PresetCore {
   void EnterMode(const Input& in) {
     int m = in.sw[2];
     if (m < 0 || m >= CT3_MODE_COUNT) m = 0;
-    Ct3Sound& c = img_.cur[m];
+    Ct3Sound& c = work_[m];
     if (!c.valid) {                            // never used: the physical positions
       for (int i = 0; i < 6; i++) c.knobs[i] = in.knob[i];
       c.sw1 = (uint8_t)in.sw[0]; c.sw2 = (uint8_t)in.sw[1];
@@ -179,6 +185,9 @@ class PresetCore {
     const FootswitchEvent* fs = in.fs;
     any_down_ = fs[0].down || fs[1].down;
     if (fs[0].rising || fs[1].rising) last_press_ = in.now;
+    // The press that saved is still down: its LED time starts at the release.
+    for (int f = 0; f < 2; f++)
+      if (swallow_[f] && conf_ == kSaved && conf_side_ == f) conf_end_ms_ = in.now;
 
     if (state_ == kClosed) {
       for (int f = 0; f < 2; f++)
@@ -197,7 +206,10 @@ class PresetCore {
         state_ = kPairing;
         boot_ = false;
       } else {
-        for (int f = 0; f < 2; f++) Push(f, fs[f]);
+        for (int f = 0; f < 2; f++) {
+          if (!swallow_[f]) Push(f, fs[f]);
+          else if (!fs[f].down) swallow_[f] = false;   // the press that saved, released: not for the module
+        }
       }
     } else if (state_ == kPairing) {
       if (in.boot_held) boot_ = true;
@@ -214,17 +226,20 @@ class PresetCore {
           press_ms_[f] = fs[f].edge_ms;
           if (fs[1 - f].falling) overlap_ = true;      // changed over within one tick
         }
+      for (int f = 0; f < 2; f++)
+        if (fs[f].down && !overlap_ && in.now - press_ms_[f] >= CT3_PRESET_SAVE_HOLD_MS) {
+          swallow_[f] = true;
+          Save(in.now, f);
+          return;
+        }
       if (!any_down_ && (fs[0].falling || fs[1].falling)) {
         if (overlap_) {
-          state_ = kClosed;                            // leave
+          LoadZero(in);
         } else {
           const int f = fs[0].falling ? 0 : 1;
-          const uint32_t held = fs[f].edge_ms - press_ms_[f];
-          if (held < CT3_PRESET_LOAD_MAX_MS) Load(in, f);
-          else if (held >= CT3_PRESET_SAVE_MIN_MS) {
-            save_side_ = f;                            // stored in AfterControls()
-            Close(in.now, kSaved, f);
-          }
+          // Released in the very tick that completes the hold: still a save.
+          if (fs[f].edge_ms - press_ms_[f] >= CT3_PRESET_SAVE_HOLD_MS) Save(in.now, f);
+          else Load(in, f);
         }
       }
     }
@@ -233,15 +248,32 @@ class PresetCore {
   void Load(const Input& in, int side) {
     const Ct3Sound& p = img_.preset[mode_][side];
     if (!p.valid) return;                              // empty: stays open
-    img_.cur[mode_] = p;
+    work_[mode_] = p;
+    slot_[mode_] = side + 1;
     Snapshot(in, false);
     restore_ = true;
     Close(in.now, kLoaded, side);
   }
 
+  // Back to preset zero. Already there: nothing changes.
+  void LoadZero(const Input& in) {
+    if (slot_[mode_] != 0) {
+      work_[mode_] = img_.cur[mode_];
+      slot_[mode_] = 0;
+      Snapshot(in, false);
+      restore_ = true;
+    }
+    Close(in.now, kLoaded, kBoth);
+  }
+
+  void Save(uint32_t now, int side) {
+    save_side_ = side;                                 // stored in AfterControls()
+    Close(now, kSaved, side);
+  }
+
   void Close(uint32_t now, Confirm c, int side) {
     state_ = kClosed;
-    conf_ = c; conf_side_ = side; conf_ms_ = now;
+    conf_ = c; conf_side_ = side; conf_ms_ = conf_end_ms_ = now;
   }
 
   // ---- Delayed edges to the module ------------------------------------------
@@ -278,6 +310,8 @@ class PresetCore {
 
   // ---- State ------------------------------------------------------------------
   Ct3Image img_;
+  Ct3Sound work_[CT3_MODE_COUNT];        // what plays: zero, or a loaded preset with its temporary changes
+  int      slot_[CT3_MODE_COUNT] = {};   // where it comes from: 0 = zero, 1 / 2 = preset. Not stored
   Ct3Sound seen_[CT3_MODE_COUNT];        // last state that counted as a change
   Ct3Sound written_[CT3_MODE_COUNT];     // what flash holds
   volatile int  mode_ = 0;
@@ -298,7 +332,8 @@ class PresetCore {
   uint32_t open_ms_ = 0;
   Confirm  conf_ = kNone;
   int      conf_side_ = 0;
-  uint32_t conf_ms_ = 0;
+  uint32_t conf_ms_ = 0, conf_end_ms_ = 0;   // blink phase from / display time from
+  bool     swallow_[2] = {false, false}; // still down from a save
 
   Edge     q_[2][kQueue] = {};
   int      n_[2] = {0, 0};

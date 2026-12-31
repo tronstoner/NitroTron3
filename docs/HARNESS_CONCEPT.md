@@ -24,33 +24,42 @@ Modules may put a second function on a hold, as they do today.
 | Tap tempo | Vestige, Mnemonic, Sprawl |
 | Scene | Bordun, Schism, Explorer / Armitage |
 
-## The current sound
+## Preset zero: the working sound
 
-- Each mode has one current sound: knobs, SW1, SW2, tempo.
-- It survives mode switches and power cycles. Tweaks always stay.
-- There is no manual mode and no slot 0. After a mode switch or power-up the
-  stored sound plays, not the physical knob positions.
+- Each mode has one working sound, preset zero: knobs, SW1, SW2, tempo.
+- It saves itself: while it plays, every change is kept. It reaches the flash
+  after 3 s without a change.
+- **The pedal always starts on zero**, in every mode. A preset is a deliberate
+  gesture, an alternate point to recall during a set, not a state to boot into:
+  nothing on the pedal would show it.
+- There is no manual mode. After a mode switch or power-up the stored sound
+  plays, not the physical knob positions.
 - A knob takes over once it is moved. A toggle takes over once it is flipped.
 - A mode that has never been used starts from the physical positions.
 - SW3 always selects the mode by its physical position.
 
 ## Presets
 
-Two per mode. Loading a preset makes it the current sound; load it again to get
-the exact preset back.
+Two per mode, saved by hand. Loading one leaves zero untouched. Changes on a
+loaded preset are temporary: they survive a mode switch, and are gone after
+loading anything else or a power cycle, unless saved. Load it again to get the
+exact preset back.
 
 In preset mode:
 
 | Gesture | Result |
 |-|-|
-| FS1 or FS2, under 0.5 s | Load preset 1 or 2, preset mode ends |
-| FS1 or FS2, 0.5 to 1.5 s | Nothing, preset mode stays open |
-| FS1 or FS2, over 1.5 s | Save to preset 1 or 2, preset mode ends |
-| FS1 + FS2 | Leave, nothing changes |
+| FS1 or FS2, released before 1.5 s | Load preset 1 or 2, preset mode ends |
+| FS1 or FS2, held 1.5 s | Save to preset 1 or 2 at that moment, preset mode ends |
+| FS1 + FS2 | Back to zero, preset mode ends |
 
-- Everything acts on release.
-- The gap between load and save is there because the foot hides the LEDs: a
-  save released too early must not turn into a load and lose the sound.
+- The save acts under the foot and the LED flash says it went through: hold
+  until it flashes. Loading and going to zero act on release.
+- There is no gap between load and save, so no press goes unanswered (except
+  loading an empty preset).
+- After a save the pedal is on the preset just saved; zero keeps its own sound.
+- On zero, FS1 + FS2 is the way to leave without a change. On a preset, load it
+  again. A changed preset has no way out except saving or losing the change.
 - **Preset mode never closes by itself.** The player opens it ahead of time and
   fires at the exact moment.
 - Loading an empty preset does nothing; preset mode stays open.
@@ -58,14 +67,15 @@ In preset mode:
 
 ## LEDs
 
-The foot covers the LEDs, so every confirmation starts on release and is long
-enough to read.
+The foot covers the LEDs, so every confirmation lasts long enough after the
+release to be read.
 
 | State | LEDs |
 |-|-|
 | Preset mode open | Rapid alternating until the player acts |
 | Loaded | That side solid for 1 s, other side off |
-| Saved | That side blinks fast for 2 s, other side off |
+| Back to zero | Both solid for 1 s |
+| Saved | That side blinks fast from the save until 2 s after release, other side off |
 
 The footswitches work normally during a confirmation. All times are starting
 values, to be tuned by feel.
@@ -76,8 +86,8 @@ Outside preset mode the two presses must land within 60 ms of each other.
 Holding FS1 and pressing FS2 later keeps its meaning in the module. The cost:
 modules get every press 60 ms late. Tap intervals stay exact.
 
-Inside preset mode any overlap of the two counts as "both", so a sloppy "leave"
-can never load a preset.
+Inside preset mode any overlap of the two counts as "both", so a sloppy "back to
+zero" can never load or save a preset.
 
 ## Scenes (FS1 on modules without tempo)
 
