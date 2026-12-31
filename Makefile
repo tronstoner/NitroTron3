@@ -102,6 +102,12 @@ endif
 _ := $(shell rm -rf build && mkdir -p build && printf '%s\n' '$(BUILD_PROFILE)' > $(PROFILE_STAMP))
 endif
 
+ifeq ($(PEDAL),unified)
+# What the editor shows as the installed version. Rewritten only when it changes.
+$(shell mkdir -p build/version && echo '#define UNIFIED_VERSION "$(or $(VERSION),$(shell git describe --tags --always --dirty))"' > build/version/new.h && { cmp -s build/version/new.h build/version/unified_version.h || cp build/version/new.h build/version/unified_version.h; })
+C_INCLUDES += -Ibuild/version
+endif
+
 # Run the app from RAM via the Daisy bootloader: internal flash (128 KB) holds
 # only the bootloader; the app lives in QSPI and is copied to RAM at boot.
 # One-time setup per Seed: enter DFU mode, then `make program-boot`.

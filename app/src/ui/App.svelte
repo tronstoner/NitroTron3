@@ -3,11 +3,15 @@
   import Settings from './Settings.svelte';
   import Warning from './WarningSign.svelte';
   import { restartWaits } from '../lib/model.ts';
-  import { editor, restart, simulated, view } from './state.svelte.ts';
+  import { canConnect, connect, connectKnown, disconnect, editor, isVirtual, restart, show, view } from './state.svelte.ts';
 
   const PAGES = [['editor', 'Editor'], ['settings', 'Settings']] as const;
-  const fromAddress = () => { view.page = location.hash === '#settings' ? 'settings' : 'editor'; };
+  const fromAddress = () => show(location.hash === '#settings' ? 'settings' : 'editor');
   fromAddress();
+  connectKnown();
+  const STATE = $derived({
+    none: 'No pedal connected', connecting: 'Connecting', connected: isVirtual ? 'Virtual pedal connected' : 'Pedal connected', restarting: 'Pedal restarts',
+  }[editor.link]);
   const waiting = $derived(restartWaits(editor) && editor.link === 'connected');
 </script>
 
@@ -22,12 +26,17 @@
     </nav>
     <div class="conn">
       <i class={{ on: editor.link !== 'none' }}></i>
-      <span>{editor.link === 'restarting' ? 'Pedal restarts' : editor.link === 'connected' ? 'Pedal connected (simulated)' : 'No pedal connected'}</span>
-      {#if simulated}
+      <span>{STATE}</span>
+      {#if editor.link === 'connected'}
+        <button class="link" data-act="disconnect" onclick={disconnect}>Disconnect</button>
         <button class={['btn', { go: waiting }]} disabled={!waiting} data-act="restart" onclick={restart}>{#if waiting}<Warning />{/if}Restart pedal</button>
+      {:else if editor.link === 'none' && canConnect}
+        <button class="btn main" data-act="connect" onclick={connect}>Connect</button>
       {/if}
     </div>
   </header>
+  {#if view.message}<p class="wait"><Warning /><span>{view.message}</span></p>{/if}
+  {#if editor.link === 'connected' && view.mismatch}<p class="wait"><Warning /><span>The pedal and this editor have different versions, so some controls may be described wrongly. Update the pedal and reload this page.</span></p>{/if}
   <main>
     {#if view.page === 'settings'}<Settings />{:else}<EditorPage />{/if}
   </main>

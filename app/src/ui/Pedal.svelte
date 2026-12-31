@@ -1,13 +1,13 @@
 <!-- The pedal. First click selects a control and explains it; dragging a knob or a click on a switch position changes it. -->
 <script lang="ts">
-  import { nameOf, setKnob, setSwitch } from '../lib/model.ts';
+  import { nameOf } from '../lib/model.ts';
   import { clamp01, toPosition, toRaw } from '../lib/knob.ts';
   import { reading, side } from '../modules/index.ts';
   import type { Foot, Knob } from '../modules/types.ts';
   import { isFree } from '../modules/vestige-time.ts';
   import { brightness, enclosure, fitText, HEAVY, INK, PAPER, rangeIcon, textWidth, torn } from './drawing.ts';
   import { POSITIONS } from './positions.ts';
-  import { type ControlId, editor, module, playing, view } from './state.svelte.ts';
+  import { type ControlId, editor, module, playing, setKnob, setSwitch, view } from './state.svelte.ts';
 
   const X = [90, 226, 362], KNOB_Y = [94, 258], SWITCH_Y = 410;
   const m = $derived(module()), s = $derived(playing()), knobs = $derived(m.knobs(s)), c = $derived(m.colours);
@@ -39,7 +39,7 @@
   function move(e: PointerEvent) {
     if (!drag || (!drag.moved && Math.abs(drag.y - e.clientY) < 3)) return;
     drag.moved = true;
-    setKnob(editor, drag.i, toRaw(clamp01(drag.from + (drag.y - e.clientY) / 160)));
+    setKnob(drag.i, toRaw(clamp01(drag.from + (drag.y - e.clientY) / 160)));
   }
   const ARROWS: Record<string, number> = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 };
   function knobKey(e: KeyboardEvent, i: number) {
@@ -47,18 +47,18 @@
     if (!d && e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
     view.selected = `k${i}`;
-    if (d) setKnob(editor, i, toRaw(clamp01(toPosition(s.raw[i]) + d * 0.025)));
+    if (d) setKnob(i, toRaw(clamp01(toPosition(s.raw[i]) + d * 0.025)));
   }
   function switchClick(e: MouseEvent, i: number) {
     const option = (e.target as Element).closest<SVGElement>('[data-opt]');
-    if (option && view.selected === `s${i}`) setSwitch(editor, i, Number(option.dataset.opt!.split(',')[1]));
+    if (option && view.selected === `s${i}`) setSwitch(i, Number(option.dataset.opt!.split(',')[1]));
     view.selected = `s${i}`;
   }
   function switchKey(e: KeyboardEvent, i: number) {
     const d = ARROWS[e.key];
     if (!d && e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
-    if (d && view.selected === `s${i}`) setSwitch(editor, i, Math.min(2, Math.max(0, at(i) - d)));
+    if (d && view.selected === `s${i}`) setSwitch(i, Math.min(2, Math.max(0, at(i) - d)));
     view.selected = `s${i}`;
   }
   function footKey(e: KeyboardEvent, i: number) {

@@ -113,6 +113,7 @@ class Vestige : public Module {
  public:
   // -------------------------------------------------------------------------
   void SetDetect(float t) override { detect_ = t; }
+  float DetectLevel() const override { return env_gate_ / auto_thresh_; }
   void Init(float sr) override {
     sr_ = sr;
     tgrid_.Init(GridConfig(), sr_);   // T, lengths, steps: vestige's bounds (vestige_constants.h)

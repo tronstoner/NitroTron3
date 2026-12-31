@@ -2,7 +2,6 @@
 import {
   bank,
   canSave,
-  changed,
   type Editor,
   load,
   nameOf,
@@ -27,14 +26,14 @@ Deno.test('current keeps every change', () => {
   const e = connected();
   setKnob(e, 0, 0.9);
   setSwitch(e, 1, 2);
-  is('kept', bank(e).current.knobs[0] === 0.9 && bank(e).current.sw[1] === 2 && !changed(e));
+  is('kept', bank(e).current.knobs[0] === 0.9 && bank(e).current.sw[1] === 2 && !bank(e).changed);
 });
 Deno.test('a loaded preset changes only until something else is loaded', () => {
   const e = connected();
   setKnob(e, 0, 0.2);
   save(e, 1);
   setKnob(e, 0, 0.7);
-  is('marked', changed(e) && bank(e).presets[0]!.knobs[0] === 0.2 && bank(e).current.knobs[0] === 0.2);
+  is('marked', bank(e).changed && bank(e).presets[0]!.knobs[0] === 0.2 && bank(e).current.knobs[0] === 0.2);
   is('asks', overwrites(e, 1) && !overwrites(e, 2));
   load(e, { from: 'current' });
   load(e, { from: 'preset', n: 1 });
@@ -49,10 +48,10 @@ Deno.test('an example overwrites nothing until it is saved, and is itself never 
   setSwitch(e, 0, 0);
   is(
     'untouched',
-    JSON.stringify([bank(e).current, bank(e).presets]) === before && changed(e) && JSON.stringify(MODULES.bordun.examples[2]) === example,
+    JSON.stringify([bank(e).current, bank(e).presets]) === before && bank(e).changed && JSON.stringify(MODULES.bordun.examples[2]) === example,
   );
   save(e, 2);
-  is('saved', bank(e).presets[1]!.knobs[0] === 0.1 && !changed(e));
+  is('saved', bank(e).presets[1]!.knobs[0] === 0.1 && !bank(e).changed);
 });
 Deno.test('modules wait for a restart and keep their sounds', () => {
   const e = connected();
@@ -72,7 +71,10 @@ Deno.test('the same module twice: own sounds', () => {
   setKnob(e, 0, 0.3);
   e.slot = 1;
   setKnob(e, 0, 0.8);
-  is('separate', bank(e, 0).current.knobs[0] === 0.3 && bank(e, 1).current.knobs[0] === 0.8 && nameOf(e, 1) === 'Sprawl 2');
+  is(
+    'separate',
+    bank(e, 0).current.knobs[0] === 0.3 && bank(e, 1).current.knobs[0] === 0.8 && nameOf(e, 0) === 'Sprawl 2' && nameOf(e, 1) === 'Sprawl',
+  );
 });
 Deno.test('without a pedal nothing can be saved and nothing waits', () => {
   const e = newEditor();
@@ -111,4 +113,13 @@ Deno.test('every control has a name, a value and a text in every switch position
       );
     }
   }
+});
+Deno.test('a module moved in two steps keeps its sounds, a second one above does not take them', () => {
+  const e = connected();
+  e.slot = 1;
+  setKnob(e, 0, 0.33);
+  useModule(e, 0, 'sprawl');
+  is('stays', bank(e, 1).current.knobs[0] === 0.33 && bank(e, 0).current.knobs[0] !== 0.33);
+  useModule(e, 1, 'vestige');
+  is('moved', bank(e, 0).current.knobs[0] === 0.33 && nameOf(e, 0) === 'Sprawl');
 });

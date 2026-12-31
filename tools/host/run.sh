@@ -142,7 +142,7 @@ fi
 
 echo
 echo "== test_unified_harness (unified pedal: complete firmware on virtual controls and flash: presets, setup, live input, power cuts)"
-if g++ -O2 -std=c++17 -I tools/host/stub_nt3m -I pedals/unified -I src/core/blocks -I src/core/util -I src/core/io \
+if tools/virtual-pedal.sh > /dev/null && g++ -O2 -std=c++17 -I build-host -I tools/host/stub_nt3m -I pedals/unified -I src/core/blocks -I src/core/util -I src/core/io \
      -o "$U_D/harness" tools/host/test_unified_harness.cpp pedals/unified/registry.cpp pedals/unified/modules/*.cpp \
    && "$U_D/harness"; then
   echo "PASS  test_unified_harness"

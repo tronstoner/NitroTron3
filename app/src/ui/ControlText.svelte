@@ -1,9 +1,9 @@
 <script lang="ts">
   import TimeText from './TimeText.svelte';
-  import { nameOf, setSwitch } from '../lib/model.ts';
+  import { nameOf } from '../lib/model.ts';
   import { side } from '../modules/index.ts';
   import { POSITIONS } from './positions.ts';
-  import { type ControlId, editor, module, playing } from './state.svelte.ts';
+  import { type ControlId, editor, module, playing, setSwitch } from './state.svelte.ts';
 
   let { id }: { id: ControlId } = $props();
   const i = $derived(Number(id[1])), m = $derived(module()), s = $derived(playing());
@@ -14,7 +14,7 @@
 {#snippet options(names: string[], at: number)}
   <div class="opts">
     {#each names as name, j (j)}
-      <button data-set="{i},{j}" aria-pressed={at === j} onclick={() => setSwitch(editor, i, j)}><i>{POSITIONS[j]}</i>{name}</button>
+      <button data-set="{i},{j}" aria-pressed={at === j} onclick={() => setSwitch(i, j)}><i>{POSITIONS[j]}</i>{name}</button>
     {/each}
   </div>
 {/snippet}

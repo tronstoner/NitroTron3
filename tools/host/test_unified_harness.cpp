@@ -185,6 +185,66 @@ int main() {
                                                                     OK(!i.bank[MOD_BORDUN][0].cur.valid); }); });
   { const bool same = !memcmp(before.data(), flash, before.size()); printf("%s  ... and leaves the originals alone\n", same ? "ok  " : "FAIL"); fails += !same; }
 
+  // ---- which sounds a module gets when modules are changed ----
+  Blank();
+  Boot("a second Sprawl above the first: the first keeps its sounds", [] {
+    hw.tsw[2] = 1;
+    Do(200, [] { C().RemoteKnob(0, .21f); C().RemoteSave(1); });
+    Do(100, [] { const uint8_t m[3] = {MOD_SPRAWL, MOD_SPRAWL, MOD_SCHISM}; OK(C().RemoteSetup(m, 0)); const Setup& u = C().GetImage().setup; OK(u.copy[0] == 1 && u.copy[1] == 0); });
+    Do(200, [] {});
+  });
+  Boot("  ... also after the restart", [] {
+    hw.tsw[2] = 1;
+    Do(200, [] { OK(C().GetImage().bank[MOD_SPRAWL][0].preset[0].knobs[0] == .21f && C().RemoteLoad(1) && C().Playing().knobs[0] == .21f); C().RemoteSlot(0); });
+    Do(100, [] { OK(!C().RemoteLoad(1)); });
+  });
+  Blank();
+  Boot("a module moved to another position in two steps keeps its sounds", [] {
+    hw.tsw[2] = 1;
+    Do(200, [] { C().RemoteKnob(0, .21f); C().RemoteSave(1); });
+    Do(100, [] { const uint8_t m[3] = {MOD_SPRAWL, MOD_SPRAWL, MOD_SCHISM}; OK(C().RemoteSetup(m, 0));
+                 const uint8_t n[3] = {MOD_SPRAWL, MOD_VESTIGE, MOD_SCHISM}; OK(C().RemoteSetup(n, 0)); OK(C().GetImage().setup.copy[0] == 0);
+                 const uint8_t o[3] = {MOD_BORDUN, MOD_SPRAWL, MOD_SCHISM}; OK(C().RemoteSetup(o, 0)); OK(!C().RestartPending()); });
+    Do(200, [] {});
+  });
+
+  // ---- the editor's line protocol (link.h) ----
+  Blank();
+  Boot("link: silent until hello, garbage changes nothing, stops when nobody reads", [] {
+    static std::string got; static bool busy = false;
+    daisy::UsbHandle::sink = [](const uint8_t* d, size_t n) { if (busy) return false; got.append((const char*)d, n); return true; };
+    auto say = [](std::string t) { uint32_t n = (uint32_t)t.size(); daisy::UsbHandle::on_receive((uint8_t*)&t[0], &n); };
+    Knobs(.4f);
+    Do(500, [=] { OK(got.empty()); say("5 k 0 0000803f\n"); });
+    Do(100, [=] { OK(got.empty() && C().Playing().knobs[0] == .4f); say("?\n"); });
+    Do(50, [=] { OK(got.find("BUILD unified") == 0); got.clear(); say("1 hello\r\n"); });
+    Do(1500, [=] { OK(got.find("I 1 ") == 0 && got.find("\nB 53 ") != std::string::npos && got.find("\nP 1 0 0 0 ") != std::string::npos); got.clear(); say("2 k 0 0000003f\n"); });
+    Do(100, [=] { OK(C().Playing().knobs[0] == .5f && got.find("P 2 0 0 0 0000003f") == 0); got.clear();
+      say("3 k 0 0000c07f\n4 k 0 000000bf\n5 k 7 0000003f\n6 k 0 00\n7 save 3\n8 slot 9\n9 setup 1 2 99 0\n10 play zz\n11 sens 6 99\n12 rend 0\n13 rsound 1 00\n"); });
+    Do(100, [=] { OK(C().Playing().knobs[0] == .5f && !C().RestartPending() && got.find("P 13 ") != std::string::npos && got.find("E 13 rsound") != std::string::npos); });
+    for (int k = 0; k < 400; k++) Do(10, [=] {                         // random bytes and mangled commands
+      static std::mt19937 r{9}; static const char* const V[] = {"k", "s", "slot", "load", "play", "sens", "setup", "meter", "rbegin", "rsetup", "rsound", "rend", "save", "hello", "\xff\x00", "?"};
+      std::string t; for (int i = 0; i < 6; i++) { t += std::to_string(r() % 100) + " " + V[r() % 16]; for (unsigned a = r() % 5; a--;) { t += " "; if (r() % 2) t += std::to_string((int)(r() % 12) - 2); else for (unsigned h = r() % 90; h--;) t += "0123456789abcdefg"[r() % 17]; } t += r() % 9 ? "\n" : ""; }
+      say(t); });
+    Do(200, [=] { OK(C().GetImage().setup.Valid()); say("\n900 hello\n"); });
+    Do(1500, [=] { OK(got.find("P 900 ") != std::string::npos); busy = true; hw.knob[1] = .9f; say("901 meter 1\n"); });
+    Do(1500, [=] { busy = false; got.clear(); });
+    Do(500, [=] { OK(got.empty()); });
+  });
+  Boot("link: a backup comes back complete", [] {
+    static std::string got; static std::vector<std::string> back; static int n = 1000;
+    daisy::UsbHandle::sink = [](const uint8_t* d, size_t k) { got.append((const char*)d, k); return true; };
+    auto say = [](std::string t) { uint32_t k = (uint32_t)t.size(); daisy::UsbHandle::on_receive((uint8_t*)&t[0], &k); };
+    Do(200, [=] { C().RemoteKnob(2, .77f); C().RemoteSave(2); say("\n1 hello\n"); });
+    Do(1500, [=] { std::string l; for (char c : got) { if (c != '\n') { l += c; continue; } if (l[0] == 'U') back.insert(back.begin(), "rsetup" + l.substr(1)); if (l[0] == 'B') back.push_back("rsound" + l.substr(1)); l.clear(); } OK(back.size() == 55); });
+    Do(10, [=] { C().RemoteKnob(2, .1f); C().RemoteSave(2); C().RemoteSens(MOD_COUNT, 7); say("2 rbegin\n"); });
+    for (int i = 0; i < 55; i++) Do(10, [=] { say(std::to_string(n++) + " " + back[(size_t)i] + "\n"); });
+    Do(20, [=] { OK(C().GetImage().bank[MOD_BORDUN][0].preset[1].knobs[2] == .1f); say("2000 rend 54\n"); });
+    Do(100, [=] { OK(C().GetImage().bank[MOD_BORDUN][0].preset[1].knobs[2] == .77f && C().GetImage().setup.sens_all == 0 && C().RemoteLoad(2) && C().Playing().knobs[2] == .77f); });
+    Do(300, [] {});
+  });
+  Boot("  ... and is stored", [] { Do(200, [] { OK(C().GetImage().bank[MOD_BORDUN][0].preset[1].knobs[2] == .77f); }); });
+
   // Power cuts: preset 1 = .3 is stored; saving .6 over it is cut after n bytes.
   int lost = 0, old_n = 0, new_n = 0, cuts = 0;
   Blank();

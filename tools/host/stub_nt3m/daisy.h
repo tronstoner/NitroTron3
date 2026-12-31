@@ -31,6 +31,17 @@ struct QSPIHandle {
   void Write(uint32_t a, uint32_t n, uint8_t* d) { for (uint32_t i = 0; i < n; i++) { Power(); mem[a + i] &= d[i]; } }
 };
 
+// USB serial: what the pedal sends goes to `sink` (false = busy), the test calls `on_receive`.
+struct UsbHandle {
+  enum class Result { OK, ERR };
+  enum UsbPeriph { FS_INTERNAL };
+  typedef void (*ReceiveCallback)(uint8_t*, uint32_t*);
+  inline static ReceiveCallback on_receive = nullptr;
+  inline static bool (*sink)(const uint8_t*, size_t) = nullptr;
+  void SetReceiveCallback(ReceiveCallback cb, UsbPeriph) { on_receive = cb; }
+  Result TransmitInternal(uint8_t* d, size_t n) { return sink && sink(d, n) ? Result::OK : Result::ERR; }
+};
+
 class Led {
  public:
   void Init(Pin, bool, float = 1000.f) {}
@@ -47,7 +58,9 @@ struct System {
   static uint32_t GetNow() { return now_ms; }
   static uint32_t GetUs() { return now_ms * 1000u; }
   static void Delay(uint32_t) {}
-  static void ResetToBootloader(BootloaderMode = BootloaderMode::STM) {
+  inline static void (*on_reset)(BootloaderMode) = nullptr;
+  static void ResetToBootloader(BootloaderMode m = BootloaderMode::STM) {
+    if (on_reset) on_reset(m);
     std::fprintf(stderr, "host stub: unexpected ResetToBootloader\n");
     std::exit(3);
   }

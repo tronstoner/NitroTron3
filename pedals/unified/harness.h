@@ -63,16 +63,20 @@ struct Setup {
   uint8_t inst = INST_BASS;
   int8_t  sens_all = 0;                       // dB, + = reacts to softer playing
   int8_t  sens[MOD_COUNT] = {};
+  uint8_t copy[kSlots] = {};                  // which copy of its module's sounds: Sprawl = 0, Sprawl 2 = 1
   uint8_t pad = 0;
   bool Valid() const {
-    for (int s = 0; s < kSlots; s++) if (mod[s] >= MOD_COUNT) return false;
+    for (int s = 0; s < kSlots; s++) {
+      if (mod[s] >= MOD_COUNT || copy[s] >= kSlots) return false;
+      for (int o = 0; o < s; o++) if (mod[o] == mod[s] && copy[o] == copy[s]) return false;
+    }
     if (inst >= INST_COUNT || !SensOk(sens_all)) return false;
     for (int m = 0; m < MOD_COUNT; m++) if (!SensOk(sens[m])) return false;
     return true;
   }
   static bool SensOk(int db) { return db >= -H_SENS_MAX_DB && db <= H_SENS_MAX_DB; }
 };
-static_assert(sizeof(Setup) == 12, "stored layout: raise H_FLASH_VERSION");
+static_assert(sizeof(Setup) == 15, "stored layout: raise H_FLASH_VERSION");
 
 struct Image {
   Setup     setup;
@@ -80,11 +84,28 @@ struct Image {
 };
 static_assert(std::is_trivially_copyable<Image>::value, "stored as bytes");
 
-// Which copy of its module a slot is: the first Sprawl = 0, the second = 1.
-static inline int CopyOf(const uint8_t* mod, int slot) {
-  int n = 0;
-  for (int s = 0; s < slot; s++) n += (mod[s] == mod[slot]);
-  return n;
+// Which copy each slot of a new choice of modules gets, so that sounds stay
+// where the player expects them: a slot that keeps its module keeps its copy; a
+// module that comes back to the slot where it still runs gets that copy; any
+// other takes the lowest free one. A copy without any sounds moves down when a
+// lower one is free: a module moved to another slot in two steps keeps its sounds.
+static inline void AssignCopies(Setup& n, const Setup& old, const uint8_t* run, const uint8_t* run_copy, const Image& img) {
+  constexpr uint8_t kNone = 0xFF;
+  const Setup before = old;                   // n and old may be the same object
+  auto taken = [&](int slot, int c) {
+    for (int o = 0; o < kSlots; o++) if (o != slot && n.mod[o] == n.mod[slot] && n.copy[o] == c) return true;
+    return false;
+  };
+  auto lowest = [&](int slot) { int c = 0; while (taken(slot, c)) c++; return (uint8_t)c; };
+  for (int s = 0; s < kSlots; s++) n.copy[s] = (n.mod[s] == before.mod[s]) ? before.copy[s] : kNone;
+  for (int s = 0; s < kSlots; s++)
+    if (n.copy[s] == kNone && n.mod[s] == run[s] && !taken(s, run_copy[s])) n.copy[s] = run_copy[s];
+  for (int s = 0; s < kSlots; s++) if (n.copy[s] == kNone) n.copy[s] = lowest(s);
+  for (int s = 0; s < kSlots; s++) {
+    const SoundBank& b = img.bank[n.mod[s]][n.copy[s]];
+    const uint8_t c = lowest(s);
+    if (!b.cur.valid && !b.preset[0].valid && !b.preset[1].valid && c < n.copy[s]) n.copy[s] = c;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -103,9 +124,11 @@ class HarnessCore {
   void Begin(const Image& img, const uint8_t (&run)[kSlots], uint8_t run_inst) {
     img_ = img;
     run_inst_ = run_inst;
-    for (int s = 0; s < kSlots; s++) run_[s] = run[s];
+    bool forced = false;
+    for (int s = 0; s < kSlots; s++) { run_[s] = run[s]; copy_[s] = img.setup.copy[s]; forced = forced || run[s] != img.setup.mod[s]; }
+    if (forced)                               // a build with fixed modules: the first Sprawl = 0, the second = 1
+      for (int s = 0; s < kSlots; s++) { copy_[s] = 0; for (int o = 0; o < s; o++) copy_[s] += run_[o] == run_[s]; }
     for (int s = 0; s < kSlots; s++) {
-      copy_[s] = CopyOf(run_, s);
       work_[s] = seen_[s] = written_[s] = Bank(s).cur;
       loaded_[s] = 0;                         // always starts on zero
       heard_[s] = -1;
@@ -135,12 +158,7 @@ class HarnessCore {
     c.rev = kControlRevision[run_[slot_]];
     if (save_side_ >= 0) c.valid = 1;
     if (loaded_[slot_] == 0) Bank(slot_).cur = c;          // on zero: every change is kept
-    if (save_side_ >= 0) {
-      Bank(slot_).preset[save_side_] = c;
-      loaded_[slot_] = save_side_ + 1;
-      save_side_ = -1;
-      write_ = true;
-    }
+    if (save_side_ >= 0) { Keep(save_side_); save_side_ = -1; }
     const Sound& z = Bank(slot_).cur;
     if (Differs(z, seen_[slot_])) { seen_[slot_] = z; last_change_ = now; }
     if (sens_changed_) { sens_changed_ = false; sens_unsaved_ = true; last_change_ = now; }
@@ -155,7 +173,21 @@ class HarnessCore {
   int  Slot()  const { return slot_; }
   bool Open()  const { return state_ == kOpen; }
   const Sound& Playing() const { return work_[slot_]; }
-  int   Loaded()      const { return loaded_[slot_]; }     // 0 = zero, 1 / 2 = preset
+  static constexpr int kExample = 3;
+  int   Loaded()      const { return loaded_[slot_]; }     // 0 = zero, 1 / 2 = preset, kExample = from the editor
+  // The loaded preset / example was changed and not saved.
+  bool  Changed() const {
+    const int l = loaded_[slot_];
+    if (l == 0) return false;
+    return Differs(work_[slot_], l == kExample ? example_[slot_] : img_.bank[run_[slot_]][copy_[slot_]].preset[l - 1]);
+  }
+  const uint8_t* Run() const     { return run_; }
+  const uint8_t* RunCopy() const { return copy_; }
+  uint8_t        RunInst() const { return run_inst_; }
+  // One-shot: the presets stored since the last call, one bit per SoundIndex().
+  uint64_t TakeSaved() { const uint64_t s = saved_; saved_ = 0; return s; }
+  // Everything not written yet has to go to flash now (before a restart).
+  void RequestWrite() { write_ = true; }
   bool  Live(int i)   const { return live_[i]; }
   float Stored(int i) const { return work_[slot_].knobs[i]; }
   const FootswitchEvent& Foot(int f) const { return out_[f]; }
@@ -191,7 +223,9 @@ class HarnessCore {
     work_[slot_].valid = 1;
   }
   // As if SW3 stood there, until it is moved.
-  void RemoteSlot(int s) { if (ready_ && s >= 0 && s < kSlots) want_ = s; }
+  // Commands may arrive several at a time: each takes effect at once, so the next
+  // one finds it done.
+  void RemoteSlot(int s) { if (ready_ && s >= 0 && s < kSlots) { want_ = s; if (s != slot_) Enter(s, last_); } }
   // 0 = zero, 1 / 2 = preset. False = empty.
   bool RemoteLoad(int j) {
     if (!ready_ || j < 0 || j > kPresets) return false;
@@ -200,7 +234,26 @@ class HarnessCore {
     Load(last_, j - 1);
     return true;
   }
-  void RemoteSave(int j) { if (ready_ && j >= 1 && j <= kPresets) Save(last_.now, j - 1); }
+  // A sound from outside (example): plays like a loaded preset, overwrites nothing.
+  bool RemotePlay(const Sound& s) {
+    if (!ready_ || !SoundOk(s)) return false;
+    work_[slot_] = s;
+    work_[slot_].valid = 1;
+    work_[slot_].rev = kControlRevision[run_[slot_]];
+    example_[slot_] = work_[slot_];
+    loaded_[slot_] = kExample;
+    Snapshot(last_, false);
+    restore_ = true;
+    return true;
+  }
+  void RemoteSave(int j) {
+    if (!ready_ || j < 1 || j > kPresets) return;
+    work_[slot_].valid = 1;
+    work_[slot_].rev = kControlRevision[run_[slot_]];
+    if (loaded_[slot_] == 0) Bank(slot_).cur = work_[slot_];
+    Keep(j - 1);
+    Close(last_.now, kSaved, j - 1);
+  }
   // module = MOD_COUNT: all modules. Heard at once, written when it is quiet.
   void RemoteSens(int module, int db) {
     if (module < 0 || module > MOD_COUNT || !Setup::SensOk(db)) return;
@@ -212,15 +265,39 @@ class HarnessCore {
     Setup n = img_.setup;
     for (int s = 0; s < kSlots; s++) n.mod[s] = mod[s];
     n.inst = inst;
+    for (int s = 0; s < kSlots; s++) if (n.mod[s] >= MOD_COUNT) return false;
+    AssignCopies(n, img_.setup, run_, copy_, img_);
     if (!n.Valid()) return false;
     img_.setup = n;
     write_ = true;
     return true;
   }
+  // A backup: setup and all sounds at once. The loaded modules play on with their
+  // new sounds; other modules / instrument wait for the next start.
+  bool RemoteReplace(const Image& img) {
+    if (!ready_ || !img.setup.Valid()) return false;
+    for (int m = 0; m < MOD_COUNT; m++) for (int c = 0; c < kSlots; c++) {
+      const SoundBank& b = img.bank[m][c];
+      if (!SoundOk(b.cur) || !SoundOk(b.preset[0]) || !SoundOk(b.preset[1])) return false;
+    }
+    img_ = img;
+    for (int s = 0; s < kSlots; s++) { work_[s] = seen_[s] = Bank(s).cur; loaded_[s] = 0; heard_[s] = -2; }
+    Enter(slot_, last_, true);
+    restore_ = true;
+    write_ = true;
+    return true;
+  }
+  // What a stored or received sound may contain.
+  static bool SoundOk(const Sound& s) {
+    for (int i = 0; i < 6; i++) if (!(s.knobs[i] >= 0.f && s.knobs[i] <= 1.f)) return false;
+    return s.sw1 <= 2 && s.sw2 <= 2 && s.valid <= 1 && s.x.tempo >= 0.f && s.x.tempo < 1e6f && fabsf(s.x.aux) < 1e6f &&
+           s.x.sel[0] >= -32 && s.x.sel[0] <= 32 && s.x.sel[1] >= -32 && s.x.sel[1] <= 32;
+  }
+  static int SoundIndex(int module, int copy, int j) { return (module * kSlots + copy) * (1 + kPresets) + j; }   // j: 0 = zero, 1 / 2
   // The stored setup differs from what runs.
   bool RestartPending() const {
     bool d = img_.setup.inst != run_inst_;
-    for (int s = 0; s < kSlots; s++) d = d || img_.setup.mod[s] != run_[s];
+    for (int s = 0; s < kSlots; s++) d = d || img_.setup.mod[s] != run_[s] || img_.setup.copy[s] != copy_[s];
     return d;
   }
 
@@ -271,9 +348,9 @@ class HarnessCore {
     hw_sw_[0] = in.sw[0]; hw_sw_[1] = in.sw[1];
   }
 
-  void Enter(int s, const Input& in) {
+  void Enter(int s, const Input& in, bool replaced = false) {
     // A change and the slot change in one tick: the slot being left keeps it.
-    if (ready_ && loaded_[slot_] == 0) Bank(slot_).cur = work_[slot_];
+    if (ready_ && !replaced && loaded_[slot_] == 0) Bank(slot_).cur = work_[slot_];
     Sound& c = work_[s];
     if (!c.valid) {                            // never used: the physical positions
       for (int i = 0; i < 6; i++) c.knobs[i] = in.knob[i];
@@ -386,6 +463,13 @@ class HarnessCore {
     Close(in.now, kLoaded, kBoth);
   }
 
+  void Keep(int side) {
+    Bank(slot_).preset[side] = work_[slot_];
+    loaded_[slot_] = side + 1;
+    saved_ |= 1ull << SoundIndex(run_[slot_], copy_[slot_], side + 1);
+    write_ = true;
+  }
+
   void Save(uint32_t now, int side) {
     save_side_ = side;                                 // stored in AfterControls()
     Close(now, kSaved, side);
@@ -435,9 +519,10 @@ class HarnessCore {
   Image    img_;
   uint8_t  run_[kSlots] = {MOD_BORDUN, MOD_SPRAWL, MOD_SCHISM};   // the modules that were loaded at start
   uint8_t  run_inst_ = INST_BASS;
-  int      copy_[kSlots] = {};
+  uint8_t  copy_[kSlots] = {};
   Sound    work_[kSlots];                // what plays: zero, or a loaded preset with its temporary changes
-  int      loaded_[kSlots] = {};         // where it comes from: 0 = zero, 1 / 2 = preset. Not stored
+  int      loaded_[kSlots] = {};         // where it comes from: 0 = zero, 1 / 2 = preset, kExample. Not stored
+  Sound    example_[kSlots];             // the example as it was loaded
   int      heard_[kSlots] = {-1, -1, -1};   // [engine] the slot it last played
   Sound    seen_[kSlots];                // last state of zero that counted as a change
   Sound    written_[kSlots];             // what flash holds
@@ -453,6 +538,7 @@ class HarnessCore {
   uint32_t last_change_ = 0, last_press_ = 0;
   bool     restore_ = false, write_ = false, sens_changed_ = false, sens_unsaved_ = false;
   int      save_side_ = -1;
+  uint64_t saved_ = 0;
 
   State    state_ = kClosed;
   bool     any_down_ = false, boot_ = false, overlap_ = false;

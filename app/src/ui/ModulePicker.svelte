@@ -1,10 +1,9 @@
 <script lang="ts">
   import ModuleBand from './ModuleBand.svelte';
   import { enclosureStyle, tornClip } from './drawing.ts';
-  import { useModule } from '../lib/model.ts';
   import { MODULE_IDS, MODULES } from '../modules/index.ts';
   import type { ModuleId } from '../modules/types.ts';
-  import { editor } from './state.svelte.ts';
+  import { editor, useModule } from './state.svelte.ts';
 
   let { close }: { close: () => void } = $props();
   const PLACE = ['upper', 'middle', 'lower'];                // of the module switch
@@ -13,7 +12,7 @@
   const where = (id: ModuleId) => editor.setup.modules.flatMap((m, i) => (m === id ? [PLACE[i]] : []));
   const intro = (about: string) => about.split('. ').slice(0, 2).join('. ').replace(/\.?$/, '.');
   function use(id: ModuleId) {
-    useModule(editor, editor.slot, id);
+    useModule(id);
     dialog.close();
   }
 </script>

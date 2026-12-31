@@ -186,6 +186,7 @@ class Mnemonic : public Module {
   }
 
   void SetDetect(float t) override { detect_ = t; }
+  float DetectLevel() const override { return pll_mode_ ? pll_env_ / (MNEM_PLL_GATE_THR * detect_) : -1.f; }
   void Activate() override {
     snap_ = true;                 // snap read tap to target on first Controls (no sweep-in)
     gesture_engaged_ = false; gest_amt_ = 0.f;

@@ -106,7 +106,9 @@ for permission a second time on the first update.
 - **Setup:** module per slot, bass / guitar, input sensitivity.
 - **Sounds:** zero + 2 presets per module copy, e.g. Sprawl #1 and Sprawl #2.
   They belong to the module copy, not the SW3 position: moving a module takes its
-  presets along, removing it keeps them for its return.
+  presets along, removing it keeps them for its return. Each position stores which
+  copy it holds, so a second Sprawl above the first does not take over its presets
+  (`AssignCopies` in `harness.h`).
 - Each sound records its module's **control revision**. When an update changes
   what a knob does, the editor marks older presets instead of hiding it.
 - New flash area, two alternating copies. ChronoTron3 presets are migrated.
@@ -231,9 +233,14 @@ Each slice ends in something to try. **R** = builder review before going on.
    files, example sounds. **R: texts and labels.**
    Built 2026-12-31: `app/` (`task editor`). It replaces the mockup. The page
    Firmware and backup comes with slices 6 / 7, Connect with slice 5; until then
-   `?pedal=simulated` stands in for a pedal. Values are tested against the real
+   Values are tested against the real
    module code (`tools/app-facts.sh`).
 5. **Connect.** USB link; configure, live editing in both directions. **R: whole flow.**
+   Built 2026-12-31, not yet run on a pedal: `pedals/unified/link.h` (protocol) and
+   `app/src/lib/link.ts`. The virtual pedal = the real firmware running on the
+   computer (`tools/virtual-pedal.sh`, `?pedal=virtual`) stands in for the
+   hardware, also in the tests. Settings page: input meter against the detection
+   threshold of the playing module (`Module::DetectLevel`).
 6. **Update.** Flashing in the app, versions, backup first.
 7. **Presets.** Inspect, backup, restore, copy.
 8. **Beta.** Release, manual from the description files, retire the old

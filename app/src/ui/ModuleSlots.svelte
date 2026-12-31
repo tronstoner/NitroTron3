@@ -5,11 +5,11 @@
   import { nameOf, waits } from '../lib/model.ts';
   import { MODULES } from '../modules/index.ts';
   import { POSITIONS } from './positions.ts';
-  import { editor } from './state.svelte.ts';
+  import { editor, setSwitch } from './state.svelte.ts';
 
   let { pick }: { pick: () => void } = $props();
   function choose(i: number) {
-    if (i !== editor.slot) editor.slot = i;
+    if (i !== editor.slot) setSwitch(2, i);
     else if (editor.link !== 'restarting') pick();
   }
 </script>

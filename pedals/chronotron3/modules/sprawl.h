@@ -95,6 +95,7 @@ class Sprawl : public Module {
   // Mode switches keep all state: NitroTron3 did not reset Mode B on a mode
   // change either (the ring, the grains and the reverb tail simply carry on).
   void SetDetect(float t) override { detect_ = t; }
+  float DetectLevel() const override { return grain_env_ / (TRANSIENT_GATE * detect_); }
   void Activate() override {}
   void Deactivate() override {}
 

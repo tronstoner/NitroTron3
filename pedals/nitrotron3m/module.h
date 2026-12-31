@@ -63,4 +63,9 @@ class Module {
   // (1 = as tuned, below 1 = reacts to softer playing). Detection only, never
   // the volume. Main loop; one float store, read by the audio thread.
   virtual void SetDetect(float t) { (void)t; }
+
+  // How far the input is from this module's detection threshold right now:
+  // 1 = reached. Below 0 = the module detects nothing in its present setting.
+  // Main loop; only for the editor's meter.
+  virtual float DetectLevel() const { return -1.f; }
 };

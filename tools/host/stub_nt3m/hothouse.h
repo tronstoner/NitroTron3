@@ -23,6 +23,7 @@ struct HostSwitch {
 
 struct HostSeed {
   daisy::QSPIHandle qspi;
+  daisy::UsbHandle usb_handle;
   daisy::Pin GetPin(int) { return daisy::Pin{}; }
   void StartLog(bool = false) {}
   void PrintLine(const char*, ...) {}

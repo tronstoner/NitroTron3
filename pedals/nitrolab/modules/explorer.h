@@ -1079,6 +1079,7 @@ class Explorer : public Module {
     bool  mute;
   };
   void SetDetect(float t) override { detect_ = t; }
+  float DetectLevel() const override { return on_gate_ / (explorer_k::EXP_ONSET_FLOOR * detect_); }
   void Activate() override {
     if (NL_DIAG) { diag_changed_ = true; diag_t_ = daisy::System::GetNow(); }
   }

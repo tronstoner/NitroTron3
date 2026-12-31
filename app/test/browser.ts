@@ -1,11 +1,16 @@
-// Operates the built editor (docs/editor) in a real Chrome, with the simulated pedal, and checks what
-// happens. deno task browser [folder for screenshots]
+// Operates the built editor (docs/editor) in a real Chrome, connected to the real pedal firmware running
+// on this computer (virtual.ts), and checks what happens. deno task browser [folder for screenshots]
 import { MODULE_IDS } from '../src/modules/index.ts';
+import { VirtualPedal } from '../virtual.ts';
 
 const CHROME = Deno.env.get('CHROME') ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const shots = Deno.args[0], root = new URL('../../docs/editor/', import.meta.url).pathname;
 const TYPES: Record<string, string> = { html: 'text/html', js: 'text/javascript', css: 'text/css' };
+const flash = await Deno.makeTempFile();
+await Deno.remove(flash);
+const pedal = await VirtualPedal.create(flash);
 const server = Deno.serve({ port: 0, hostname: '127.0.0.1', onListen() {} }, async (r) => {
+  if (new URL(r.url).pathname === '/pedal') return pedal.connect(r);
   const path = new URL(r.url).pathname.replace(/\/$/, '/index.html').slice(1);
   try {
     return new Response(await Deno.readFile(root + path), {
@@ -130,8 +135,21 @@ await click('[data-ex="2"]');
 ok('examples play without a pedal', (await pressed('[data-ex="2"]')) && (await value('k4')).startsWith('FM'));
 await shot('explore');
 
-// ---- with the simulated pedal ----
-await go('?pedal=simulated');
+const until = async (x: string, ms = 6000) => {
+  for (let i = 0; i < ms / 50; i++) {
+    if (await ev(x)) return true;
+    await sleep(50);
+  }
+  return false;
+};
+const CONNECTED = "document.body.innerText.includes('Virtual pedal connected')";
+
+// ---- with a pedal ----
+await go('?pedal=virtual');
+await until(CONNECTED);
+await drag(3, 30);
+await click('[data-save="1"]');
+await click('[data-snd="0"]');
 await shot('start');
 ok('pedal and presets visible at 900 px', await ev("document.querySelector('.exs').getBoundingClientRect().bottom<=900"));
 const before = await value('k3');
@@ -209,8 +227,26 @@ ok(
 await shot('waiting');
 await click('[data-act=restart]');
 ok('restart only on the button', await has('Pedal restarts'));
-await sleep(1400);
+ok('comes back by itself', await until(CONNECTED));
+await sleep(200);
 ok('then it runs', !(await has('needs restart')) && !(await disabled('[data-save="1"]')));
+pedal.hand('sw 2 1'); // after a restart the switch on the pedal decides
+await sleep(250);
+pedal.hand('knob 4 0.95');
+await sleep(250);
+ok('a knob on the pedal turns in the editor', (await value('k4')).startsWith('Fade'));
+pedal.hand('sw 2 2');
+await sleep(250);
+ok('the module switch on the pedal, too', await pressed('[data-slot="2"]'));
+pedal.hand('sw 2 1');
+await sleep(250);
+await click('[data-act="disconnect"]');
+await drag(4, -200);
+ok('disconnected: explores alone', (await has('No pedal connected')) && (await disabled('[data-save="1"]')));
+await click('[data-act="connect"]');
+await until(CONNECTED);
+await sleep(200);
+ok('connecting shows the pedal again', (await value('k4')).startsWith('Fade'));
 await click('[data-row="k1"]');
 await shot('time');
 await click('nav a[href="#settings"]');
@@ -218,7 +254,14 @@ await sleep(80);
 await ev("(()=>{const x=document.querySelector('[data-sens=vestige]');x.value=4;x.dispatchEvent(new Event('input',{bubbles:true}))})()");
 await sleep(50);
 ok('sensitivity', await has('+4 dB'));
+pedal.hand('input 0.3');
+await sleep(300);
+ok('meter shows playing', await until("document.body.innerText.includes('detects your playing')"));
+await shot('meter');
+pedal.hand('input 0');
+ok('... and silence', await until("document.body.innerText.includes('Too quiet for')"));
 await click('[data-inst=guitar]');
+await sleep(100);
 ok('guitar waits', await has('Restart the pedal to switch to guitar'));
 await shot('settings');
 await size(390, 844);
@@ -231,9 +274,11 @@ await shot('phone');
 await size(1100, 900);
 
 // ---- labels in every switch position ----
+pedal.hand('sw 2 0');
 const seen = new Set<string>();
 for (const m of MODULE_IDS) {
-  await go('?pedal=simulated');
+  await go('?pedal=virtual');
+  await until(CONNECTED);
   await click('[data-slot="0"]');
   await click(`[data-use="${m}"]`);
   await sleep(60);
@@ -267,7 +312,9 @@ ok('no errors ' + errors.slice(0, 5).join(' | '), !errors.length);
 ws.close();
 chrome.kill();
 await chrome.status;
+await pedal.stop();
 await server.shutdown();
+await Deno.remove(flash).catch(() => {});
 await Deno.remove(profile, { recursive: true }).catch(() => {});
 console.log(bad ? `${bad} FAILED` : 'ALL OK');
 Deno.exit(bad ? 1 : 0);

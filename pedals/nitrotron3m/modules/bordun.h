@@ -60,6 +60,7 @@ class Bordun : public Module {
   // Shell-owned shared state (env follower + pitch tracker). Call before Init().
   void Attach(NT3Shared* sh) { sh_ = sh; }
   void SetDetect(float t) override { detect_ = t; detect_g_ = 1.f / t; }
+  float DetectLevel() const override { return last_env / ENV_VCA_EXP_THRESH; }
 
   // pedals/nitrotron3/main.cpp:1619-1621 (the Mode A part of main()'s init).
   void Init(float sr) override {

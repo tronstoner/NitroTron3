@@ -78,6 +78,11 @@ class Schism : public Module {
   // Shell-owned shared state (env follower + pitch tracker). Call before Init().
   void Attach(NT3Shared* sh) { sh_ = sh; }
   void SetDetect(float t) override { detect_ = t; detect_g_ = 1.f / t; }
+  float DetectLevel() const override {   // PLL input, synth envelope or the phaser's random steps, whichever is on
+    if (eb_.sw1 == 1) return pll_env_ / (SCH_PLL_GATE_THR * detect_);
+    if (eb_.sw1 == 2) return prev_block_env_c / (ENV_VCA_EXP_THRESH * detect_);
+    return eb_.sw2 == 2 ? prev_block_env_c / (PHASER_SH_ATTACK_ON * detect_) : -1.f;
+  }
 
   void Init(float sr) override {
     // ---- verbatim from pedals/nitrotron3/main.cpp:1622-1628 ----

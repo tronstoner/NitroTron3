@@ -4,8 +4,8 @@
 // sounds are stored in flash (harness.h) and read at start. A changed setup waits
 // for the next start; nothing restarts the pedal by itself.
 //
-// Until the editor can talk to the pedal, a build can force the modules and the
-// instrument (the stored setup is left alone):
+// The editor (app/) talks to it over USB: link.h. For tests a build can force the
+// modules and the instrument (the stored setup is left alone):
 //   make PEDAL=unified [SLOTS=vestige,armitage,sprawl] [INSTRUMENT=bass|guitar]
 //
 // The shell owns SW3, the K6 dry/wet mix (modules that do not own their
@@ -19,6 +19,8 @@
 #include <type_traits>
 #include "slots.h"
 #include "harness.h"
+#include "link.h"
+#include "unified_version.h"   // written by the Makefile
 
 #ifdef UNIFIED_PROBE
 #define CT3_DIAG_BUILD          // diag_link only, in this file only
@@ -93,6 +95,11 @@ struct QspiPort {
 };
 static QspiPort               qspi_port;
 static HarnessStore<QspiPort> store(qspi_port);
+
+static HarnessLink g_link;
+// Room for a backup while it arrives. SDRAM, so uninitialised: link.h constructs it.
+alignas(Image) static uint8_t DSY_SDRAM_BSS g_staging[sizeof(Image)];
+static void OnUsbReceive(uint8_t* d, uint32_t* n) { g_link.OnReceive(d, *n); }
 
 static float wet_buf[kBlockSize], pre_buf[kBlockSize];
 static float mix_smoothed = 0.f, dry_bypass = 0.f;
@@ -177,6 +184,15 @@ static void AudioCallback(AudioHandle::InputBuffer in, AudioHandle::OutputBuffer
   }
 }
 
+// Only ever on the player's command (link.h). The bootloader starts the same
+// firmware again, without its waiting time.
+static void Restart() {
+  hw.StopAdc();
+  hw.StopAudio();
+  System::Delay(50);
+  System::ResetToBootloader(System::BootloaderMode::DAISY_SKIP_TIMEOUT);
+}
+
 static void EnterBootloader() {
   hw.StopAdc();
   hw.StopAudio();
@@ -192,9 +208,8 @@ int main() {
   PaintStack();
   hw.Init(kCpuBoost && HAL_GetREVID() == REV_ID_V);
   hw.seed.StartLog(false);
-#ifdef UNIFIED_PROBE
-  DIAG_LINK_INIT();
-#endif
+  g_link.Init(UNIFIED_VERSION, reinterpret_cast<Image*>(g_staging));
+  hw.seed.usb_handle.SetReceiveCallback(OnUsbReceive, UsbHandle::FS_INTERNAL);
   __set_FPSCR(__get_FPSCR() | (1UL << 24));
   hw.SetAudioBlockSize(kBlockSize);
   hw.SetAudioSampleRate(SaiHandle::Config::SampleRate::SAI_48KHZ);
@@ -238,6 +253,7 @@ int main() {
 
   while (true) {
     hw.DelayMs(10);
+    const HarnessLink::Action action = g_link.Poll(cs.core);
     cs.Tick(10);
 
     if (!cs.core.Ready()) continue;            // the first ticks: ADC and switch debounce settle
@@ -268,12 +284,15 @@ int main() {
     if (cs.core.Leds(System::GetNow(), &a, &b)) { led1.Set(a); led2.Set(b); }
     led1.Update();
     led2.Update();
+    if (action != HarnessLink::kNone) cs.core.RequestWrite();
     if (cs.core.TakeWrite()) store.Write(cs.core.GetImage());
+    g_link.Send(cs.core, g_bypass ? -1.f : m->DetectLevel(), System::GetNow(), [](uint8_t* d, size_t n) {
+      return hw.seed.usb_handle.TransmitInternal(d, n) == UsbHandle::Result::OK;
+    });
+    if (action == HarnessLink::kRestart) Restart();
+    if (action == HarnessLink::kUpdate) EnterBootloader();
 
     Report();
-#ifdef UNIFIED_PROBE
-    DIAG_LINK_POLL(hw.seed, "unified");
-#endif
     if (cs.BootloaderHold()) EnterBootloader();
   }
 }

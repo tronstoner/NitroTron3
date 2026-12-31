@@ -12,68 +12,102 @@ import { clamp01 } from './knob.ts';
 export interface Sound {
   knobs: number[];
   sw: [number, number];
+  /** control revision of the module when it was saved; missing = the present one */
+  revision?: number;
 }
+/** example n = -1: an example the pedal was already playing when the editor connected */
 export type Loaded = { from: 'current' } | { from: 'preset'; n: 1 | 2 } | { from: 'example'; n: number };
 export interface Bank {
   current: Sound;
   presets: [Sound | null, Sound | null];
   loaded: Loaded;
   playing: Sound;
+  /** the loaded preset or example was changed and not saved */
+  changed: boolean;
 }
 export interface Setup {
   modules: [ModuleId, ModuleId, ModuleId];
+  /** which copy of its module's sounds a slot holds: Sprawl = 0, Sprawl 2 = 1 */
+  copies: [number, number, number];
   instrument: Instrument;
   sensitivity: Record<ModuleId | 'all', number>;
 }
-export interface Pedal {
+export interface Running {
+  modules: ModuleId[];
+  copies: number[];
+  instrument: Instrument;
+}
+export interface Editor {
   setup: Setup;
   banks: Record<string, Bank>;
-}
-export interface Editor extends Pedal {
-  /** 'none': exploring without a pedal */ link: 'none' | 'connected' | 'restarting';
-  /** what the connected pedal runs since its last start */ running: { modules: ModuleId[]; instrument: Instrument };
+  /** 'none': exploring without a pedal */
+  link: 'none' | 'connecting' | 'connected' | 'restarting';
+  /** what the connected pedal runs since its last start */
+  running: Running;
   slot: number;
 }
 export const SENSITIVITY_MAX = 12; // dB, H_SENS_MAX_DB
 
-const copy = (s: Sound): Sound => ({ knobs: [...s.knobs], sw: [s.sw[0], s.sw[1]] });
+export const copy = (s: Sound): Sound => ({ knobs: [...s.knobs], sw: [s.sw[0], s.sw[1]] });
 const same = (a: Sound, b: Sound) => a.sw[0] === b.sw[0] && a.sw[1] === b.sw[1] && a.knobs.every((v, i) => v === b.knobs[i]);
 
-export function newPedal(): Pedal {
-  const sensitivity = Object.fromEntries(['all', ...MODULE_IDS].map((k) => [k, 0])) as Setup['sensitivity'];
-  const pedal: Pedal = { setup: { modules: ['bordun', 'sprawl', 'schism'], instrument: 'bass', sensitivity }, banks: {} };
-  addBanks(pedal);
-  return pedal;
-}
 export function newEditor(): Editor {
-  const p = newPedal();
-  return { ...p, link: 'none', running: { modules: [...p.setup.modules], instrument: p.setup.instrument }, slot: 0 };
+  const sensitivity = Object.fromEntries(['all', ...MODULE_IDS].map((k) => [k, 0])) as Setup['sensitivity'];
+  const setup: Setup = { modules: ['bordun', 'sprawl', 'schism'], copies: [0, 0, 0], instrument: 'bass', sensitivity };
+  const e: Editor = { setup, banks: {}, link: 'none', running: { modules: [...setup.modules], copies: [0, 0, 0], instrument: 'bass' }, slot: 0 };
+  addBanks(e);
+  return e;
 }
 
 // ---- module copies ----
-/** 0 = the first Sprawl on the pedal, 1 = the second. */
-const copyOf = (modules: ModuleId[], slot: number) => modules.slice(0, slot).filter((m) => m === modules[slot]).length;
-const bankKey = (modules: ModuleId[], slot: number) => `${modules[slot]}/${copyOf(modules, slot)}`;
-function addBanks(p: Pedal) {
-  p.setup.modules.forEach((id, slot) => {
+export const bankKey = (id: ModuleId, copy: number) => `${id}/${copy}`;
+export function addBanks(e: Editor) {
+  e.setup.modules.forEach((id, slot) => {
     const start: Sound = { knobs: [...MODULES[id].start], sw: [0, 0] };
-    p.banks[bankKey(p.setup.modules, slot)] ??= { current: start, presets: [null, null], loaded: { from: 'current' }, playing: copy(start) };
+    e.banks[bankKey(id, e.setup.copies[slot])] ??= {
+      current: start,
+      presets: [null, null],
+      loaded: { from: 'current' },
+      playing: copy(start),
+      changed: false,
+    };
   });
 }
-export const nameOf = (e: Editor, slot: number) => {
-  const n = copyOf(e.setup.modules, slot);
-  return MODULES[e.setup.modules[slot]].name + (n ? ` ${n + 1}` : '');
-};
-export const bank = (e: Editor, slot = e.slot) => e.banks[bankKey(e.setup.modules, slot)];
+export const nameOf = (e: Editor, slot: number) => MODULES[e.setup.modules[slot]].name + (e.setup.copies[slot] ? ` ${e.setup.copies[slot] + 1}` : '');
+export const bank = (e: Editor, slot = e.slot) => e.banks[bankKey(e.setup.modules[slot], e.setup.copies[slot])];
+
+const unused = (b: Bank, id: ModuleId) => !b.presets[0] && !b.presets[1] && same(b.current, { knobs: MODULES[id].start, sw: [0, 0] });
+/** Which copy each slot gets: AssignCopies() in harness.h. */
+function assignCopies(e: Editor, before: Setup) {
+  const { modules, copies } = e.setup, none = -1;
+  const taken = (slot: number, c: number) => modules.some((m, o) => o !== slot && m === modules[slot] && copies[o] === c);
+  const lowest = (slot: number) => [0, 1, 2].find((c) => !taken(slot, c))!;
+  modules.forEach((m, s) => (copies[s] = m === before.modules[s] ? before.copies[s] : none));
+  modules.forEach((m, s) => {
+    if (copies[s] === none && attached(e) && m === e.running.modules[s] && !taken(s, e.running.copies[s])) copies[s] = e.running.copies[s];
+  });
+  modules.forEach((_, s) => {
+    if (copies[s] === none) copies[s] = lowest(s);
+  });
+  modules.forEach((m, s) => {
+    const b = e.banks[bankKey(m, copies[s])], c = lowest(s);
+    if ((!b || unused(b, m)) && c < copies[s]) copies[s] = c;
+  });
+}
 
 // ---- the playing sound ----
-const keep = (b: Bank) => {
+function keep(e: Editor) {
+  const b = bank(e);
   if (b.loaded.from === 'current') b.current = copy(b.playing);
-};
+  else {
+    const o = original(e);
+    b.changed = !!o && !same(o, b.playing);
+  }
+}
 export function setKnob(e: Editor, i: number, raw: number) {
   const b = bank(e);
   b.playing.knobs[i] = clamp01(raw);
-  keep(b);
+  keep(e);
 }
 export function setSwitch(e: Editor, i: number, position: number) {
   if (i === 2) {
@@ -82,24 +116,21 @@ export function setSwitch(e: Editor, i: number, position: number) {
   }
   const b = bank(e);
   b.playing.sw[i] = position;
-  keep(b);
+  keep(e);
 }
-const exampleSound = (id: ModuleId, n: number): Sound => copy(MODULES[id].examples[n]);
+export const exampleSound = (id: ModuleId, n: number): Sound | null => (MODULES[id].examples[n] ? copy(MODULES[id].examples[n]) : null);
 function original(e: Editor): Sound | null {
   const b = bank(e), l = b.loaded;
   return l.from === 'current' ? b.current : l.from === 'preset' ? b.presets[l.n - 1] : exampleSound(e.setup.modules[e.slot], l.n);
-}
-/** The loaded preset or example was changed and not saved. */
-export function changed(e: Editor) {
-  const o = original(e);
-  return bank(e).loaded.from !== 'current' && !!o && !same(o, bank(e).playing);
 }
 export function load(e: Editor, what: Loaded) {
   const b = bank(e), before = b.loaded;
   b.loaded = what;
   const o = original(e);
-  if (o) b.playing = copy(o);
-  else b.loaded = before; // empty preset
+  if (o) {
+    b.playing = copy(o);
+    b.changed = false;
+  } else b.loaded = before; // empty preset
 }
 export const canSave = (e: Editor) => e.link === 'connected' && !waits(e, e.slot);
 /** Saving over a different sound needs a second click. */
@@ -112,13 +143,20 @@ export function save(e: Editor, n: 1 | 2) {
   const b = bank(e);
   b.presets[n - 1] = copy(b.playing);
   b.loaded = { from: 'preset', n };
+  b.changed = false;
 }
 
 // ---- setup ----
 export function useModule(e: Editor, slot: number, id: ModuleId) {
+  const before: Setup = { ...e.setup, modules: [...e.setup.modules], copies: [...e.setup.copies] };
   e.setup.modules[slot] = id;
+  assignCopies(e, before);
   addBanks(e);
 }
-export const waits = (e: Editor, slot: number) => e.link !== 'none' && e.setup.modules[slot] !== e.running.modules[slot];
-export const instrumentWaits = (e: Editor) => e.link !== 'none' && e.setup.instrument !== e.running.instrument;
+const attached = (e: Editor) => e.link === 'connected' || e.link === 'restarting';
+export const waits = (e: Editor, slot: number) =>
+  attached(e) && (e.setup.modules[slot] !== e.running.modules[slot] || e.setup.copies[slot] !== e.running.copies[slot]);
+export const instrumentWaits = (e: Editor) => attached(e) && e.setup.instrument !== e.running.instrument;
 export const restartWaits = (e: Editor) => instrumentWaits(e) || [0, 1, 2].some((s) => waits(e, s));
+/** Saved when a control of this module had another job. */
+export const isOlder = (e: Editor, s: Sound | null) => !!s && s.revision !== undefined && s.revision !== MODULES[e.setup.modules[e.slot]].revision;
