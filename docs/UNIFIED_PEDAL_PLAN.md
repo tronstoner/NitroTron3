@@ -36,8 +36,13 @@ guitar copies of Bordun and Schism. Fast memory leaves **7.9 KB** for the stack,
 less than estimated above: the arena is sized for Vestige + Armitage + Schism +
 shared tracker (86 KB), and three modules each keep a 2 KB grain window table.
 Largest single stack frames ~1.4 KB (main loop) and ~1.1 KB (audio), so it should
-hold; the pedal reports the real figure. Slice 3 adds storage code, so free the
-system buffers or the duplicate tables there.
+hold. **Fixed 2026-12-31:** `pedals/unified/unified.lds` moves 17 KB of libDaisy
+driver state (USB buffers, UART / SPI handles) to normal memory: **26 KB** free
+for the stack (ChronoTron3 today: 29 KB), program 349 KB = 71 %.
+
+No pedal is at hand for now, so confidence comes from the host:
+`tools/host/run.sh` (audio bit-exact) and `tools/emu/compare.py` (the real ARM
+code of both firmwares in an emulator: instruction counts, stack, audio).
 
 Consequences:
 
@@ -131,7 +136,13 @@ One page, no account, no server. Works without a pedal as a showcase.
   nitromahalia.net (red, yellow misprint edge, dotted rules, caps). The existing
   JPG is a flat image in perspective, so the pedal is redrawn as SVG with
   separate knobs, switches, LEDs and label fields.
-- **Per module:** two ink colours and one icon in the same hand.
+- **Direction (builder, 2026-12-31): poster print, more punk than arty.** Black on
+  one loud paper colour per module, torn paper labels in typewriter, photocopy
+  dirt. The black band carries the module name. Around each knob the manual's
+  icon language: arrow = one way, noon tick + two arrows = bipolar, separate
+  ticks = steps; the active side is inverted. Mockup: `docs/mockups/editor.html`
+  (texts are drafts).
+- **Per module:** one colour and one icon in the same hand.
 - Built with TypeScript + Svelte, published by the existing Pages workflow.
   Replaces `docs/updater/`; its flashing code is reused.
 

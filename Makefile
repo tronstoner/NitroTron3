@@ -79,6 +79,7 @@ endif
 SLOTS ?= vestige,armitage,sprawl
 PROBE ?= 0
 ifeq ($(PEDAL),unified)
+LDSCRIPT = pedals/unified/unified.lds
 CPP_SOURCES += pedals/unified/registry.cpp $(wildcard pedals/unified/modules/*.cpp)
 C_DEFS += -DUNIFIED_SLOTS='"$(SLOTS)"'
 BUILD_PROFILE := $(BUILD_PROFILE)-$(SLOTS)-probe$(PROBE)

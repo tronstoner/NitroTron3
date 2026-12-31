@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NitroTron3 editor (mockup)</title>
+<!-- Clickable mockup for docs/UNIFIED_PEDAL_PLAN.md step 2. Nothing talks to a pedal; texts are drafts. -->
+<style>
+:root{--ink:#111;--paper:#fff;--red:#e4002b;--spot:#e4002b;--type:"Courier New",Courier,monospace;--fat:Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:var(--ink);font:700 15px/1.45 var(--type)}
+.sheet{max-width:1060px;margin:0 auto;background:var(--paper);min-height:100vh;padding:0 28px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 28px;padding:18px 0 0}
+h1{font:400 62px/.95 var(--fat);margin:0;color:var(--red);letter-spacing:.5px;text-shadow:3px 2px 0 #111}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+button,select,input{font:inherit;color:inherit}
+nav button,.btn{background:#111;color:#fff;border:0;padding:8px 14px;cursor:pointer;text-transform:uppercase}
+nav button[aria-current=page]{background:var(--red)}
+.btn:hover:not(:disabled),nav button:hover{background:var(--red)}
+.btn.alt{background:#fff;color:#111;box-shadow:inset 0 0 0 3px #111}.btn.alt:hover{background:#111;color:#fff}
+.btn:disabled{background:#bbb;cursor:default}
+:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+.status{margin:12px 0 20px;padding:7px 0;border-top:4px dotted #111;border-bottom:4px dotted #111;display:flex;flex-wrap:wrap;gap:4px 24px;font-size:13px}
+.status i{font-style:normal;display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid #111;margin-right:6px;vertical-align:-1px}
+.cols{display:grid;grid-template-columns:minmax(300px,440px) 1fr;gap:32px;align-items:start}
+.pedal svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.pedal [data-k],.pedal [data-sw]{cursor:pointer}
+h2{font:400 30px/1.05 var(--fat);text-transform:uppercase;margin:0 0 10px;border-bottom:4px dotted #111;padding-bottom:6px}
+h3{font:400 19px/1.1 var(--fat);text-transform:uppercase;letter-spacing:.4px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:62ch}
+.slot{display:grid;grid-template-columns:70px 64px 1fr;gap:14px;align-items:center;padding:10px;margin-bottom:10px;background:#f1f1ee;cursor:pointer}
+.slot[data-on="1"]{background:var(--c);}
+.slot .pos{font:400 19px/1 var(--fat)}
+.slot select{width:100%;background:#fff;border:3px solid #111;padding:7px;font-size:16px;text-transform:uppercase}
+.slot small{display:block;margin-top:4px;font-size:12px}
+.stk{width:58px;height:58px;display:block}
+.pick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:22px}
+.pick button{background:var(--c);border:0;padding:8px 2px 7px;cursor:pointer;text-transform:uppercase;font-size:13px}
+.pick button[aria-pressed=true]{background:#111;color:var(--c)}.pick button[aria-pressed=true] svg{fill:var(--c)}.pick button:hover{box-shadow:0 0 0 4px #111}
+.pick .stk{width:44px;height:44px;margin:0 auto 3px}
+.seg{display:inline-flex;box-shadow:inset 0 0 0 3px #111}.seg button{background:none;border:0;padding:8px 18px;cursor:pointer;text-transform:uppercase}.seg button[aria-pressed=true]{background:#111;color:#fff}
+.info{background:#111;color:#fff;padding:14px 16px;min-height:112px}
+.info b{font:400 21px/1 var(--fat);text-transform:uppercase;display:block;margin-bottom:6px;color:#fff}.info p{margin:0}
+.info svg{float:right;width:58px;height:58px;margin:0 0 6px 12px}
+.try{display:grid;gap:7px}.try button{text-align:left;background:#f1f1ee;border:0;border-left:9px solid var(--spot);padding:8px 12px;cursor:pointer}.try button:hover{background:#111;color:#fff}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px;margin-top:10px}.key span{display:flex;align-items:center;gap:5px}.key svg{width:26px;height:26px}
+.grid{display:grid;grid-template-columns:auto repeat(3,1fr);gap:8px;margin-bottom:18px;align-items:stretch}
+.grid .h{align-self:center;font:400 17px/1.1 var(--fat);text-transform:uppercase}
+.snd{background:#f1f1ee;border:0;padding:9px 10px;text-align:left;cursor:pointer;min-width:0}.snd[aria-pressed=true]{background:var(--c);box-shadow:0 0 0 4px #111}.snd:disabled{background:none;box-shadow:inset 0 0 0 2px #bbb;color:#666;cursor:default}
+.snd small{display:block;font-size:12px}.snd span{display:block;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}td{padding:5px 8px 5px 0;border-bottom:2px dotted #999;vertical-align:top}td:first-child{white-space:nowrap}
+.bar{height:26px;border:3px solid #111;margin:14px 0}.bar i{display:block;height:100%;width:0;background:var(--red)}
+.note{font-size:13px;color:#333}
+@media(max-width:760px){.sheet{padding:0 14px 40px}h1{font-size:46px}nav{margin-left:0}.cols{grid-template-columns:1fr;gap:22px}.pedal{max-width:440px;margin:0 auto;width:100%}.pick{grid-template-columns:repeat(3,1fr)}.slot{grid-template-columns:58px 48px 1fr;gap:9px}.stk{width:48px;height:48px}.grid{grid-template-columns:repeat(3,1fr)}.grid .h{grid-column:1/-1;margin-top:8px}}
+</style></head><body><div class="sheet">
+<header><h1>NITROTRON3</h1><nav id="nav"></nav></header>
+<div class="status" id="status"></div><main id="main"></main></div>
+<script>
+'use strict';
+// ---------------------------------------------------------------- content (draft)
+// control type: uni = one way, bi = two sides around noon, step = fixed positions
+const bi=(n,l,r,c,d,step)=>({n,t:'bi',l,r,c,d,step}),uni=(n,w,d)=>({n,t:'uni',w,d}),st=(n,w,d,z=7)=>({n,t:'step',w,d,z});
+const MIX=uni('Mix','dry > wet','Left: only your instrument. Right: only the effect.');
+const RF=bi('Space','reverb','feedbk','off','Left: reverb. Right: feedback, up to a drone that holds itself.');
+const BT=bi('Colour','BBD','tape','clean','Left: a failing bucket-brigade chip. Right: worn tape with drive and wobble.');
+const M={
+bordun:{n:'Bordun',c:'#ff3b30',line:'A second voice bound to your string.',about:'An oscillator that opens with your playing. It holds one note, locks to an octave, or follows you. Before a fuzz, both voices melt into one bigger sound.',
+ s1:['Wave',['saw','triangle','square']],s2:['Pitch',['fixed note','oct. lock','follow']],f1:['',''],
+ k:(a,b)=>[b?bi('Interval','lower','higher','unison','Shifts the tracked note, up to an octave each way.',1):bi('Note','lower','higher','A','Picks the drone note in semitones.',1),st('Octave','7 octaves','Sets the register of the oscillator.'),bi('Fine','flat','sharp','in tune','Detunes up to half a semitone.'),a==1?bi('Filter','dark','fold','open','Left: low-pass. Right: wavefolder.'):bi('Filter','dark','thin','open','Left: low-pass with drive. Right: high-pass.'),bi('Voice',['unison','chord','PWM'][a],'FM','single','Left thickens the voice. Right: your instrument bends it with audio-rate FM.'),MIX],
+ r:[['Sub drone in A',[.5,.3,.5,.4,.5,.5],[0,0]],['Follow me, detuned',[.5,.42,.54,.45,.2,.55],[0,2]],['FM wreck',[.7,.5,.5,.75,.92,.7],[1,1]]]},
+sprawl:{n:'Sprawl',c:'#7ddc1f',line:'Grains that refuse to stay where you played them.',about:'An 8-second buffer, cut into grains that drift, reverse, scatter and change pitch. Feedback turns fragments into clouds.',
+ s1:['Texture',['crush/fold','BBD/tape','ring mod']],s2:['Harmony',['interval','cloud','shift']],f1:['tap tempo','freeze'],
+ k:(a,b)=>[[bi('Pitch','lower','higher','unison','Pitch of the grains, in semitones.',1),st('Pitch','harmonics','Picks the harmonics the grains scatter over.',9),bi('Shift','down','up','none','Frequency shift. In the feedback loop, every pass shifts again.')][b],bi('Buffer','reverse','forward','live','Further from noon: deeper into the buffer, slower. A tap overrides the length.'),bi('Character','smear','glitch','steady','Left: long slow clouds. Right: short, scattered, broken.'),[bi('Texture','crush','fold','clean','Left: sample-rate crush. Right: wavefolder.'),BT,uni('Texture','trem > ring','First third: tremolo. Above: bell-like ring modulation.')][a],RF,MIX],
+ r:[['Slow cloud',[.5,.85,.15,.5,.3,.6],[1,1]],['Broken echo',[.5,.62,.8,.3,.72,.5],[0,0]],['Falling forever',[.35,.7,.5,.6,.85,.55],[1,2]]]},
+schism:{n:'Schism',c:'#ffe000',line:'Divided, damaged, rebuilt.',about:'Drive first, then filter. SW1 picks the damage, SW2 the filter. From firm reinforcement to self-oscillation and broken digital edges.',
+ s1:['Damage',['cheby/fold','PLL','synth']],s2:['Filter',['ladder','formant','phaser']],f1:['',''],
+ k:(a,b)=>[uni(...[['Cutoff','low > high','Filter frequency.'],['Vowel','oo > ee','Moves the mouth from closed to open.'],['Centre','low > high','Where the notches sit.']][b]),b==2?bi('Shape','notch','peak','flat','Left: classic phaser. Right: resonant peaks.'):uni(...[['Reso','flat > howl','Up to self-oscillation.'],['Size','small > big','Size of the mouth.']][b]),b==2?bi('Motion','swirl','random','still','Left: smooth sweep. Right: random steps. Further = faster.'):bi('Envelope','down','up','off','Your playing moves the filter.'),[bi('Damage','cheby','fold','clean','Left: metallic octave-up. Right: wavefolder.'),st('PLL','13 types','Thirteen broken trackers, from lazy to frantic.',13),bi('Synth','saws','pulse','single','Left: saw stack. Right: pulse width.')][a],bi('Drive','less','more','unity','How hard you hit the filter.'),MIX],
+ r:[['Talking bass',[.4,.5,.8,.75,.6,.8],[0,1]],['Tracker on fire',[.6,.4,.6,.55,.7,.75],[1,0]],['Slow swirl',[.4,.2,.3,.5,.5,.6],[0,2]]]},
+armitage:{n:'Armitage',c:'#29b6ff',line:'A synth without a tracker.',about:'Your signal is split into 84 bands and every band becomes an oscillator. Chords work, and so does noise. It follows your touch, not a note detector.',
+ s1:['Voice',['FM','wavetable','harmonics']],s2:['Octave',['up','as played','down']],f1:['mute',''],
+ k:(a,b)=>[st(...[['Ratio','15 ratios','The FM ratio. Last stop: bands modulate each other.',15],['Table','11 tables','Saw, pulse, vocal, organ, metal and more.',11],['Model','3 models','Harmonics, frequency shift, interval.',3]][a]),uni(...[['Feedback','clean > raw','Roughens the FM voice.'],['Timbre','table travel','Moves through the table.'],['Tone','per model','Depends on the model.']][a]),uni(...[['Index','soft > hard','How much FM.'],['Filter','dark > open','Low-pass on the voice.'],['Tone 2','per model','Depends on the model.']][a]),bi('Touch','pluck','swell','long','Left: every note closes again. Right: every note opens slowly.'),bi('LFO','smooth','steps','off','Moves knob 2. Further from noon = faster.'),MIX],
+ r:[['Glass bass',[.3,.25,.6,.35,.5,.7],[0,1]],['Organ swell',[.68,.4,.7,.8,.35,.8],[1,0]],['Metal crawl',[.85,.6,.5,.2,.8,.75],[1,2]]]},
+mnemonic:{n:'Mnemonic',c:'#ff8a00',line:'A tape delay with a bad memory.',about:'Change the time and the pitch bends with it. Repeats age as they go round. Hold a loop, freeze a moment, or let it feed on itself.',
+ s1:['FS1 hold',['spin up','loop','freeze']],s2:['Time',['one line','two lines','PLL']],f1:['tap tempo','SW1 action'],
+ k:(a,b)=>[bi('Tone','dark','thin','flat','Sits inside the loop: every repeat gets darker or thinner.'),bi('Division','shorter','longer','1/1','Eleven musical divisions of the tapped tempo.',1),[bi('Front','phaser','flanger','off','An effect in front of the delay.'),bi('Shift','down','up','none','Shifts the second, telephone-like line.'),st('PLL','15 types','Your note, chopped into a square wave, goes into the delay.',15)][b],BT,RF,MIX],
+ r:[['Worn slapback',[.45,.3,.5,.7,.6,.4],[0,0]],['Two broken clocks',[.4,.6,.6,.3,.68,.5],[1,1]],['Endless',[.5,.7,.5,.8,.95,.55],[2,0]]]},
+vestige:{n:'Vestige',c:'#ff5fa8',line:'Catches what you played and will not let go.',about:'Listens, grabs phrases by itself and plays them back: one loop, six loops, or frozen. Knob 3 breaks them into rhythm.',
+ s1:['Memory',['one loop','six loops','freeze']],s2:['Knob 3',['rhythm','random','shutter']],f1:['tap tempo',''],
+ k:(a,b)=>[bi('Speed','half','double','normal','Fades to a half-speed or double-speed copy.'),bi('Time','reverse','forward','short','Length of a phrase, up to 8 seconds, and its direction.'),[bi('Rhythm','timeline','odd','clean','Stutters and rests. Left: traditional timelines. Right: odd cycles.'),bi('Errors','degrade','glitch','clean','Left: wears out. Right: jumps, drops, skips.'),bi('Shutter','straight','euclid','open','Chops the loops in divisions of the time.',1)][b],BT,uni('Fade','cut > slow','How softly loops enter and leave.'),MIX],
+ r:[['Ghost choir',[.4,.7,.5,.4,.8,.6],[1,1]],['Frozen rhythm',[.5,.55,.3,.5,.2,.6],[2,0]],['Backwards room',[.35,.2,.65,.7,.6,.5],[0,1]]]}
+};
+const ORDER=Object.keys(M),POS=['UP','MIDDLE','DOWN'];
+// ---------------------------------------------------------------- one place for display formats
+const FMT={knob(v){const h=7+Math.round(v*20)/2;return `${((Math.floor(h)-1)%12)+1}:${h%1?'30':'00'}`},
+ date(d,loc='en-GB'){return new Intl.DateTimeFormat(loc,{day:'numeric',month:'short',year:'numeric'}).format(d)},pct:v=>`${Math.round(v*100)}%`};
+// ---------------------------------------------------------------- state
+const snd=(name,k,sw)=>({name,k:[...k],sw:[...sw]});
+const newSlot=m=>({m,cur:0,s:[snd('Working sound',M[m].r[0][1],M[m].r[0][2]),snd(M[m].r[1][0],M[m].r[1][1],M[m].r[1][2]),null]});
+const S={view:'pedal',slot:0,slots:['bordun','sprawl','schism'].map(newSlot),inst:'bass',sent:'',busy:'',mod:'sprawl',demo:{},sel:2,flash:-1};
+ORDER.forEach(m=>S.demo[m]=snd('',M[m].r[0][1],M[m].r[0][2]));
+const sig=()=>S.slots.map(s=>s.m).join()+S.inst;S.sent=sig();
+// ---------------------------------------------------------------- drawing
+let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function torn(x,y,w,h,j=2.2,sd=7){seed=sd*7919+1;let p=[];const nx=Math.max(3,Math.round(w/13)),ny=Math.max(1,Math.round(h/15));
+ for(let i=0;i<=nx;i++)p.push([x+w*i/nx,y+(rnd()-.5)*j]);for(let i=1;i<=ny;i++)p.push([x+w+(rnd()-.5)*j,y+h*i/ny]);
+ for(let i=nx-1;i>=0;i--)p.push([x+w*i/nx,y+h+(rnd()-.5)*j]);for(let i=ny-1;i>0;i--)p.push([x+(rnd()-.5)*j,y+h*i/ny]);
+ return 'M'+p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')+'z'}
+const T=(x,y,t,s,o={})=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="700" font-family="${o.f||'Courier New,Courier,monospace'}" text-anchor="${o.a||'middle'}" fill="${o.c||'#111'}">${t}</text>`;
+const FAT='Impact,Haettenschweiler,Arial Narrow Bold,sans-serif',W=.602;
+const pt=(r,d)=>[r*Math.sin(d*Math.PI/180),-r*Math.cos(d*Math.PI/180)].map(v=>v.toFixed(2)).join(' ');
+const arrow=(r,d,dir)=>{const a=d+dir*17;return `<path d="M${pt(r-8,d)}L${pt(r+8,d)}L${pt(r,a)}z"/>`};
+// the manual's icon language: start tick + arrow, noon tick + two arrows, separate ticks
+function range(c,r,col='#111',dim=0){let s='';const w=r>40?5.5:7;
+ const arc=(a,b)=>`<path d="M${pt(r,a)}A${r} ${r} 0 ${b-a>180?1:0} 1 ${pt(r,b)}" fill="none" stroke="${col}" stroke-width="${w}"/>`;
+ const tick=(d,l=8)=>`<path d="M${pt(r-l,d)}L${pt(r+l,d)}" stroke="${col}" stroke-width="${w}"/>`;
+ if(c.t=='uni')s=tick(-135)+arc(-137,118)+arrow(r,117,1);
+ else if(c.t=='step'||c.step){const n=c.step?11:Math.min(c.z,15);for(let i=0;i<n;i++)s+=tick(-135+270*i/(n-1),c.step&&i==5?10:5.5)}
+ else s=arc(-118,118)+tick(0,9)+arrow(r,-117,-1)+arrow(r,117,1);
+ return `<g fill="${col}">${s}</g>`}
+const icons={
+ bordun:'<path d="M12 50V22l8-8 8 8v28zM32 50V8l8-7 8 7v42zM52 50V28l8-8 8 8v22zM4 55h72v8H4z"/>',
+ sprawl:'<path d="M5 24l17-9 11 13-9 15-18-4zM33 9l11-5 7 9-8 8-9-3zM36 34l11-5 8 9-7 10-12-3zM26 52l9-3 5 8-7 6-7-4zM57 16l8-3 4 7-6 5-6-4zM60 34l7-2 3 6-5 5-5-3zM50 54l7-2 3 6-6 4-4-3zM72 6l4-1 1 5-4 1zM74 27l4 0 0 4-4 0zM69 52l5-1 1 5-5 1z"/>',
+ schism:'<path d="M4 5h37L29 27l12 6-17 29H4z"/><path d="M51 2h25v57H36l15-28-11-7z"/>',
+ armitage:[14,34,52,60,42,62,50,30,16].map((h,i)=>`<rect x="${4+i*8}" y="${33-h/2}" width="5.6" height="${h}"/>`).join(''),
+ mnemonic:'<path fill-rule="evenodd" d="M2 8h76v48H2zM22 20a12 12 0 1 0 .01 0zM58 20a12 12 0 1 0 .01 0zM30 46h20v5H30z"/><path d="M22 27a5 5 0 1 0 .01 0zM58 27a5 5 0 1 0 .01 0z"/>',
+ vestige:'<path d="M14 4h26v6H20v48h20v6H14zM46 8h4v52h-4zM55 14h3v42h-3zM63 22h2.4v28H63zM70 29h1.8v14H70z"/><path d="M24 16h12v36H24z"/>'};
+const sticker=(m,cls='stk')=>`<svg class="${cls}" viewBox="-6 -6 92 80" aria-hidden="true"><g transform="rotate(-3 40 33)">${icons[m]}</g></svg>`;
+function pedal(m,v,o={}){const d=M[m],K=d.k(...v.sw),X=[90,226,362],Y=[96,262];const c=d.c;
+ let s=`<svg viewBox="0 0 462 772" role="group" aria-label="Pedal with ${d.n}"><defs>
+ <filter id="ro" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="4" seed="8"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <filter id="xe" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55 .5" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 .06 0 0 0 0 .06 0 0 0 0 .06 0 0 0 -19 6.1"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
+ <g filter="url(#ro)"><path d="${torn(24,20,428,742,5,3)}" fill="#111"/><path d="${torn(12,10,428,740,3,4)}" fill="#111"/><path d="${torn(19,17,414,726,3,5)}" fill="${c}"/></g>
+ <path d="M20 18h412v724H20z" filter="url(#xe)" style="pointer-events:none"/>`;
+ K.forEach((k,i)=>{const x=X[i%3],y=Y[i/3|0],val=v.k[i],a=-135+270*val,rot=[-1.6,1.1,-.7,1.3,-1.2,.8][i],on=o.sel===i;
+  const side=k.t=='bi'?(val<.46?-1:val>.54?1:0):null;
+  s+=`<g data-k="${i}" tabindex="0" role="button" aria-label="Knob ${i+1}: ${k.n}"><g transform="translate(${x} ${y})"><rect x="-66" y="-58" width="132" height="152" fill="transparent"/>
+  ${range(k,46)}<g filter="url(#ro)"><circle r="32" fill="#111"/>${on?'<circle r="27" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 4"/>':''}</g><g transform="rotate(${a.toFixed(1)})"><path d="M0-9V-32" stroke="#fff" stroke-width="7"/></g></g>
+  <g transform="rotate(${rot} ${x} ${y+68})"><path d="${torn(x-64,y+45,128,46,3,20+i)}" fill="${on?'#111':'#fff'}"/>${T(x,y+63,k.n.toUpperCase(),17,{c:on?'#fff':'#111'})}`;
+  const y2=y+82,fg=on?'#fff':'#111',bg=on?'#111':'#fff',fs=k.t=='bi'?Math.min(11.5,(120-36)/((k.l.length+k.r.length)*W)):11.5;
+  if(k.t=='bi'){const w=t=>t.length*fs*W+17;
+   const word=(t,left)=>{const hit=side==(left?-1:1),ww=w(t),x0=left?x-61:x+61-ww;return (hit?`<rect x="${x0}" y="${y2-10.5}" width="${ww}" height="14.5" fill="${fg}"/>`:'')+`<path d="${left?`M${x0+3} ${y2-3.5}l7-4.5v9z`:`M${x0+ww-3} ${y2-3.5}l-7-4.5v9z`}" fill="${hit?bg:fg}"/>`+T(left?x0+13:x0+ww-13,y2,t,fs,{a:left?'start':'end',c:hit?bg:fg})};
+   s+=word(k.l,1)+word(k.r,0)}
+  else s+=T(x,y2,k.w.replace('>','→'),fs,{c:fg});
+  s+='</g></g>'});
+ const sws=[d.s1,d.s2,['Mode',(o.slots||[m,m,m]).map((q,i)=>o.slots?M[q].n:i==1?d.n:'')]];
+ sws.forEach((w,i)=>{const x=X[i],y=412,p=i<2?v.sw[i]:(o.slots?o.slot:1);
+  s+=`<g data-sw="${i}" tabindex="0" role="button" aria-label="Switch ${i+1}: ${w[0]}, ${w[1][p]}"><rect x="${x-66}" y="${y-44}" width="132" height="92" fill="transparent"/><g transform="rotate(${[1,-1.2,.9][i]} ${x} ${y})"><path d="${torn(x-64,y-40,128,85,3,40+i)}" fill="#fff"/>${T(x+16,y-25,w[0].toUpperCase(),13)}
+  <g filter="url(#ro)"><path d="M${x-58} ${y+8}l7-12h15l7 12-7 12h-15z" fill="#111"/><path d="M${x-43} ${y+8}V${y+[-18,8,34][p]}" stroke="#111" stroke-width="13"/><path d="M${x-43} ${y+8}V${y+[-17,8,33][p]}" stroke="${c}" stroke-width="5"/><circle cx="${x-43}" cy="${y+[-19,8,35][p]}" r="8" fill="${c}" stroke="#111" stroke-width="4"/></g>`;
+  w[1].forEach((t,j)=>{const yy=y-5+j*18;if(j==p)s+=`<rect x="${x-25}" y="${yy-11}" width="87" height="15.5" fill="#111"/>`;s+=T(x-21,yy,t,Math.min(12,82/(Math.max(t.length,1)*W)),{a:'start',c:j==p?'#fff':'#111'})});
+  s+='</g></g>'});
+ s+=`<g filter="url(#ro)"><path d="${torn(6,474,446,82,6,60)}" fill="#111"/></g><g transform="translate(26 484) scale(.78)" fill="${c}">${icons[m]}</g>
+ <text x="106" y="538" font-size="60" font-family="${FAT}" fill="#fff" textLength="${Math.min(316,d.n.length*37)}" lengthAdjust="spacingAndGlyphs">${d.n.toUpperCase()}</text>`;
+ [[84,d.f1],[368,['on / off',m=='vestige'?'keep loops':m=='sprawl'||m=='mnemonic'?'panic':'']]].forEach(([x,f],i)=>{
+  s+=`<g filter="url(#ro)"><circle cx="${x}" cy="628" r="40" fill="#111"/><circle cx="${x}" cy="628" r="25" fill="#fff"/><circle cx="${x}" cy="628" r="19" fill="none" stroke="#111" stroke-width="2.5"/><circle cx="${i?x-72:x+72}" cy="602" r="10" fill="${i?'#fff':'#111'}" stroke="#111" stroke-width="5"/></g>`;
+  const L=[f[0]&&'tap: '+f[0],f[1]&&'hold: '+f[1]].filter(Boolean);if(!L.length)L.push('free');
+  s+=`<g transform="rotate(${i?-1.3:1.1} ${x} 700)"><path d="${torn(x-(i?68:62),678,130,18+15*L.length,3,70+i)}" fill="#fff"/>`+L.map((t,j)=>T(x-(i?3:-3),694+j*15,t,Math.min(12,122/(t.length*W)))).join('')+'</g>'});
+ s+=T(226,642,'FS1 + FS2',13)+T(226,658,'presets',13);
+ return s+'</svg>'}
+// ---------------------------------------------------------------- views
+const $=q=>document.querySelector(q),nameOf=i=>{const m=S.slots[i].m,n=S.slots.slice(0,i).filter(s=>s.m==m).length;return M[m].n+(n?' #'+(n+1):'')};
+const picker=cur=>`<div class="pick">${ORDER.map(m=>`<button data-mod="${m}" aria-pressed="${m==cur}" style="--c:${M[m].c}">${sticker(m)}${M[m].n}</button>`).join('')}</div>`;
+const target=()=>S.view=='modules'?{m:S.mod,v:S.demo[S.mod]}:{m:S.slots[S.slot].m,v:S.slots[S.slot].s[S.slots[S.slot].cur]};
+function info(){const {m,v}=target(),k=M[m].k(...v.sw)[S.sel],x=v.k[S.sel];
+ const now=k.t=='bi'?(x<.46?k.l:x>.54?k.r:k.c):'';
+ return `<div class="info"><svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r="19" fill="#777"/>${range(k,44,'#fff')}</svg><b>Knob ${S.sel+1} · ${k.n}</b><p>${k.d}</p><p>${k.t=='bi'?`Noon: ${k.c}. `:''}Now at ${FMT.knob(x)}${now?` = ${now}`:''}.</p></div>`}
+const key=`<div class="key">${[['uni','one way'],['bi','two sides, noon in the middle'],['step','fixed steps']].map(([t,l])=>`<span><svg viewBox="-60 -60 120 120">${range({t,z:7},44)}<circle r="19" fill="#999"/></svg>${l}</span>`).join('')}</div>`;
+const V={
+ pedal(){const o={sel:S.sel,slots:S.slots.map(s=>s.m),slot:S.slot},t=target(),dirty=sig()!=S.sent;
+  return `<div class="cols"><div class="pedal" id="ped">${pedal(t.m,t.v,o)}</div><div><h2>Three slots. Your pick.</h2>
+  ${S.slots.map((s,i)=>`<div class="slot" data-slot="${i}" data-on="${i==S.slot?1:0}" style="--c:${M[s.m].c}"><span class="pos">${POS[i]}</span>${sticker(s.m)}<div><select data-pick="${i}" aria-label="Module on SW3 ${POS[i]}">${ORDER.map(m=>`<option value="${m}" ${m==s.m?'selected':''}>${M[m].n}</option>`).join('')}</select><small>${M[s.m].line}</small></div></div>`).join('')}
+  ${new Set(S.slots.map(s=>s.m)).size<3?'<p class="note">Same module twice: each slot has its own sounds and presets. Loops and echoes keep running when you switch between them.</p>':''}
+  <h3>Your instrument</h3><div class="seg">${['bass','guitar'].map(i=>`<button data-inst="${i}" aria-pressed="${S.inst==i}">${i}</button>`).join('')}</div>
+  <div class="row"><button class="btn" data-act="send" ${dirty&&!S.busy?'':'disabled'}>${S.busy||'Send to pedal'}</button><span class="note">${S.busy?'':dirty?'The pedal restarts. Your presets stay.':'The pedal has this setup.'}</span></div>
+  <h3>What does it do?</h3>${info()}${key}</div></div>`},
+ modules(){const d=M[S.mod],v=S.demo[S.mod];return picker(S.mod)+`<div class="cols"><div class="pedal" id="ped">${pedal(S.mod,v,{sel:S.sel})}</div><div><h2>${d.line}</h2><p>${d.about}</p>
+  <h3>Set it like this</h3><div class="try">${d.r.map((r,i)=>`<button data-try="${i}">${r[0]}</button>`).join('')}</div>
+  <h3>Turn a knob, flip a switch</h3>${info()}${key}</div></div>`},
+ presets(){const s=S.slots[S.slot],t=target();return `<div class="cols"><div class="pedal" id="ped">${pedal(t.m,t.v,{sel:S.sel,slots:S.slots.map(s=>s.m),slot:S.slot})}</div><div><h2>What is on the pedal</h2>
+  <div class="grid">${S.slots.map((q,i)=>`<div class="h">${POS[i]}<br>${nameOf(i)}</div>`+q.s.map((p,j)=>`<button class="snd" data-snd="${i},${j}" style="--c:${M[q.m].c}" aria-pressed="${i==S.slot&&j==q.cur}" ${p?'':'disabled'}><small>${j?'Preset '+j:'Zero'}</small><span>${p?p.name:'empty'}</span></button>`).join('')).join('')}</div>
+  <h3>${nameOf(S.slot)} · ${s.cur?'Preset '+s.cur:'Zero'}</h3><table>${M[t.m].k(...t.v.sw).map((k,i)=>`<tr><td>${i+1} ${k.n}</td><td>${FMT.knob(t.v.k[i])}</td><td>${k.t=='bi'?(t.v.k[i]<.46?k.l:t.v.k[i]>.54?k.r:k.c):k.w.replace('>','→')}</td></tr>`).join('')}</table>
+  <div class="row"><button class="btn" data-act="file">Back up everything</button><button class="btn alt" data-act="file">Restore from file</button><button class="btn alt" data-act="copy" ${s.s[2]&&s.cur==2?'disabled':''}>Copy to preset 2</button></div><p class="note" id="msg"></p></div></div>`},
+ update(){const f=S.flash;return `<h2>Firmware</h2><table style="max-width:560px"><tr><td>On your pedal</td><td>1.0 beta 2</td></tr><tr><td>New</td><td>1.0 beta 3, ${FMT.date(new Date(2027,1,14))}</td></tr></table>
+  <h3>What changed</h3><p>Example text: Armitage has a new wavetable. Mnemonic: knob 3 does something else now, so older Mnemonic presets are marked.</p>
+  <h3>Three steps</h3><p>1. Your setup and presets are backed up to a file.<br>2. The pedal restarts into update mode. The LEDs alternate.<br>3. The new firmware goes on. Do not unplug.</p>
+  <div class="bar" role="progressbar" aria-valuenow="${Math.max(0,Math.round(f*100))}"><i style="width:${FMT.pct(Math.max(0,f))}"></i></div>
+  <div class="row"><button class="btn" data-act="flash" ${f>=0&&f<1?'disabled':''}>${f<0?'Back up and update':f<1?'Updating '+FMT.pct(f):'Done. Do it again?'}</button><span class="note">${f>=1?'The pedal has restarted with beta 3.':'If it fails: hold both footswitches for 2 seconds and try again.'}</span></div>
+  <p class="note">Updating needs Chrome, Edge or Opera on a computer.</p>`}};
+function draw(){const m=target().m;document.documentElement.style.setProperty('--spot',M[m].c);
+ $('#nav').innerHTML=[['pedal','Pedal'],['modules','Modules'],['presets','Presets'],['update','Update']].map(([k,l])=>`<button data-view="${k}" ${S.view==k?'aria-current="page"':''}>${l}</button>`).join('');
+ $('#status').innerHTML=`<span><i></i>Pretend pedal connected</span><span>${S.inst}</span><span>Mockup: nothing here touches your pedal</span>`;
+ $('#main').innerHTML=V[S.view]()}
+const NEEDS=()=>{const t=target();return t.v};
+document.addEventListener('click',e=>{const q=(a)=>e.target.closest(`[data-${a}]`);let t;
+ if(t=q('view'))S.view=t.dataset.view;else if(t=q('mod'))S.mod=t.dataset.mod;else if(q('pick'))return;else if(t=q('slot'))S.slot=+t.dataset.slot;
+ else if(t=q('inst'))S.inst=t.dataset.inst;else if(t=q('try')){const r=M[S.mod].r[+t.dataset.try];S.demo[S.mod]=snd('',r[1],r[2])}
+ else if(t=q('snd')){const [i,j]=t.dataset.snd.split(',').map(Number);S.slot=i;S.slots[i].cur=j}
+ else if(t=q('sw'))flip(+t.dataset.sw);
+ else if(t=q('act'))return act(t.dataset.act);else return;draw()});
+function flip(i){if(i<2){const v=NEEDS();v.sw[i]=(v.sw[i]+1)%3}else if(S.view!='modules')S.slot=(S.slot+1)%3}
+function act(a){if(a=='send'){S.busy='Pedal restarts...';draw();setTimeout(()=>{S.busy='';S.sent=sig();draw()},1500)}
+ else if(a=='copy'){const s=S.slots[S.slot],v=s.s[s.cur];s.s[2]=snd(v.name,v.k,v.sw);draw();$('#msg').textContent='Copied to preset 2.'}
+ else if(a=='file')$('#msg').textContent='In the real app this opens a file dialog.';
+ else if(a=='flash'){S.flash=0;const go=()=>{S.flash=Math.min(1,S.flash+.05);if(S.view=='update')draw();if(S.flash<1)setTimeout(go,120)};go()}}
+document.addEventListener('change',e=>{const t=e.target.closest('[data-pick]');if(!t)return;const i=+t.dataset.pick;S.slots[i]=newSlot(t.value);S.slot=i;draw()});
+document.addEventListener('keydown',e=>{const k=e.target.closest&&e.target.closest('[data-k]'),w=e.target.closest&&e.target.closest('[data-sw]');let re=null;
+ if(k){const i=+k.dataset.k,d={ArrowUp:.025,ArrowRight:.025,ArrowDown:-.025,ArrowLeft:-.025}[e.key];if(d){const v=NEEDS();v.k[i]=Math.min(1,Math.max(0,v.k[i]+d))}else if(e.key!='Enter'&&e.key!=' ')return;S.sel=i;re=`[data-k="${i}"]`}
+ else if(w&&(e.key=='Enter'||e.key==' ')){flip(+w.dataset.sw);re=`[data-sw="${w.dataset.sw}"]`}else return;e.preventDefault();draw();const f=$(re);f&&f.focus()});
+let drag=null;
+document.addEventListener('pointerdown',e=>{const k=e.target.closest('[data-k]');if(!k)return;const i=+k.dataset.k;S.sel=i;drag={i,y:e.clientY,v:NEEDS().k[i]};draw();e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!drag)return;NEEDS().k[drag.i]=Math.min(1,Math.max(0,drag.v+(drag.y-e.clientY)/160));draw()});
+addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
+const h=new URLSearchParams(location.search);if(V[h.get('view')])S.view=h.get('view');if(M[h.get('mod')])S.mod=h.get('mod');
+draw();
+</script></body></html>
