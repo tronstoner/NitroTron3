@@ -4,7 +4,7 @@
 <!-- Clickable mockup for docs/UNIFIED_PEDAL_PLAN.md step 2. Nothing talks to a pedal.
      Control texts checked against the module code 2026-12-31 (see each module's source file). -->
 <style>
-:root{--ink:#161616;--paper:#fff;--card:#f7f5ef;--red:#d9201a;--type:Arial,Helvetica,sans-serif;--fat:Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif}
+:root{--ink:#161616;--paper:#fff;--card:#f7f5ef;--red:#d9201a;--warn:#ffd400;--type:Arial,Helvetica,sans-serif;--fat:Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:#161616;color:var(--ink);font:400 15px/1.45 var(--type)}
 .sheet{max-width:1080px;margin:0 auto;background:var(--paper);min-height:100vh;padding:0 28px 90px}
@@ -35,7 +35,8 @@ p{margin:0 0 12px;max-width:66ch}
 .snds{margin-bottom:16px!important}.snds>div{display:flex;background:var(--card);min-width:0}.snds button{background:none;border:0;padding:8px 10px;text-align:left;cursor:pointer;min-width:0}.snds [data-snd]{flex:1}.snds .on{background:var(--ink);color:#fff}.snds small{display:block;font-size:12px}.snds button:disabled{opacity:.5;cursor:default}
 .snds .sv{align-self:center;margin-right:9px;padding:4px 9px;font-size:13px;box-shadow:inset 0 0 0 1.5px currentColor}.snds .sv:hover:not(:disabled){background:var(--ink);color:#fff}.snds .on .sv:hover:not(:disabled){background:#fff;color:var(--ink)}
 .conn{display:flex;align-items:center;gap:8px;font-size:14px}.conn i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink)}.conn i.on{background:#1e9e3e;box-shadow:none}.conn .link{margin-left:6px}
-.wait{background:var(--card);box-shadow:inset 5px 0 0 var(--ink);padding:9px 14px}.conn .btn{margin-left:10px}
+.wait{background:var(--ink);color:var(--warn);font-weight:700;padding:10px 14px;display:flex;gap:11px;align-items:center}.warn{flex:none;width:24px;height:22px}
+.btn.go:not(:disabled){background:var(--warn);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 3px var(--ink);display:inline-flex;gap:8px;align-items:center}.btn.go:hover:not(:disabled){background:var(--ink);color:var(--warn)}.btn .warn{width:19px;height:17px}.conn .btn{margin-left:10px}
 .set{max-width:760px;padding-top:12px}.sens{display:grid;grid-template-columns:1fr 240px 62px;gap:22px;align-items:center;padding:10px 0;border-bottom:1px solid #ddd}.sens b{display:block;font:400 17px/1.25 var(--fat);letter-spacing:.3px}.sens input{width:100%;accent-color:var(--ink)}.sens output{text-align:right}.sens.all{background:var(--card);padding:12px 14px;border:0}
 .ctl{border-bottom:1px solid #ddd}.ctl.on{background:var(--card);box-shadow:inset 5px 0 0 var(--ink)}
 .ctl>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:30px 1fr auto;gap:11px;align-items:center;width:100%;padding:5px 10px 5px 12px;cursor:pointer}.ctl>button:hover{background:var(--card)}.ctl>button:focus-visible{outline:3px solid var(--red)}
@@ -163,6 +164,7 @@ const icons={
  armitage:[14,34,52,60,42,62,50,30,16].map((h,i)=>`<rect x="${4+i*8}" y="${33-h/2}" width="5.6" height="${h}"/>`).join(''),
  mnemonic:'<path fill-rule="evenodd" d="M2 8h76v48H2zM22 20a12 12 0 1 0 .01 0zM58 20a12 12 0 1 0 .01 0zM30 46h20v5H30z"/><path d="M22 27a5 5 0 1 0 .01 0zM58 27a5 5 0 1 0 .01 0z"/>',
  vestige:'<path d="M14 4h26v6H20v48h20v6H14zM46 8h4v52h-4zM55 14h3v42h-3zM63 22h2.4v28H63zM70 29h1.8v14H70z"/><path d="M24 16h12v36H24z"/>'};
+const WARN='<svg class="warn" viewBox="0 0 24 22" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 0 24 22H0ZM10.6 7.5h2.8l-.5 7h-1.8ZM10.7 16h2.6v2.6h-2.6Z"/></svg>';
 const icon=m=>`<svg class="ic" viewBox="0 0 80 68" aria-hidden="true">${icons[m]}</svg>`;
 const vars=m=>`--b:${M[m].col.b};--i:${M[m].col.i}`;
 const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)/255};
@@ -312,7 +314,7 @@ function editor(){const m=mod(),d=M[m],b=bank(),R=rows();
  const snds=`<div class="snds" role="group" aria-label="Sounds">${b.s.map((v,j)=>`<div class="${j==b.cur?'on':''}"><button data-snd="${j}" aria-pressed="${j==b.cur}" ${v?'':'disabled'}>${SN[j]}<small>${!j?'saves itself':!v?'empty':j==b.cur&&turned?'changed, not saved':'saved'}</small></button>${j?`<button class="sv" data-save="${j}" ${S.live&&!S.busy&&!waits(S.slot)?'':'disabled'}>${S.ask==j?'Overwrite?':'Save'}</button>`:''}</div>`).join('')}</div>`;
  return tabs+`<div class="cols"><div class="pedal" id="ped">${pedal(m,b.v,pedalOpts())}</div><div>
   <div class="top"><h2>${nameOf(S.slot)}</h2><button class="link" data-act="about" aria-expanded="${!!S.about}">${S.about?'Hide description':'Description'}</button></div>${S.about?`<p>${d.about}</p>`:''}
-  ${D.mods.filter(x=>x==m).length>1?`<p class="note">${d.n} is on more than one position. Each has its own sounds; loops and delay tails are shared.</p>`:''}${waits(S.slot)?`<p class="wait">${nameOf(S.slot)} is not running yet. The pedal still plays ${M[RUN.mods[S.slot]].n} here until you restart it.</p>`:''}<div id="snds">${snds}</div>
+  ${D.mods.filter(x=>x==m).length>1?`<p class="note">${d.n} is on more than one position. Each has its own sounds; loops and delay tails are shared.</p>`:''}${waits(S.slot)?`<p class="wait">${WARN}<span>${nameOf(S.slot)} is not running yet. The pedal still plays ${M[RUN.mods[S.slot]].n} here until you restart it.</span></p>`:''}<div id="snds">${snds}</div>
   <div id="list">${list(R)}</div></div></div><div class="focus" id="focus">${focus(R)}</div>`}
 const list=R=>R.map(x=>`<div class="ctl ${S.sel==x.id?'on':''}"><button data-row="${x.id}" aria-expanded="${S.sel==x.id}">${x.ic}<b>${x.n}</b><span class="val">${x.val.charAt(0).toUpperCase()+x.val.slice(1)}</span></button>${S.sel==x.id?`<div class="more">${x.h}</div>`:''}</div>`).join('');
 const focus=R=>{const x=R.find(r=>r.id==S.sel);return x?`<b>${x.n}</b><div class="more">${x.h}</div>`:''};
@@ -321,7 +323,7 @@ const focus=R=>{const x=R.find(r=>r.id==S.sel);return x?`<b>${x.n}</b><div class
 const SENS=[['all','All modules','Moves all of the settings below together.'],['bordun','Bordun','Envelope that opens the oscillator.'],['sprawl','Sprawl','Attack detection for the bursts on Knob 3, right side.'],['schism','Schism','Envelope for filter and synth, input of the PLL, note detection for random steps.'],['armitage','Armitage','Note detection for Knob 4, pluck and swell.'],['mnemonic','Mnemonic','Input of the PLL, Switch 2 DOWN.'],['vestige','Vestige','Level at which recording starts and ends.']];
 const db=v=>v?`${U.sg(v)} dB`:'0 dB';
 function settings(){return `<div class="set"><h2>Settings</h2><h3>Instrument</h3><p>Pitch tracking, envelope and filter ranges of Bordun and Schism.</p>
- <div class="seg" role="group" aria-label="Instrument">${[['bass','Bass'],['guitar','Guitar']].map(([i,l])=>`<button data-inst="${i}" aria-pressed="${D.inst==i}" ${S.busy?'disabled':''}>${l}</button>`).join('')}</div>${S.live&&D.inst!=RUN.inst?`<p class="wait" style="margin-top:12px">The pedal still runs on ${RUN.inst} until you restart it.</p>`:''}
+ <div class="seg" role="group" aria-label="Instrument">${[['bass','Bass'],['guitar','Guitar']].map(([i,l])=>`<button data-inst="${i}" aria-pressed="${D.inst==i}" ${S.busy?'disabled':''}>${l}</button>`).join('')}</div>${S.live&&D.inst!=RUN.inst?`<p class="wait" style="margin-top:12px">${WARN}<span>The pedal still runs on ${RUN.inst} until you restart it.</span></p>`:''}
  <h3>Input sensitivity</h3><p>To the right, a module reacts to softer playing. To the left, it ignores more noise. Only the detection changes, not the volume.</p>
  ${SENS.map(([k,n,t])=>`<label class="sens ${k=='all'?'all':''}"><span><b>${n}</b>${t}</span><input type="range" min="-12" max="12" step="1" value="${D.sens[k]}" data-sens="${k}" aria-label="${n}, sensitivity"><output id="o-${k}">${db(D.sens[k])}</output></label>`).join('')}</div>`}
 function firmware(){const f=S.flash,run=f>=0&&f<1;return `<h2>Firmware</h2><table><tr><td>Installed</td><td>1.0 beta 2 (example)</td></tr><tr><td>Available</td><td>1.0 beta 3 (example), ${FMT.date(new Date(2027,1,14))}</td></tr></table>
@@ -330,7 +332,7 @@ function firmware(){const f=S.flash,run=f>=0&&f<1;return `<h2>Firmware</h2><tabl
   <div class="row"><button class="btn main" data-act="flash" ${run?'disabled':''}>${f<0?'Back up and update':run?'Updating, '+FMT.pct(f):'Update again'}</button><span class="note">${f>=1?'Update complete.':''}</span></div>
   <p class="note">If an update fails, hold FS1 and FS2 for 2 seconds and start it again. Updates require Chrome, Edge or Opera on a computer.</p>
   <h3>Backup</h3><p>One file with the modules on SW3, all settings and all sounds.</p><div class="row"><button class="btn" data-act="file">Save backup</button><button class="btn" data-act="file">Restore from file</button><span class="note">${S.msg}</span></div>`}
-function head(){$('#head').innerHTML=`<h1>NITROTRON3</h1><nav>${[['editor','Editor'],['settings','Settings'],['firmware','Firmware and backup']].map(([k,l])=>`<button data-page="${k}" ${S.page==k?'aria-current="page"':''}>${l}</button>`).join('')}</nav><div class="conn"><i class="${S.live?'on':''}"></i><span>${S.busy?'Pedal restarts':S.live?'Pedal connected (simulated)':'No pedal connected'}</span><button class="link" data-act="conn" ${S.busy?'disabled':''}>${S.live?'Disconnect':'Connect'}</button><button class="btn ${pending()?'main':''}" data-act="restart" ${pending()&&!S.busy?'':'disabled'}>Restart pedal</button></div>`}
+function head(){$('#head').innerHTML=`<h1>NITROTRON3</h1><nav>${[['editor','Editor'],['settings','Settings'],['firmware','Firmware and backup']].map(([k,l])=>`<button data-page="${k}" ${S.page==k?'aria-current="page"':''}>${l}</button>`).join('')}</nav><div class="conn"><i class="${S.live?'on':''}"></i><span>${S.busy?'Pedal restarts':S.live?'Pedal connected (simulated)':'No pedal connected'}</span><button class="link" data-act="conn" ${S.busy?'disabled':''}>${S.live?'Disconnect':'Connect'}</button><button class="btn ${pending()?'go':''}" data-act="restart" ${pending()&&!S.busy?'':'disabled'}>${pending()&&!S.busy?WARN:''}Restart pedal</button></div>`}
 function draw(){head();$('#main').innerHTML=(S.page=='editor'?editor:S.page=='settings'?settings:firmware)()}
 // while turning a knob only the parts that change
 function live(){$('#ped').innerHTML=pedal(mod(),sound(),pedalOpts());const R=rows();$('#list').innerHTML=list(R);$('#focus').innerHTML=focus(R);const n=$('#snds [aria-pressed=true] small'),b=bank();if(n&&b.cur)n.textContent=same(b.v,b.s[b.cur])?'saved':'changed, not saved'}
