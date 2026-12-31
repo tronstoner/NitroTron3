@@ -73,6 +73,19 @@ $(error NT3M_SLOT_B must be sprawl, armitage or explorer (got '$(NT3M_SLOT_B)'))
 endif
 BUILD_PROFILE := $(BUILD_PROFILE)-b$(NT3M_SLOT_B)
 endif
+# Unified pedal (PEDAL=unified): one source file per module; the module on each
+# SW3 position (UP,MIDDLE,DOWN) until the setup is stored on the pedal; PROBE=1
+# = serial line with CPU load and free stack, modules compiled as without it.
+SLOTS ?= vestige,armitage,sprawl
+PROBE ?= 0
+ifeq ($(PEDAL),unified)
+CPP_SOURCES += pedals/unified/registry.cpp $(wildcard pedals/unified/modules/*.cpp)
+C_DEFS += -DUNIFIED_SLOTS='"$(SLOTS)"'
+BUILD_PROFILE := $(BUILD_PROFILE)-$(SLOTS)-probe$(PROBE)
+ifeq ($(PROBE),1)
+C_DEFS += -DUNIFIED_PROBE -DDIAG_GIT_HASH='"$(shell git rev-parse --short HEAD)"'
+endif
+endif
 PROFILE_STAMP := build/.buildprofile
 LAST_PROFILE := $(strip $(shell cat $(PROFILE_STAMP) 2>/dev/null))
 ifneq ($(LAST_PROFILE),$(BUILD_PROFILE))

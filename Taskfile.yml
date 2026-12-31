@@ -38,6 +38,18 @@ tasks:
       - make PEDAL=chronotron3
       - make PEDAL=chronotron3 program-dfu
 
+  flash-unified-a:
+    desc: Build + flash the unified pedal, fit proof A (SW3 = Vestige / Armitage / Sprawl); read with `task log`
+    cmds:
+      - make PEDAL=unified PROBE=1 SLOTS=vestige,armitage,sprawl
+      - make PEDAL=unified PROBE=1 SLOTS=vestige,armitage,sprawl program-dfu
+
+  flash-unified-b:
+    desc: Build + flash the unified pedal, fit proof B (SW3 = Bordun / Schism / Mnemonic); read with `task log`
+    cmds:
+      - make PEDAL=unified PROBE=1 SLOTS=bordun,schism,mnemonic
+      - make PEDAL=unified PROBE=1 SLOTS=bordun,schism,mnemonic program-dfu
+
   build-nitrolab:
     desc: Build the NitroLab test-bench bundle
     cmds:

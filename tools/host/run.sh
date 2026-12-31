@@ -112,5 +112,35 @@ else
 fi
 
 echo
+echo "== unified_ab (unified pedal: every module bit-exact against its source pedal, beside two other modules)"
+U_D=$(mktemp -d)
+U_C="-O2 -std=c++17 -I tools/host/stub_unified -I src/core/blocks -I src/core/util"
+if g++ $U_C -o "$U_D/cmp" tools/host/unified_ab.cpp \
+   && g++ $U_C -I pedals/unified -DUNI -o "$U_D/uni" tools/host/unified_ab.cpp pedals/unified/registry.cpp pedals/unified/modules/*.cpp; then
+  # module | source pedal | reference | instrument | the two modules beside it
+  while read -r mod ped ref inst others; do
+    U_G=""; [ "$inst" = guitar ] && U_G="-DNT3_INSTRUMENT_GUITAR"
+    if g++ $U_C -I "pedals/$ped" -D"REF_$ref" $U_G -o "$U_D/ref" tools/host/unified_ab.cpp \
+       && "$U_D/ref" "$U_D/a" && "$U_D/uni" "$U_D/b" "$mod" "$inst" "$others" && "$U_D/cmp" "$U_D/a" "$U_D/b"; then
+      echo "PASS  unified_ab $mod ($inst)"
+    else
+      echo "FAIL  unified_ab $mod ($inst)"; fail=1
+    fi
+  done <<'LIST'
+vestige chronotron3 VESTIGE bass armitage,sprawl
+mnemonic chronotron3 MNEMONIC bass vestige,sprawl
+sprawl chronotron3 SPRAWL bass vestige,mnemonic
+armitage nitrolab ARMITAGE bass vestige,sprawl
+bordun nitrotron3m BORDUN bass schism,mnemonic
+schism nitrotron3m SCHISM bass bordun,vestige
+bordun nitrotron3m BORDUN guitar schism,mnemonic
+schism nitrotron3m SCHISM guitar bordun,vestige
+LIST
+else
+  echo "FAIL  unified_ab (build)"; fail=1
+fi
+rm -rf "$U_D"
+
+echo
 [ "$fail" -eq 0 ] && echo "ALL PASS" || echo "FAILURES"
 exit "$fail"

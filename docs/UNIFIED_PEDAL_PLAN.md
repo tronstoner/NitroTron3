@@ -1,11 +1,19 @@
 # Unified pedal + editor — plan
 
-Status: **proposal, 2026-12-31. Nothing built.** Builds on `HARNESS_CONCEPT.md`
+Status: **go for slices 1 and 2 (2026-12-31). Slice 1 built, not yet run on
+the pedal.** Builds on `HARNESS_CONCEPT.md`
 (footswitches, presets, LEDs) and `ARCHITECTURE.md` (Module interface).
 
 **Goal:** one firmware with all six modules. The player picks which module sits
 on each SW3 position in a browser app, which also explains the modules, updates
 the firmware and backs up presets.
+
+## Decided
+
+- Armitage = NitroLab's Explorer, SW3 MIDDLE instance.
+- Schism SW1 MIDDLE = PLL. Sprawl = the ChronoTron3 version.
+- FS1 on Bordun and Schism: unused in the first version.
+- The app may restart the pedal into update mode; the footswitch hold stays.
 
 ## 1. Feasibility
 
@@ -22,6 +30,14 @@ Measured from builds of `b96f8d7` (chronotron3, nitrotron3m bass + explorer).
 Module state in fast memory: Vestige 43.6 KB, Armitage (explorer) 25.5 + 4.1,
 Sprawl 16.1, Mnemonic 12.9, Schism 12.2, Bordun 0.3; shared envelope + tracker
 4.2; system ~29.
+
+**As built (slice 1, `pedals/unified/`):** program 333 KB = 68 %, including the
+guitar copies of Bordun and Schism. Fast memory leaves **7.9 KB** for the stack,
+less than estimated above: the arena is sized for Vestige + Armitage + Schism +
+shared tracker (86 KB), and three modules each keep a 2 KB grain window table.
+Largest single stack frames ~1.4 KB (main loop) and ~1.1 KB (audio), so it should
+hold; the pedal reports the real figure. Slice 3 adds storage code, so free the
+system buffers or the duplicate tables there.
 
 Consequences:
 
