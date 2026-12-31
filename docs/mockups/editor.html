@@ -1,118 +1,166 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NitroTron3 editor (mockup)</title>
-<!-- Clickable mockup for docs/UNIFIED_PEDAL_PLAN.md step 2. Nothing talks to a pedal; texts are drafts. -->
+<!-- Clickable mockup for docs/UNIFIED_PEDAL_PLAN.md step 2. Nothing talks to a pedal.
+     Control texts checked against the module code 2026-12-31 (see each module's source file). -->
 <style>
-:root{--ink:#111;--paper:#fff;--red:#e4002b;--spot:#e4002b;--type:"Courier New",Courier,monospace;--fat:Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif}
+:root{--ink:#161616;--paper:#fff;--card:#f7f5ef;--red:#d9201a;--type:"Courier New",Courier,monospace;--fat:Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:#000;color:var(--ink);font:700 15px/1.45 var(--type)}
-.sheet{max-width:1060px;margin:0 auto;background:var(--paper);min-height:100vh;padding:0 28px 48px}
-header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 28px;padding:18px 0 0}
-h1{font:400 62px/.95 var(--fat);margin:0;color:var(--red);letter-spacing:.5px;text-shadow:3px 2px 0 #111}
+body{margin:0;background:#161616;color:var(--ink);font:700 15px/1.45 var(--type)}
+.sheet{max-width:1080px;margin:0 auto;background:var(--paper);min-height:100vh;padding:0 28px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 28px;padding:18px 0 14px}
+h1{font:400 56px/.95 var(--fat);margin:0;letter-spacing:.5px;text-shadow:2px 1px 0 var(--red)}
 nav{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
-button,select,input{font:inherit;color:inherit}
-nav button,.btn{background:#111;color:#fff;border:0;padding:8px 14px;cursor:pointer;text-transform:uppercase}
-nav button[aria-current=page]{background:var(--red)}
-.btn:hover:not(:disabled),nav button:hover{background:var(--red)}
-.btn.alt{background:#fff;color:#111;box-shadow:inset 0 0 0 3px #111}.btn.alt:hover{background:#111;color:#fff}
-.btn:disabled{background:#bbb;cursor:default}
-:focus-visible{outline:4px solid var(--red);outline-offset:2px}
-.status{margin:12px 0 20px;padding:7px 0;border-top:4px dotted #111;border-bottom:4px dotted #111;display:flex;flex-wrap:wrap;gap:4px 24px;font-size:13px}
-.status i{font-style:normal;display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid #111;margin-right:6px;vertical-align:-1px}
-.cols{display:grid;grid-template-columns:minmax(300px,440px) 1fr;gap:32px;align-items:start}
+button{font:inherit;color:inherit}
+.btn,nav button{background:#fff;border:0;box-shadow:inset 0 0 0 2px var(--ink);padding:8px 14px;cursor:pointer}
+nav button[aria-current=page],.btn.main,.btn:hover:not(:disabled),nav button:hover{background:var(--ink);color:#fff}
+.btn:disabled{background:#fff;color:#777;box-shadow:inset 0 0 0 2px #bbb;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.status{margin:0 0 22px;padding:7px 0;border-top:4px dotted var(--ink);border-bottom:4px dotted var(--ink);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 24px}
+.cols{display:grid;grid-template-columns:minmax(300px,440px) 1fr;gap:34px;align-items:start}
 .pedal svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .pedal [data-k],.pedal [data-sw]{cursor:pointer}
-h2{font:400 30px/1.05 var(--fat);text-transform:uppercase;margin:0 0 10px;border-bottom:4px dotted #111;padding-bottom:6px}
-h3{font:400 19px/1.1 var(--fat);text-transform:uppercase;letter-spacing:.4px;margin:22px 0 8px}
-p{margin:0 0 12px;max-width:62ch}
-.slot{display:grid;grid-template-columns:70px 64px 1fr;gap:14px;align-items:center;padding:10px;margin-bottom:10px;background:#f1f1ee;cursor:pointer}
-.slot[data-on="1"]{background:var(--c);}
-.slot .pos{font:400 19px/1 var(--fat)}
-.slot select{width:100%;background:#fff;border:3px solid #111;padding:7px;font-size:16px;text-transform:uppercase}
-.slot small{display:block;margin-top:4px;font-size:12px}
-.stk{width:58px;height:58px;display:block}
-.pick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:22px}
-.pick button{background:var(--c);border:0;padding:8px 2px 7px;cursor:pointer;text-transform:uppercase;font-size:13px}
-.pick button[aria-pressed=true]{background:#111;color:var(--c)}.pick button[aria-pressed=true] svg{fill:var(--c)}.pick button:hover{box-shadow:0 0 0 4px #111}
-.pick .stk{width:44px;height:44px;margin:0 auto 3px}
-.seg{display:inline-flex;box-shadow:inset 0 0 0 3px #111}.seg button{background:none;border:0;padding:8px 18px;cursor:pointer;text-transform:uppercase}.seg button[aria-pressed=true]{background:#111;color:#fff}
-.info{background:#111;color:#fff;padding:14px 16px;min-height:112px}
-.info b{font:400 21px/1 var(--fat);text-transform:uppercase;display:block;margin-bottom:6px;color:#fff}.info p{margin:0}
-.info svg{float:right;width:58px;height:58px;margin:0 0 6px 12px}
-.try{display:grid;gap:7px}.try button{text-align:left;background:#f1f1ee;border:0;border-left:9px solid var(--spot);padding:8px 12px;cursor:pointer}.try button:hover{background:#111;color:#fff}
-.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px;margin-top:10px}.key span{display:flex;align-items:center;gap:5px}.key svg{width:26px;height:26px}
-.grid{display:grid;grid-template-columns:auto repeat(3,1fr);gap:8px;margin-bottom:18px;align-items:stretch}
-.grid .h{align-self:center;font:400 17px/1.1 var(--fat);text-transform:uppercase}
-.snd{background:#f1f1ee;border:0;padding:9px 10px;text-align:left;cursor:pointer;min-width:0}.snd[aria-pressed=true]{background:var(--c);box-shadow:0 0 0 4px #111}.snd:disabled{background:none;box-shadow:inset 0 0 0 2px #bbb;color:#666;cursor:default}
-.snd small{display:block;font-size:12px}.snd span{display:block;overflow-wrap:anywhere}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
-table{border-collapse:collapse;width:100%;font-size:14px}td{padding:5px 8px 5px 0;border-bottom:2px dotted #999;vertical-align:top}td:first-child{white-space:nowrap}
-.bar{height:26px;border:3px solid #111;margin:14px 0}.bar i{display:block;height:100%;width:0;background:var(--red)}
+h2{font:400 28px/1.05 var(--fat);margin:0 0 10px}
+h3{font:400 19px/1.1 var(--fat);letter-spacing:.3px;margin:24px 0 8px;border-bottom:4px dotted var(--ink);padding-bottom:5px}
+p{margin:0 0 12px;max-width:64ch}
+.mc{background:var(--b);color:var(--i);position:relative}
+.mc svg.ic{fill:var(--i);display:block}
+.slot{display:grid;grid-template-columns:74px 56px 1fr auto;gap:14px;align-items:center;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.slot[data-on="1"]{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ink)}
+.slot .pos{font:400 17px/1 var(--fat)}.slot .nm{font:400 25px/1 var(--fat);letter-spacing:.3px}.slot small{display:block;margin-top:4px;font-size:12px}
+.slot .ic{width:52px;height:46px}
+.slot button{box-shadow:inset 0 0 0 2px var(--ink);background:var(--card);color:var(--ink);border:0;padding:7px 11px;cursor:pointer;font-size:13px}.slot button:hover{background:var(--ink);color:#fff}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:24px}
+.tabs button{border:0;padding:9px 2px 7px;cursor:pointer;font:400 16px/1.1 var(--fat);letter-spacing:.3px}
+.tabs .ic{width:42px;height:37px;margin:0 auto 5px}
+.tabs button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ink)}
+.seg{display:inline-flex;box-shadow:inset 0 0 0 2px var(--ink)}.seg button{background:none;border:0;padding:8px 18px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.ctl{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:9px 10px 9px 8px;border-bottom:2px dotted #999;cursor:pointer}
+.ctl svg{width:44px;height:44px}.ctl.on{background:var(--card);box-shadow:inset 5px 0 0 var(--ink)}
+.ctl b{font:400 17px/1.2 var(--fat);letter-spacing:.3px}.ctl b small{font:700 12px var(--type);color:#555;margin-left:6px}
+.ctl dl{margin:3px 0 0;display:grid;grid-template-columns:62px 1fr;gap:1px 8px;font-size:13.5px;line-height:1.35}.ctl dt{color:#555}.ctl dd{margin:0}
+.ctl dl .now{background:var(--ink);color:#fff;padding:0 4px;margin-left:-4px;justify-self:start}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:12px;margin:2px 0 8px}.key span{display:flex;align-items:center;gap:5px}.key svg{width:26px;height:26px}
+.grid{display:grid;grid-template-columns:104px repeat(3,1fr);gap:8px;margin-bottom:6px;align-items:stretch}
+.grid .h{align-self:center;font:400 17px/1.15 var(--fat)}.grid .h small{display:block;font:700 12px var(--type)}
+.snd{border:0;padding:10px;text-align:left;cursor:pointer;min-width:0;min-height:58px}.snd[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ink)}
+.snd:disabled{background:#fff;color:#777;box-shadow:inset 0 0 0 2px #bbb;cursor:default}.snd small{display:block;font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}td{padding:5px 10px 5px 0;border-bottom:2px dotted #999;vertical-align:top}
+.bar{height:22px;box-shadow:inset 0 0 0 2px var(--ink);margin:14px 0;max-width:560px}.bar i{display:block;height:100%;width:0;background:var(--ink)}
 .note{font-size:13px;color:#333}
-@media(max-width:760px){.sheet{padding:0 14px 40px}h1{font-size:46px}nav{margin-left:0}.cols{grid-template-columns:1fr;gap:22px}.pedal{max-width:440px;margin:0 auto;width:100%}.pick{grid-template-columns:repeat(3,1fr)}.slot{grid-template-columns:58px 48px 1fr;gap:9px}.stk{width:48px;height:48px}.grid{grid-template-columns:repeat(3,1fr)}.grid .h{grid-column:1/-1;margin-top:8px}}
+dialog{border:0;padding:0;background:#fff;color:var(--ink);width:min(940px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 0 0 6px var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+.dh{display:flex;align-items:center;gap:12px;padding:16px 18px 6px}.dh h2{margin:0;flex:1}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:12px 18px 20px}
+.cards button{border:0;text-align:left;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.4}
+.cards button:hover,.cards button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ink)}
+.cards .t{display:flex;align-items:center;gap:12px;font:400 27px/1 var(--fat);letter-spacing:.3px}.cards .ic{width:54px;height:48px}
+.cards em{font-style:normal;font-size:12px;margin-top:auto;padding-top:6px}
+@media(max-width:760px){.sheet{padding:0 14px 40px}h1{font-size:44px}nav{margin-left:0}.cols{grid-template-columns:1fr;gap:24px}.pedal{max-width:440px;margin:0 auto;width:100%}.tabs{grid-template-columns:repeat(3,1fr)}.cards{grid-template-columns:1fr}.slot{grid-template-columns:62px 44px 1fr;gap:10px}.slot .ic{width:42px;height:37px}.slot button{grid-column:2/-1;justify-self:start}.grid{grid-template-columns:repeat(3,1fr)}.grid .h{grid-column:1/-1;margin-top:8px}}
 </style></head><body><div class="sheet">
 <header><h1>NITROTRON3</h1><nav id="nav"></nav></header>
-<div class="status" id="status"></div><main id="main"></main></div>
+<div class="status" id="status"></div><main id="main"></main></div><dialog id="dlg" aria-label="Choose a module"></dialog>
 <script>
 'use strict';
-// ---------------------------------------------------------------- content (draft)
-// control type: uni = one way, bi = two sides around noon, step = fixed positions
-const bi=(n,l,r,c,d,step)=>({n,t:'bi',l,r,c,d,step}),uni=(n,w,d)=>({n,t:'uni',w,d}),st=(n,w,d,z=7)=>({n,t:'step',w,d,z});
-const MIX=uni('Mix','dry > wet','Left: only your instrument. Right: only the effect.');
-const RF=bi('Space','reverb','feedbk','off','Left: reverb. Right: feedback, up to a drone that holds itself.');
-const BT=bi('Colour','BBD','tape','clean','Left: a failing bucket-brigade chip. Right: worn tape with drive and wobble.');
+// ------------------------------------------------------------------ module descriptions
+// uni = one direction (from, to) · bi = left, noon, right · step = fixed positions.
+// l / r on the pedal label are short; the list uses the long texts.
+const bi=(n,l,r,L,C,R,x={})=>({t:'bi',n,l,r,L,C,R,...x}),uni=(n,w,d,x={})=>({t:'uni',n,w,d,...x}),st=(n,z,w,d,x={})=>({t:'step',n,z,w,d,...x}),off=n=>({t:'off',n,w:'no function',d:'No function in this SW1 position.'});
+const MIX=uni('Mix','dry → wet','Dry instrument to effect only, equal-power crossfade.');
+const BT=(x={})=>bi('Colour','BBD','tape','Bucket-brigade delay sound: reduced sample rate, crushing, unstable clock.','Clean.','Tape sound: saturation, wow and flutter, treble loss.',x);
 const M={
-bordun:{n:'Bordun',c:'#ff3b30',line:'A second voice bound to your string.',about:'An oscillator that opens with your playing. It holds one note, locks to an octave, or follows you. Before a fuzz, both voices melt into one bigger sound.',
- s1:['Wave',['saw','triangle','square']],s2:['Pitch',['fixed note','oct. lock','follow']],f1:['',''],
- k:(a,b)=>[b?bi('Interval','lower','higher','unison','Shifts the tracked note, up to an octave each way.',1):bi('Note','lower','higher','A','Picks the drone note in semitones.',1),st('Octave','7 octaves','Sets the register of the oscillator.'),bi('Fine','flat','sharp','in tune','Detunes up to half a semitone.'),a==1?bi('Filter','dark','fold','open','Left: low-pass. Right: wavefolder.'):bi('Filter','dark','thin','open','Left: low-pass with drive. Right: high-pass.'),bi('Voice',['unison','chord','PWM'][a],'FM','single','Left thickens the voice. Right: your instrument bends it with audio-rate FM.'),MIX],
- r:[['Sub drone in A',[.5,.3,.5,.4,.5,.5],[0,0]],['Follow me, detuned',[.5,.42,.54,.45,.2,.55],[0,2]],['FM wreck',[.7,.5,.5,.75,.92,.7],[1,1]]]},
-sprawl:{n:'Sprawl',c:'#7ddc1f',line:'Grains that refuse to stay where you played them.',about:'An 8-second buffer, cut into grains that drift, reverse, scatter and change pitch. Feedback turns fragments into clouds.',
- s1:['Texture',['crush/fold','BBD/tape','ring mod']],s2:['Harmony',['interval','cloud','shift']],f1:['tap tempo','freeze'],
- k:(a,b)=>[[bi('Pitch','lower','higher','unison','Pitch of the grains, in semitones.',1),st('Pitch','harmonics','Picks the harmonics the grains scatter over.',9),bi('Shift','down','up','none','Frequency shift. In the feedback loop, every pass shifts again.')][b],bi('Buffer','reverse','forward','live','Further from noon: deeper into the buffer, slower. A tap overrides the length.'),bi('Character','smear','glitch','steady','Left: long slow clouds. Right: short, scattered, broken.'),[bi('Texture','crush','fold','clean','Left: sample-rate crush. Right: wavefolder.'),BT,uni('Texture','trem > ring','First third: tremolo. Above: bell-like ring modulation.')][a],RF,MIX],
- r:[['Slow cloud',[.5,.85,.15,.5,.3,.6],[1,1]],['Broken echo',[.5,.62,.8,.3,.72,.5],[0,0]],['Falling forever',[.35,.7,.5,.6,.85,.55],[1,2]]]},
-schism:{n:'Schism',c:'#ffe000',line:'Divided, damaged, rebuilt.',about:'Drive first, then filter. SW1 picks the damage, SW2 the filter. From firm reinforcement to self-oscillation and broken digital edges.',
- s1:['Damage',['cheby/fold','PLL','synth']],s2:['Filter',['ladder','formant','phaser']],f1:['',''],
- k:(a,b)=>[uni(...[['Cutoff','low > high','Filter frequency.'],['Vowel','oo > ee','Moves the mouth from closed to open.'],['Centre','low > high','Where the notches sit.']][b]),b==2?bi('Shape','notch','peak','flat','Left: classic phaser. Right: resonant peaks.'):uni(...[['Reso','flat > howl','Up to self-oscillation.'],['Size','small > big','Size of the mouth.']][b]),b==2?bi('Motion','swirl','random','still','Left: smooth sweep. Right: random steps. Further = faster.'):bi('Envelope','down','up','off','Your playing moves the filter.'),[bi('Damage','cheby','fold','clean','Left: metallic octave-up. Right: wavefolder.'),st('PLL','13 types','Thirteen broken trackers, from lazy to frantic.',13),bi('Synth','saws','pulse','single','Left: saw stack. Right: pulse width.')][a],bi('Drive','less','more','unity','How hard you hit the filter.'),MIX],
- r:[['Talking bass',[.4,.5,.8,.75,.6,.8],[0,1]],['Tracker on fire',[.6,.4,.6,.55,.7,.75],[1,0]],['Slow swirl',[.4,.2,.3,.5,.5,.6],[0,2]]]},
-armitage:{n:'Armitage',c:'#29b6ff',line:'A synth without a tracker.',about:'Your signal is split into 84 bands and every band becomes an oscillator. Chords work, and so does noise. It follows your touch, not a note detector.',
- s1:['Voice',['FM','wavetable','harmonics']],s2:['Octave',['up','as played','down']],f1:['mute',''],
- k:(a,b)=>[st(...[['Ratio','15 ratios','The FM ratio. Last stop: bands modulate each other.',15],['Table','11 tables','Saw, pulse, vocal, organ, metal and more.',11],['Model','3 models','Harmonics, frequency shift, interval.',3]][a]),uni(...[['Feedback','clean > raw','Roughens the FM voice.'],['Timbre','table travel','Moves through the table.'],['Tone','per model','Depends on the model.']][a]),uni(...[['Index','soft > hard','How much FM.'],['Filter','dark > open','Low-pass on the voice.'],['Tone 2','per model','Depends on the model.']][a]),bi('Touch','pluck','swell','long','Left: every note closes again. Right: every note opens slowly.'),bi('LFO','smooth','steps','off','Moves knob 2. Further from noon = faster.'),MIX],
- r:[['Glass bass',[.3,.25,.6,.35,.5,.7],[0,1]],['Organ swell',[.68,.4,.7,.8,.35,.8],[1,0]],['Metal crawl',[.85,.6,.5,.2,.8,.75],[1,2]]]},
-mnemonic:{n:'Mnemonic',c:'#ff8a00',line:'A tape delay with a bad memory.',about:'Change the time and the pitch bends with it. Repeats age as they go round. Hold a loop, freeze a moment, or let it feed on itself.',
- s1:['FS1 hold',['spin up','loop','freeze']],s2:['Time',['one line','two lines','PLL']],f1:['tap tempo','SW1 action'],
- k:(a,b)=>[bi('Tone','dark','thin','flat','Sits inside the loop: every repeat gets darker or thinner.'),bi('Division','shorter','longer','1/1','Eleven musical divisions of the tapped tempo.',1),[bi('Front','phaser','flanger','off','An effect in front of the delay.'),bi('Shift','down','up','none','Shifts the second, telephone-like line.'),st('PLL','15 types','Your note, chopped into a square wave, goes into the delay.',15)][b],BT,RF,MIX],
- r:[['Worn slapback',[.45,.3,.5,.7,.6,.4],[0,0]],['Two broken clocks',[.4,.6,.6,.3,.68,.5],[1,1]],['Endless',[.5,.7,.5,.8,.95,.55],[2,0]]]},
-vestige:{n:'Vestige',c:'#ff5fa8',line:'Catches what you played and will not let go.',about:'Listens, grabs phrases by itself and plays them back: one loop, six loops, or frozen. Knob 3 breaks them into rhythm.',
- s1:['Memory',['one loop','six loops','freeze']],s2:['Knob 3',['rhythm','random','shutter']],f1:['tap tempo',''],
- k:(a,b)=>[bi('Speed','half','double','normal','Fades to a half-speed or double-speed copy.'),bi('Time','reverse','forward','short','Length of a phrase, up to 8 seconds, and its direction.'),[bi('Rhythm','timeline','odd','clean','Stutters and rests. Left: traditional timelines. Right: odd cycles.'),bi('Errors','degrade','glitch','clean','Left: wears out. Right: jumps, drops, skips.'),bi('Shutter','straight','euclid','open','Chops the loops in divisions of the time.',1)][b],BT,uni('Fade','cut > slow','How softly loops enter and leave.'),MIX],
- r:[['Ghost choir',[.4,.7,.5,.4,.8,.6],[1,1]],['Frozen rhythm',[.5,.55,.3,.5,.2,.6],[2,0]],['Backwards room',[.35,.2,.65,.7,.6,.5],[0,1]]]}
+bordun:{n:'Bordun',type:'Oscillator / drone',col:{b:'#1d1c1a',i:'#efc11d',knob:'#0c0c0b',band:'#efc11d',bt:'#1d1c1a'},inst:1,
+ about:'A second voice bound to the instrument. BORDUN places an envelope-gated oscillator beside the dry signal. It can follow the played pitch, lock notes into a chosen octave, or hold a drone while the instrument moves around it.',
+ s1:['Waveform',['Saw','Triangle','Square']],s2:['Pitch mode',['Fixed','Octave-lock','Direct']],
+ s2d:['Fixed: Knob 1 selects the note, Knob 2 the octave.','Octave-locked: the played note, placed in the octave selected by Knob 2.','Direct: the oscillator follows the played pitch, including bends.'],
+ f1:[],f2:['Bypass'],
+ k:(a,b)=>[b?bi('Interval','−12','+12','Down to −12 semitones, stepped.','Unison.','Up to +12 semitones, stepped.',{z:25}):bi('Note','−12','+12','Lower notes, down to −12 semitones, stepped.','A.','Higher notes, up to +12 semitones, stepped.',{z:25}),
+  st('Octave',7,'7 octaves',['Octave of the fixed note, A0 to A6. Noon: A3.','Octave into which the played note is placed.','Octave offset added to the played note.'][b]),
+  bi('Fine tune','−50 ct','+50 ct','Down to −50 cents.','No detuning.','Up to +50 cents.'),
+  a==1?bi('Filter / fold','LP','fold','Low-pass filter closes.','Open.','Wavefolding increases.'):bi('Filter','LP','HP','Low-pass filter closes from 8 kHz to 250 Hz, with more saturation.','Open.','High-pass filter rises from 20 Hz to 2 kHz.'),
+  bi('Voice',['unison','chord','PWM'][a],'FM',['Detuned unison, up to 7 voices.','Just-intonation chord, voices enter one by one.','Pulse-width modulation, first deeper, then faster.'][a],'One oscillator.','Through-zero FM from the instrument. Depth follows knob and input level.'),MIX]},
+sprawl:{n:'Sprawl',type:'Granular delay',col:{b:'#b9bdbc',i:'#161616',knob:'#161616',pt:'#45c8d8',band:'#161616',bt:'#45c8d8'},
+ about:'A granular delay and texture system. An 8-second rolling buffer is cut into grains that can drift, reverse, scatter, repeat, stretch, and lose their original pitch. Feedback turns fragments into clouds; frequency shifting inside the loop makes each return less related to the source.',
+ s1:['Texture type',['Crush/Fold','BBD/Tape','Ring mod']],s2:['Harmony type',['Interval','Cloud','Shift']],
+ s2d:['Interval: all grains play at one fixed interval.','Cloud: grains spread over neighbouring harmonic intervals.','Shift: frequency shifter inside the feedback loop. Grains stay at unison.'],
+ f1:['Tap tempo','Freeze buffer'],f2:['Bypass','Clear all'],
+ k:(a,b)=>[[bi('Interval','−12','+12','Down to −12 semitones, stepped.','Unison.','Up to +12 semitones, stepped.',{z:25}),bi('Interval','−1 oct','+3 oct','Down to one octave below.','Around unison.','Up to three octaves above.'),bi('Shift','down','up','Shifts down, up to about 1 kHz.','No shift.','Shifts up, up to about 1 kHz.')][b],
+  bi('Buffer','reverse','forward','Reverse playback. Further left: longer delay, up to 8 s.','Live: grains play without delay.','Forward playback. Further right: longer delay, up to 8 s.'),
+  bi('Character','smear','glitch','More diffusion, the grains smear into each other.','Even stream of grains.','Varying grain lengths, scatter, random reverse, bursts on the attack.'),
+  [bi('Texture','crush','fold','Sample-rate reduction.','Clean.','Wavefolding.'),BT(),uni('Texture','trem → ring','Lower third: tremolo, 1 to 15 Hz. Above: pitch-tracked ring modulation.')][a],
+  bi('Reverb / feedback','reverb','feedbk','More reverb.','Both off.','More feedback into the buffer, up to sustained drones.'),MIX]},
+schism:{n:'Schism',type:'Distortion / filter',col:{b:'#f1eee6',i:'#c81f19',knob:'#161616',band:'#c81f19',bt:'#fff'},inst:1,
+ about:'A signal divided, damaged, and rebuilt: drive first, then filter. SW1 selects what enters the filter, SW2 selects the filter. The range extends from controlled reinforcement to self-oscillation, clipping, sputter, and broken digital edges.',
+ s1:['Drive type',['Cheby/Fold','PLL','Synth']],s2:['Filter type',['Moog','Grendel','Phaser']],
+ s2d:['Moog-style ladder low-pass filter.','Grendel-style formant filter.','Six-stage phaser.'],
+ f1:[],f2:['Bypass'],
+ k:(a,b)=>[uni(...[['Cutoff','20 Hz → 8 k','Filter cutoff, 20 Hz to 8 kHz.'],['Vowel','oo → ee','Vowel position, from closed “oo” to open “ee”.'],['Centre','low → high','Centre frequency of the phaser.']][b]),
+  b==2?bi('Response','notch','peak','Notches, the classic phaser. Second half of the travel: wider sweep.','No filtering.','Resonant peaks. Second half of the travel: wider sweep.'):uni(...[['Resonance','to self-osc.','Resonance up to self-oscillation.'],['Size','large → small','Mouth size: large and low to small and high.']][b]),
+  [bi('Envelope','slow','fast','Playing opens the filter slowly.','No movement.','Playing opens the filter at once; further right it closes faster.'),bi('Envelope','to ee','to oo','Playing moves the vowel towards “ee”.','No movement.','Playing moves the vowel towards “oo”.'),bi('LFO','triangle','random','Triangle LFO, faster towards the left.','No movement.','Random steps, faster towards the right. Each note starts a new step.')][b],
+  [bi('Drive','cheby','fold','Chebyshev waveshaper: octave up, metallic harmonics.','Clean.','Sine wavefolder.'),st('PLL type',13,'13 types','Thirteen PLL settings: slow and unstable tracking, octaves, fifths, higher multiples.'),bi('Synth','saws','pulse','Up to 7 detuned saws.','Single saw.','Pulse-width modulation, first deeper, then faster.')][a],
+  bi('Filter drive','−12 dB','× 8','Less level into the filter, down to −12 dB.','Unity.','More level into the filter, up to × 8.'),MIX]},
+armitage:{n:'Armitage',type:'Polyphonic synth',col:{b:'#2a4a73',i:'#f4f3ee',knob:'#10213a',band:'#f4f3ee',bt:'#2a4a73'},
+ about:'A polyphonic synth voice without pitch tracking. The input is split into 84 frequency bands, and each band drives its own oscillator. Chords and bends are followed without note detection.',
+ s1:['Voice',['FM','Wavetable','Harm./Shift']],s2:['Octave',['+1 octave','As played','−1 octave']],
+ s2d:['One octave above the played note.','At the played pitch.','One octave below the played note.'],
+ f1:['Mute effect'],f2:['Bypass'],
+ k:(a,b,k)=>{const TB=['Saw','Pulse','PWM','Sync','Vocal','Wood','Brass','Organ','PPG','Metal','Lo-fi'],ti=Math.min(10,Math.floor(k[0]*11)),RT=['0.5','1','1.41','1.5','1.73','2','2.5','2.73','3','3.5','4'],m=Math.min(2,Math.floor(k[0]*3));
+  const touch=t=>bi('Touch','pluck','swell',`Each note opens ${t} and closes again, 0.3 s at the left end.`,'Slowest decay, 14 s.',`Each note opens ${t} slowly, up to 8 s at the right end.`);
+  return a==0?[st('FM ratio',11,'ratio '+RT[ti],'0.5, 1, 1.41, 1.5, 1.73, 2, 2.5, 2.73, 3, 3.5, 4. Now: '+RT[ti]+'.'),uni('Feedback','none → full','Feedback of the FM modulator.'),uni('FM amount','sine → full','FM depth, limited per band so that it does not alias.'),touch('the FM amount'),bi('LFO','triangle','steps','Triangle LFO on feedback and FM amount, faster towards the left.','Off.','Three-step LFO on feedback and FM amount, faster towards the right.'),MIX]
+  :a==1?[st('Wavetable',11,TB[ti],TB.join(', ')+'. Now: '+TB[ti]+'.'),ti<2?uni('Resonance','low → high','Resonance of the filter. Saw and Pulse have a single wave.'):uni('Timbre','wave position',ti==10?'Position in the wavetable, 16 steps.':'Position in the wavetable, continuous.'),uni('Filter','250 Hz → 16 k','Low-pass filter, 250 Hz to 16 kHz.'),touch('the filter'),bi('LFO','triangle','steps','Triangle LFO, faster towards the left. Targets depend on the wavetable.','Off.','Three-step LFO, faster towards the right. Targets depend on the wavetable.'),MIX]
+  :[st('Model',3,['Harmonics','Freq. shift','Interval'][m],'Harmonics, frequency shift, interval. Now: '+['harmonics','frequency shift','interval'][m]+'.'),
+   [uni('Harmonic','1 → 6','Harmonic number, 1 to 6, crossfaded.'),bi('Shift','−800 Hz','+800 Hz','Shifts down, up to 800 Hz.','No shift.','Shifts up, up to 800 Hz.'),bi('Interval','−12','+12','Down to −12 semitones, stepped.','Unison.','Up to +12 semitones, stepped.',{z:25})][m],
+   [uni('Fundamental','harm. → fund.','Crossfade from the harmonic to the fundamental.'),uni('Tracking','equal → prop.','Same shift for every band, to a shift proportional to its frequency.'),bi('Detune','−50 ct','+50 ct','Down to −50 cents.','No detuning.','Up to +50 cents.')][m],off('Touch'),off('LFO'),MIX]}},
+mnemonic:{n:'Mnemonic',type:'Tap-tempo delay',col:{b:'#93a78d',i:'#15241a',knob:'#15241a',band:'#15241a',bt:'#c3d6b4'},
+ about:'A tap-tempo tape and bucket-brigade delay. When the delay time changes, the pitch of the repeats bends with it. Tone, colour and tape saturation sit inside the feedback loop, so every repeat is processed again.',
+ s1:['FS1 hold',['Spin up','Loop','Freeze']],s2:['Mode',['Delay','Two delays','PLL']],
+ s1d:['Spin up: while FS1 is held, delay time falls and feedback rises. Release to return.','Loop: hold FS1 to record up to 16 s, release to play the loop into the delay.','Freeze: hold FS1, release to sustain the last 0.4 s. FS2 hold clears it.'],
+ s2d:['One delay line.','Second, narrow-band delay line with its own rhythm.','The input is converted to a PLL square wave before the delay.'],
+ f1:['Tap tempo','see SW1'],f2:['Bypass','Clear all'],
+ k:(a,b,k)=>{const D=['1/4','1/3','1/2','2/3','3/4','1/1','4/3','3/2','2/1','3/1','4/1'],d=D[Math.min(10,Math.floor(k[1]*11))];
+  return [bi('Tone','dark','thin','Low-pass: repeats get darker.','Full range.','High-pass: repeats get thinner.'),bi('Division','1/4','4/1','Shorter than the tapped beat: 3/4, 2/3, 1/2, 1/3, 1/4.','1/1, the tapped beat.','Longer than the tapped beat: 4/3, 3/2, 2/1, 3/1, 4/1.',{z:11,now:d}),
+  [bi('Modulation','phaser','flanger','Phaser before dry and delay signal, faster towards the left.','Off.','Flanger before dry and delay signal, faster towards the right.'),bi('Shift','down','up','Shifts the second line down, 13 semitone steps, E2 to E3.','No shift.','Shifts the second line up, 13 semitone steps, E3 to E4.',{z:27}),st('PLL type',15,'15 types','Fifteen PLL settings: unstable tracking, octaves, fifths, higher multiples. The outer two on each side add tremolo.')][b],
+  BT(),bi('Reverb / feedback','reverb','feedbk','More reverb, with decaying repeats.','Single repeat.','More feedback, up to self-oscillation.'),MIX]}},
+vestige:{n:'Vestige',type:'Looper / freeze',col:{b:'#d6a6ad',i:'#3a1524',knob:'#3a1524',band:'#3a1524',bt:'#efc6cc'},
+ about:'An automatic looper and freeze. It records each phrase as it is played and repeats it, as one loop, two loops or a frozen sound. Knob 3 adds rhythms, errors or a shutter.',
+ s1:['Loops',['One loop','Two loops','Freeze']],s2:['Knob 3 mode',['Rhythm','Random','Shutter']],
+ s1d:['One loop. A new phrase replaces it.','Two loops at a time.','Freeze: sustains a 0.4 s fragment.'],
+ s2d:['Rhythm: repeated and silent steps in fixed patterns.','Random: wear and playback errors.','Shutter: opens and closes the loops in time.'],
+ f1:['Tap tempo (3 taps)'],f2:['On / off','Keep loops'],
+ k:(a,b)=>[bi('Speed','half','double','Crossfades to half speed.','Normal speed.','Crossfades to double speed.'),
+  a==2?bi('Time','longer','longer','Time base for Knob 3, up to 8 s.','5 ms.','Time base for Knob 3, up to 8 s.'):bi('Time','reverse','forward','Reverse playback. Maximum loop length up to 8 s; at the end stop the length is free.','Shortest loops, 5 ms.','Forward playback. Maximum loop length up to 8 s; at the end stop the length is free.'),
+  [bi('Rhythm','timeline','odd','Patterns from traditional timelines, denser towards the left.','Off.','Euclidean patterns in odd cycles, denser towards the right.'),bi('Errors','degrade','glitch','The loop wears out with each pass.','Off.','Timing, level and playback errors, more towards the right.'),bi('Shutter','straight','euclid','Even pulses, 0.5 to 24 per Time period.','Open.','11 Euclidean patterns.')][b],
+  BT(),a==2?bi('Sustain / fade','sustain','fade','Sustain time, 12 s down to 1 s.','Endless.','Fade in and out, up to 6 s.'):bi('Repeats / fade','repeats','fade',a==1?'Number of repeats, 16 down to 2.':'Number of repeats, 8 down to 1.','Endless.','Fade in and out, up to 6 s.'),MIX]}
 };
-const ORDER=Object.keys(M),POS=['UP','MIDDLE','DOWN'];
-// ---------------------------------------------------------------- one place for display formats
+const ORDER=Object.keys(M),POS=['UP','MIDDLE','DOWN'],S1D={bordun:['','',''],sprawl:['Decimator left, wavefolder right on Knob 4.','Bucket-brigade left, tape right on Knob 4.','Tremolo and ring modulation on Knob 4.'],schism:['Chebyshev waveshaper left, wavefolder right on Knob 4.','PLL square wave, 13 types on Knob 4.','Pitch-tracked oscillator, waveform on Knob 4.'],armitage:['FM voice.','Wavetable voice with filter.','Harmonics, frequency shift or interval, selected with Knob 1.']};
+// ------------------------------------------------------------------ one place for display formats
 const FMT={knob(v){const h=7+Math.round(v*20)/2;return `${((Math.floor(h)-1)%12)+1}:${h%1?'30':'00'}`},
- date(d,loc='en-GB'){return new Intl.DateTimeFormat(loc,{day:'numeric',month:'short',year:'numeric'}).format(d)},pct:v=>`${Math.round(v*100)}%`};
-// ---------------------------------------------------------------- state
-const snd=(name,k,sw)=>({name,k:[...k],sw:[...sw]});
-const newSlot=m=>({m,cur:0,s:[snd('Working sound',M[m].r[0][1],M[m].r[0][2]),snd(M[m].r[1][0],M[m].r[1][1],M[m].r[1][2]),null]});
-const S={view:'pedal',slot:0,slots:['bordun','sprawl','schism'].map(newSlot),inst:'bass',sent:'',busy:'',mod:'sprawl',demo:{},sel:2,flash:-1};
-ORDER.forEach(m=>S.demo[m]=snd('',M[m].r[0][1],M[m].r[0][2]));
+ date:(d,loc='en-GB')=>new Intl.DateTimeFormat(loc,{day:'numeric',month:'short',year:'numeric'}).format(d),pct:v=>`${Math.round(v*100)}%`};
+const side=v=>v<.46?-1:v>.54?1:0;
+// ------------------------------------------------------------------ state
+const DEF={bordun:[.5,.5,.5,.35,.5,.5],sprawl:[.5,.75,.5,.5,.5,.5],schism:[.6,.3,.65,.7,.5,.6],armitage:[.5,.4,.7,.35,.5,.6],mnemonic:[.5,.5,.5,.6,.65,.45],vestige:[.5,.7,.5,.5,.5,.5]};
+const snd=(k,sw=[0,0])=>({k:[...k],sw:[...sw]});
+const newSlot=m=>({m,cur:0,s:[snd(DEF[m]),snd(DEF[m].map((v,i)=>i==3?1-v:v),[1,1]),null]});
+const S={view:'pedal',slot:0,slots:['bordun','sprawl','schism'].map(newSlot),inst:'bass',sent:'',busy:0,mod:'sprawl',demo:{},sel:0,flash:-1,pick:-1};
+ORDER.forEach(m=>S.demo[m]=snd(DEF[m]));
 const sig=()=>S.slots.map(s=>s.m).join()+S.inst;S.sent=sig();
-// ---------------------------------------------------------------- drawing
+// ------------------------------------------------------------------ drawing
 let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 function torn(x,y,w,h,j=2.2,sd=7){seed=sd*7919+1;let p=[];const nx=Math.max(3,Math.round(w/13)),ny=Math.max(1,Math.round(h/15));
  for(let i=0;i<=nx;i++)p.push([x+w*i/nx,y+(rnd()-.5)*j]);for(let i=1;i<=ny;i++)p.push([x+w+(rnd()-.5)*j,y+h*i/ny]);
  for(let i=nx-1;i>=0;i--)p.push([x+w*i/nx,y+h+(rnd()-.5)*j]);for(let i=ny-1;i>0;i--)p.push([x+(rnd()-.5)*j,y+h*i/ny]);
  return 'M'+p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')+'z'}
-const T=(x,y,t,s,o={})=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="700" font-family="${o.f||'Courier New,Courier,monospace'}" text-anchor="${o.a||'middle'}" fill="${o.c||'#111'}">${t}</text>`;
-const FAT='Impact,Haettenschweiler,Arial Narrow Bold,sans-serif',W=.602;
+const W=.602,FAT='Impact,Haettenschweiler,Arial Narrow Bold,sans-serif',INK='#161616',CARD='#f7f5ef';
+const T=(x,y,t,s,o={})=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="700" font-family="Courier New,Courier,monospace" text-anchor="${o.a||'middle'}" fill="${o.c||INK}">${t}</text>`;
 const pt=(r,d)=>[r*Math.sin(d*Math.PI/180),-r*Math.cos(d*Math.PI/180)].map(v=>v.toFixed(2)).join(' ');
-const arrow=(r,d,dir)=>{const a=d+dir*17;return `<path d="M${pt(r-8,d)}L${pt(r+8,d)}L${pt(r,a)}z"/>`};
-// the manual's icon language: start tick + arrow, noon tick + two arrows, separate ticks
-function range(c,r,col='#111',dim=0){let s='';const w=r>40?5.5:7;
+const arrow=(r,d,dir)=>`<path d="M${pt(r-8,d)}L${pt(r+8,d)}L${pt(r,d+dir*17)}z"/>`;
+// the manual's icons: start tick + arrow, noon tick + two arrows, separate ticks
+function range(c,r,col=INK){let s='';const w=r>45?5:7;if(c.t=='off')return '';
  const arc=(a,b)=>`<path d="M${pt(r,a)}A${r} ${r} 0 ${b-a>180?1:0} 1 ${pt(r,b)}" fill="none" stroke="${col}" stroke-width="${w}"/>`;
  const tick=(d,l=8)=>`<path d="M${pt(r-l,d)}L${pt(r+l,d)}" stroke="${col}" stroke-width="${w}"/>`;
  if(c.t=='uni')s=tick(-135)+arc(-137,118)+arrow(r,117,1);
- else if(c.t=='step'||c.step){const n=c.step?11:Math.min(c.z,15);for(let i=0;i<n;i++)s+=tick(-135+270*i/(n-1),c.step&&i==5?10:5.5)}
+ else if(c.t=='step'||c.z){const n=Math.min(c.z,15);for(let i=0;i<n;i++)s+=tick(-135+270*i/(n-1),c.t=='bi'&&i==(n-1)/2?10:5)}
  else s=arc(-118,118)+tick(0,9)+arrow(r,-117,-1)+arrow(r,117,1);
  return `<g fill="${col}">${s}</g>`}
 const icons={
@@ -122,91 +170,85 @@ const icons={
  armitage:[14,34,52,60,42,62,50,30,16].map((h,i)=>`<rect x="${4+i*8}" y="${33-h/2}" width="5.6" height="${h}"/>`).join(''),
  mnemonic:'<path fill-rule="evenodd" d="M2 8h76v48H2zM22 20a12 12 0 1 0 .01 0zM58 20a12 12 0 1 0 .01 0zM30 46h20v5H30z"/><path d="M22 27a5 5 0 1 0 .01 0zM58 27a5 5 0 1 0 .01 0z"/>',
  vestige:'<path d="M14 4h26v6H20v48h20v6H14zM46 8h4v52h-4zM55 14h3v42h-3zM63 22h2.4v28H63zM70 29h1.8v14H70z"/><path d="M24 16h12v36H24z"/>'};
-const sticker=(m,cls='stk')=>`<svg class="${cls}" viewBox="-6 -6 92 80" aria-hidden="true"><g transform="rotate(-3 40 33)">${icons[m]}</g></svg>`;
-function pedal(m,v,o={}){const d=M[m],K=d.k(...v.sw),X=[90,226,362],Y=[96,262];const c=d.c;
- let s=`<svg viewBox="0 0 462 772" role="group" aria-label="Pedal with ${d.n}"><defs>
+const icon=m=>`<svg class="ic" viewBox="0 0 80 68" aria-hidden="true">${icons[m]}</svg>`;
+const vars=m=>`--b:${M[m].col.b};--i:${M[m].col.i}`;
+const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)/255};
+function pedal(m,v,o={}){const d=M[m],K=d.k(...v.sw,v.k),X=[90,226,362],Y=[94,258],C=d.col,dark=lum(C.b)<.4,edge=lum(C.b)>.85?`stroke="${INK}" stroke-width="1.6"`:'',g=dark?'.62':'.08';
+ let s=`<svg viewBox="0 0 462 772" role="group" aria-label="Pedal, ${d.n}"><defs>
  <filter id="ro" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="4" seed="8"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
- <filter id="xe" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55 .5" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 .06 0 0 0 0 .06 0 0 0 0 .06 0 0 0 -19 6.1"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
- <g filter="url(#ro)"><path d="${torn(24,20,428,742,5,3)}" fill="#111"/><path d="${torn(12,10,428,740,3,4)}" fill="#111"/><path d="${torn(19,17,414,726,3,5)}" fill="${c}"/></g>
- <path d="M20 18h412v724H20z" filter="url(#xe)" style="pointer-events:none"/>`;
- K.forEach((k,i)=>{const x=X[i%3],y=Y[i/3|0],val=v.k[i],a=-135+270*val,rot=[-1.6,1.1,-.7,1.3,-1.2,.8][i],on=o.sel===i;
-  const side=k.t=='bi'?(val<.46?-1:val>.54?1:0):null;
+ <filter id="xe" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55 .5" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 ${g} 0 0 0 0 ${g} 0 0 0 0 ${g} 0 0 0 -19 5.7"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
+ <g filter="url(#ro)"><path d="${torn(24,20,428,742,5,3)}" fill="${INK}"/><path d="${torn(12,10,428,740,3,4)}" fill="${INK}"/><path d="${torn(19,17,414,726,3,5)}" fill="${C.b}"/></g>
+ <path d="M20 18h412v724H20z" filter="url(#xe)" opacity=".7" style="pointer-events:none"/>`;
+ K.forEach((k,i)=>{const x=X[i%3],y=Y[i/3|0],val=v.k[i],a=-135+270*val,rot=[-1.6,1.1,-.7,1.3,-1.2,.8][i],on=o.sel===i,sd=k.t=='bi'?side(val):null;
+  const nm=k.n.toUpperCase(),ns=Math.min(16,120/(nm.length*W));
   s+=`<g data-k="${i}" tabindex="0" role="button" aria-label="Knob ${i+1}: ${k.n}"><g transform="translate(${x} ${y})"><rect x="-66" y="-58" width="132" height="152" fill="transparent"/>
-  ${range(k,46)}<g filter="url(#ro)"><circle r="32" fill="#111"/>${on?'<circle r="27" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 4"/>':''}</g><g transform="rotate(${a.toFixed(1)})"><path d="M0-9V-32" stroke="#fff" stroke-width="7"/></g></g>
-  <g transform="rotate(${rot} ${x} ${y+68})"><path d="${torn(x-64,y+45,128,46,3,20+i)}" fill="${on?'#111':'#fff'}"/>${T(x,y+63,k.n.toUpperCase(),17,{c:on?'#fff':'#111'})}`;
-  const y2=y+82,fg=on?'#fff':'#111',bg=on?'#111':'#fff',fs=k.t=='bi'?Math.min(11.5,(120-36)/((k.l.length+k.r.length)*W)):11.5;
-  if(k.t=='bi'){const w=t=>t.length*fs*W+17;
-   const word=(t,left)=>{const hit=side==(left?-1:1),ww=w(t),x0=left?x-61:x+61-ww;return (hit?`<rect x="${x0}" y="${y2-10.5}" width="${ww}" height="14.5" fill="${fg}"/>`:'')+`<path d="${left?`M${x0+3} ${y2-3.5}l7-4.5v9z`:`M${x0+ww-3} ${y2-3.5}l-7-4.5v9z`}" fill="${hit?bg:fg}"/>`+T(left?x0+13:x0+ww-13,y2,t,fs,{a:left?'start':'end',c:hit?bg:fg})};
+  ${range(k,46,C.i)}<g filter="url(#ro)"><circle r="32" fill="${C.knob}" ${dark?`stroke="${C.i}" stroke-width="2.5"`:''}/></g><g transform="rotate(${a.toFixed(1)})"><path d="M0-9V-31" stroke="${C.pt||(dark?C.i:'#fff')}" stroke-width="7"/></g></g>
+  <g transform="rotate(${rot} ${x} ${y+68})"><path d="${torn(x-64,y+46,128,45,3,20+i)}" fill="${CARD}" ${on?`stroke="${C.i==CARD?INK:C.i}" stroke-width="4"`:edge}/>${T(x,y+63,nm,ns)}`;
+  const y2=y+82;
+  if(k.t=='bi'){const fs=Math.min(11.5,84/((k.l.length+k.r.length)*W)),w=t=>t.length*fs*W+17;
+   const word=(t,left)=>{const hit=sd==(left?-1:1),ww=w(t),x0=left?x-61:x+61-ww;return (hit?`<rect x="${x0}" y="${y2-10.5}" width="${ww}" height="14.5" fill="${INK}"/>`:'')+`<path d="${left?`M${x0+3} ${y2-3.5}l7-4.5v9z`:`M${x0+ww-3} ${y2-3.5}l-7-4.5v9z`}" fill="${hit?CARD:INK}"/>`+T(left?x0+13:x0+ww-13,y2,t,fs,{a:left?'start':'end',c:hit?CARD:INK})};
    s+=word(k.l,1)+word(k.r,0)}
-  else s+=T(x,y2,k.w.replace('>','→'),fs,{c:fg});
+  else s+=T(x,y2,k.w,Math.min(11.5,120/(k.w.length*W)));
   s+='</g></g>'});
- const sws=[d.s1,d.s2,['Mode',(o.slots||[m,m,m]).map((q,i)=>o.slots?M[q].n:i==1?d.n:'')]];
- sws.forEach((w,i)=>{const x=X[i],y=412,p=i<2?v.sw[i]:(o.slots?o.slot:1);
-  s+=`<g data-sw="${i}" tabindex="0" role="button" aria-label="Switch ${i+1}: ${w[0]}, ${w[1][p]}"><rect x="${x-66}" y="${y-44}" width="132" height="92" fill="transparent"/><g transform="rotate(${[1,-1.2,.9][i]} ${x} ${y})"><path d="${torn(x-64,y-40,128,85,3,40+i)}" fill="#fff"/>${T(x+16,y-25,w[0].toUpperCase(),13)}
-  <g filter="url(#ro)"><path d="M${x-58} ${y+8}l7-12h15l7 12-7 12h-15z" fill="#111"/><path d="M${x-43} ${y+8}V${y+[-18,8,34][p]}" stroke="#111" stroke-width="13"/><path d="M${x-43} ${y+8}V${y+[-17,8,33][p]}" stroke="${c}" stroke-width="5"/><circle cx="${x-43}" cy="${y+[-19,8,35][p]}" r="8" fill="${c}" stroke="#111" stroke-width="4"/></g>`;
-  w[1].forEach((t,j)=>{const yy=y-5+j*18;if(j==p)s+=`<rect x="${x-25}" y="${yy-11}" width="87" height="15.5" fill="#111"/>`;s+=T(x-21,yy,t,Math.min(12,82/(Math.max(t.length,1)*W)),{a:'start',c:j==p?'#fff':'#111'})});
+ [d.s1,d.s2,['Module',o.slots?o.slots.map(q=>M[q].n):['','','']]].forEach((w,i)=>{const x=X[i],y=410,p=i<2?v.sw[i]:(o.slots?o.slot:-1),lv=p<0?1:p;
+  s+=`<g data-sw="${i}" tabindex="0" role="button" aria-label="Switch ${i+1}: ${w[0]}, ${w[1][lv]}"><rect x="${x-66}" y="${y-44}" width="132" height="92" fill="transparent"/><g transform="rotate(${[1,-1.2,.9][i]} ${x} ${y})"><path d="${torn(x-64,y-40,128,85,3,40+i)}" fill="${CARD}" ${edge}/>${T(x+17,y-25,w[0].toUpperCase(),Math.min(13,86/(w[0].length*W)))}
+  <g filter="url(#ro)"><path d="M${x-58} ${y+8}l7-12h15l7 12-7 12h-15z" fill="${INK}"/><path d="M${x-43} ${y+8}V${y+[-18,8,34][lv]}" stroke="${INK}" stroke-width="13"/><path d="M${x-43} ${y+8}V${y+[-17,8,33][lv]}" stroke="${CARD}" stroke-width="5"/><circle cx="${x-43}" cy="${y+[-19,8,35][lv]}" r="8" fill="${CARD}" stroke="${INK}" stroke-width="4"/></g>`;
+  w[1].forEach((t,j)=>{if(!t)return;const yy=y-5+j*18;if(j==p)s+=`<rect x="${x-25}" y="${yy-11}" width="87" height="15.5" fill="${INK}"/>`;s+=T(x-21,yy,t,Math.min(12,81/(t.length*W)),{a:'start',c:j==p?CARD:INK})});
   s+='</g></g>'});
- s+=`<g filter="url(#ro)"><path d="${torn(6,474,446,82,6,60)}" fill="#111"/></g><g transform="translate(26 484) scale(.78)" fill="${c}">${icons[m]}</g>
- <text x="106" y="538" font-size="60" font-family="${FAT}" fill="#fff" textLength="${Math.min(316,d.n.length*37)}" lengthAdjust="spacingAndGlyphs">${d.n.toUpperCase()}</text>`;
- [[84,d.f1],[368,['on / off',m=='vestige'?'keep loops':m=='sprawl'||m=='mnemonic'?'panic':'']]].forEach(([x,f],i)=>{
-  s+=`<g filter="url(#ro)"><circle cx="${x}" cy="628" r="40" fill="#111"/><circle cx="${x}" cy="628" r="25" fill="#fff"/><circle cx="${x}" cy="628" r="19" fill="none" stroke="#111" stroke-width="2.5"/><circle cx="${i?x-72:x+72}" cy="602" r="10" fill="${i?'#fff':'#111'}" stroke="#111" stroke-width="5"/></g>`;
-  const L=[f[0]&&'tap: '+f[0],f[1]&&'hold: '+f[1]].filter(Boolean);if(!L.length)L.push('free');
-  s+=`<g transform="rotate(${i?-1.3:1.1} ${x} 700)"><path d="${torn(x-(i?68:62),678,130,18+15*L.length,3,70+i)}" fill="#fff"/>`+L.map((t,j)=>T(x-(i?3:-3),694+j*15,t,Math.min(12,122/(t.length*W)))).join('')+'</g>'});
- s+=T(226,642,'FS1 + FS2',13)+T(226,658,'presets',13);
+ s+=`<g filter="url(#ro)"><path d="${torn(6,472,446,80,6,60)}" fill="${INK}"/><path d="${torn(9,475,440,74,5,61)}" fill="${C.band}"/></g><g transform="translate(28 484) scale(.74)" fill="${C.bt}">${icons[m]}</g>
+ <text x="106" y="533" font-size="57" font-family="${FAT}" fill="${C.bt}" textLength="${Math.min(312,d.n.length*36)}" lengthAdjust="spacingAndGlyphs">${d.n.toUpperCase()}</text>`;
+ [[84,d.f1],[368,d.f2]].forEach(([x,f],i)=>{const L=f.length?f.map((t,j)=>j?'hold: '+t.toLowerCase().replace('sw1','SW1'):t):['no function'];
+  s+=`<g filter="url(#ro)"><circle cx="${x}" cy="626" r="40" fill="${C.knob}" ${dark?`stroke="${C.i}" stroke-width="2.5"`:''}/><circle cx="${x}" cy="626" r="25" fill="${CARD}"/><circle cx="${x}" cy="626" r="19" fill="none" stroke="${INK}" stroke-width="2.5"/><circle cx="${i?x-72:x+72}" cy="600" r="9" fill="${CARD}" stroke="${dark?C.i:INK}" stroke-width="4"/></g>
+  <g transform="rotate(${i?-1.3:1.1} ${x} 698)"><path d="${torn(x-(i?70:60),676,130,12+15*L.length,3,70+i)}" fill="${CARD}" ${edge}/>`+L.map((t,j)=>T(x+(i?-5:5),690+j*15,t,Math.min(12,122/(t.length*W)))).join('')+'</g>'});
+ s+=T(226,640,'FS1 + FS2',13,{c:C.i})+T(226,656,'presets',13,{c:C.i});
  return s+'</svg>'}
-// ---------------------------------------------------------------- views
-const $=q=>document.querySelector(q),nameOf=i=>{const m=S.slots[i].m,n=S.slots.slice(0,i).filter(s=>s.m==m).length;return M[m].n+(n?' #'+(n+1):'')};
-const picker=cur=>`<div class="pick">${ORDER.map(m=>`<button data-mod="${m}" aria-pressed="${m==cur}" style="--c:${M[m].c}">${sticker(m)}${M[m].n}</button>`).join('')}</div>`;
+// ------------------------------------------------------------------ views
+const $=q=>document.querySelector(q),nameOf=i=>{const m=S.slots[i].m,n=S.slots.slice(0,i).filter(s=>s.m==m).length;return M[m].n+(n?' '+(n+1):'')};
 const target=()=>S.view=='modules'?{m:S.mod,v:S.demo[S.mod]}:{m:S.slots[S.slot].m,v:S.slots[S.slot].s[S.slots[S.slot].cur]};
-function info(){const {m,v}=target(),k=M[m].k(...v.sw)[S.sel],x=v.k[S.sel];
- const now=k.t=='bi'?(x<.46?k.l:x>.54?k.r:k.c):'';
- return `<div class="info"><svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r="19" fill="#777"/>${range(k,44,'#fff')}</svg><b>Knob ${S.sel+1} · ${k.n}</b><p>${k.d}</p><p>${k.t=='bi'?`Noon: ${k.c}. `:''}Now at ${FMT.knob(x)}${now?` = ${now}`:''}.</p></div>`}
-const key=`<div class="key">${[['uni','one way'],['bi','two sides, noon in the middle'],['step','fixed steps']].map(([t,l])=>`<span><svg viewBox="-60 -60 120 120">${range({t,z:7},44)}<circle r="19" fill="#999"/></svg>${l}</span>`).join('')}</div>`;
+const mini=k=>`<svg viewBox="-60 -60 120 120" aria-hidden="true">${range(k,44)}<circle r="19" fill="#aaa"/></svg>`;
+const key=`<div class="key">${[['uni','one direction'],['bi','two sides, noon in the centre'],['step','steps']].map(([t,l])=>`<span>${mini({t,z:t=='step'?7:0})}${l}</span>`).join('')}</div>`;
+function controls(m,v){const d=M[m],K=d.k(...v.sw,v.k);
+ const sw=(i,w,D)=>`<div class="ctl" data-sw="${i}"><svg viewBox="-60 -60 120 120" aria-hidden="true"><rect x="-16" y="-44" width="32" height="88" rx="16" fill="#aaa"/><circle cy="${[-28,0,28][v.sw[i]]}" r="16" fill="${INK}"/></svg><div><b>${w[0]}<small>Switch ${i+1}</small></b><dl>${w[1].map((t,j)=>`<dt>${POS[j]}</dt><dd ${v.sw[i]==j?'class="now"':''}>${t}</dd>`).join('')}</dl>${D&&D[v.sw[i]]?`<div style="font-size:13.5px;margin-top:3px">${D[v.sw[i]]}</div>`:''}</div></div>`;
+ return key+K.map((k,i)=>`<div class="ctl ${S.sel==i?'on':''}" data-row="${i}">${mini(k)}<div><b>${k.n}<small>Knob ${i+1}, at ${FMT.knob(v.k[i])}${k.now?' = '+k.now:''}</small></b><dl>${k.t=='bi'?[['Left',k.L,-1],['Noon',k.C,0],['Right',k.R,1]].map(([a,t,q])=>`<dt>${a}</dt><dd ${side(v.k[i])==q?'class="now"':''}>${t}</dd>`).join(''):`<dd style="grid-column:1/-1">${k.d}</dd>`}</dl></div></div>`).join('')+sw(0,d.s1,d.s1d||S1D[m])+sw(1,d.s2,d.s2d)}
+const fsText=d=>`<table><tr><td>FS1</td><td>${d.f1.length?d.f1.map((t,j)=>(j?'Hold: ':'Tap: ')+t).join('<br>'):'No function'}</td></tr><tr><td>FS2</td><td>${d.f2.map((t,j)=>(j?'Hold: ':'Tap: ')+t).join('<br>')}</td></tr><tr><td>FS1 + FS2</td><td>Tap: preset mode<br>Hold 2 s: update mode</td></tr></table>`;
+const drawn=t=>`<div class="pedal" id="ped">${pedal(t.m,t.v,{sel:S.sel,slots:S.slots.map(s=>s.m),slot:S.view=='modules'?S.slots.findIndex(s=>s.m==t.m):S.slot})}</div>`;
 const V={
- pedal(){const o={sel:S.sel,slots:S.slots.map(s=>s.m),slot:S.slot},t=target(),dirty=sig()!=S.sent;
-  return `<div class="cols"><div class="pedal" id="ped">${pedal(t.m,t.v,o)}</div><div><h2>Three slots. Your pick.</h2>
-  ${S.slots.map((s,i)=>`<div class="slot" data-slot="${i}" data-on="${i==S.slot?1:0}" style="--c:${M[s.m].c}"><span class="pos">${POS[i]}</span>${sticker(s.m)}<div><select data-pick="${i}" aria-label="Module on SW3 ${POS[i]}">${ORDER.map(m=>`<option value="${m}" ${m==s.m?'selected':''}>${M[m].n}</option>`).join('')}</select><small>${M[s.m].line}</small></div></div>`).join('')}
-  ${new Set(S.slots.map(s=>s.m)).size<3?'<p class="note">Same module twice: each slot has its own sounds and presets. Loops and echoes keep running when you switch between them.</p>':''}
-  <h3>Your instrument</h3><div class="seg">${['bass','guitar'].map(i=>`<button data-inst="${i}" aria-pressed="${S.inst==i}">${i}</button>`).join('')}</div>
-  <div class="row"><button class="btn" data-act="send" ${dirty&&!S.busy?'':'disabled'}>${S.busy||'Send to pedal'}</button><span class="note">${S.busy?'':dirty?'The pedal restarts. Your presets stay.':'The pedal has this setup.'}</span></div>
-  <h3>What does it do?</h3>${info()}${key}</div></div>`},
- modules(){const d=M[S.mod],v=S.demo[S.mod];return picker(S.mod)+`<div class="cols"><div class="pedal" id="ped">${pedal(S.mod,v,{sel:S.sel})}</div><div><h2>${d.line}</h2><p>${d.about}</p>
-  <h3>Set it like this</h3><div class="try">${d.r.map((r,i)=>`<button data-try="${i}">${r[0]}</button>`).join('')}</div>
-  <h3>Turn a knob, flip a switch</h3>${info()}${key}</div></div>`},
- presets(){const s=S.slots[S.slot],t=target();return `<div class="cols"><div class="pedal" id="ped">${pedal(t.m,t.v,{sel:S.sel,slots:S.slots.map(s=>s.m),slot:S.slot})}</div><div><h2>What is on the pedal</h2>
-  <div class="grid">${S.slots.map((q,i)=>`<div class="h">${POS[i]}<br>${nameOf(i)}</div>`+q.s.map((p,j)=>`<button class="snd" data-snd="${i},${j}" style="--c:${M[q.m].c}" aria-pressed="${i==S.slot&&j==q.cur}" ${p?'':'disabled'}><small>${j?'Preset '+j:'Zero'}</small><span>${p?p.name:'empty'}</span></button>`).join('')).join('')}</div>
-  <h3>${nameOf(S.slot)} · ${s.cur?'Preset '+s.cur:'Zero'}</h3><table>${M[t.m].k(...t.v.sw).map((k,i)=>`<tr><td>${i+1} ${k.n}</td><td>${FMT.knob(t.v.k[i])}</td><td>${k.t=='bi'?(t.v.k[i]<.46?k.l:t.v.k[i]>.54?k.r:k.c):k.w.replace('>','→')}</td></tr>`).join('')}</table>
-  <div class="row"><button class="btn" data-act="file">Back up everything</button><button class="btn alt" data-act="file">Restore from file</button><button class="btn alt" data-act="copy" ${s.s[2]&&s.cur==2?'disabled':''}>Copy to preset 2</button></div><p class="note" id="msg"></p></div></div>`},
- update(){const f=S.flash;return `<h2>Firmware</h2><table style="max-width:560px"><tr><td>On your pedal</td><td>1.0 beta 2</td></tr><tr><td>New</td><td>1.0 beta 3, ${FMT.date(new Date(2027,1,14))}</td></tr></table>
-  <h3>What changed</h3><p>Example text: Armitage has a new wavetable. Mnemonic: knob 3 does something else now, so older Mnemonic presets are marked.</p>
-  <h3>Three steps</h3><p>1. Your setup and presets are backed up to a file.<br>2. The pedal restarts into update mode. The LEDs alternate.<br>3. The new firmware goes on. Do not unplug.</p>
+ pedal(){const t=target(),dirty=sig()!=S.sent;return `<div class="cols">${drawn(t)}<div><h2>Modules on SW3</h2>
+  ${S.slots.map((s,i)=>`<div class="slot mc" data-slot="${i}" data-on="${i==S.slot?1:0}" style="${vars(s.m)}"><span class="pos">${POS[i]}</span>${icon(s.m)}<div><span class="nm">${nameOf(i)}</span><small>${M[s.m].type}</small></div><button data-pick="${i}" aria-label="Change module on SW3 ${POS[i]}">Change</button></div>`).join('')}
+  ${new Set(S.slots.map(s=>s.m)).size<3?'<p class="note">The same module on two positions: each has its own presets. Loops and delay tails are shared.</p>':''}
+  <h3>Instrument</h3><div class="seg">${[['bass','Bass'],['guitar','Guitar']].map(([i,l])=>`<button data-inst="${i}" aria-pressed="${S.inst==i}">${l}</button>`).join('')}</div>
+  <p class="note" style="margin-top:8px">Sets pitch tracking, envelope and filter ranges of Bordun and Schism.</p>
+  <div class="row"><button class="btn main" data-act="send" ${dirty&&!S.busy?'':'disabled'}>${S.busy?'Restarting':'Write to pedal'}</button><span class="note">${S.busy?'':dirty?'The pedal restarts. Presets are kept.':'No changes.'}</span></div></div></div>`},
+ modules(){const d=M[S.mod],v=S.demo[S.mod];return `<div class="tabs">${ORDER.map(m=>`<button class="mc" data-mod="${m}" aria-pressed="${m==S.mod}" style="${vars(m)}">${icon(m)}${M[m].n}</button>`).join('')}</div><div class="cols">${drawn({m:S.mod,v})}<div><h2>${d.n}</h2><p>${d.about}</p><h3>Controls</h3>${controls(S.mod,v)}<h3>Footswitches</h3>${fsText(d)}</div></div>`},
+ presets(){const t=target(),s=S.slots[S.slot],K=M[t.m].k(...t.v.sw,t.v.k);return `<div class="cols">${drawn(t)}<div><h2>Presets</h2>
+  <div class="grid">${S.slots.map((q,i)=>`<div class="h">${nameOf(i)}<small>SW3 ${POS[i]}</small></div>`+q.s.map((p,j)=>`<button class="snd mc" data-snd="${i},${j}" style="${vars(q.m)}" aria-pressed="${i==S.slot&&j==q.cur}" ${p?'':'disabled'}>${j?'Preset '+j:'Current'}<small>${p?(j?'saved':'saved automatically'):'empty'}</small></button>`).join('')).join('')}</div>
+  <h3>${nameOf(S.slot)}, ${s.cur?'preset '+s.cur:'current sound'}</h3><table>${K.map((k,i)=>`<tr><td>Knob ${i+1}</td><td>${k.n}</td><td>${FMT.knob(t.v.k[i])}</td><td>${k.now||(k.t=='bi'?[k.l,'noon',k.r][side(t.v.k[i])+1]:'')}</td></tr>`).join('')}${[0,1].map(i=>`<tr><td>Switch ${i+1}</td><td>${M[t.m]['s'+(i+1)][0]}</td><td>${POS[t.v.sw[i]]}</td><td>${M[t.m]['s'+(i+1)][1][t.v.sw[i]]}</td></tr>`).join('')}</table>
+  <div class="row"><button class="btn" data-act="file">Back up all presets</button><button class="btn" data-act="file">Restore from file</button></div><p class="note" id="msg"></p></div></div>`},
+ update(){const f=S.flash,run=f>=0&&f<1;return `<h2>Firmware</h2><table style="max-width:560px"><tr><td>Installed</td><td>1.0 beta 2 (example)</td></tr><tr><td>Available</td><td>1.0 beta 3 (example), ${FMT.date(new Date(2027,1,14))}</td></tr></table>
+  <h3>Update</h3><p>The app first backs up modules, settings and presets to a file. The pedal then restarts in update mode; both LEDs alternate. Keep the USB cable connected until the pedal restarts.</p>
   <div class="bar" role="progressbar" aria-valuenow="${Math.max(0,Math.round(f*100))}"><i style="width:${FMT.pct(Math.max(0,f))}"></i></div>
-  <div class="row"><button class="btn" data-act="flash" ${f>=0&&f<1?'disabled':''}>${f<0?'Back up and update':f<1?'Updating '+FMT.pct(f):'Done. Do it again?'}</button><span class="note">${f>=1?'The pedal has restarted with beta 3.':'If it fails: hold both footswitches for 2 seconds and try again.'}</span></div>
-  <p class="note">Updating needs Chrome, Edge or Opera on a computer.</p>`}};
-function draw(){const m=target().m;document.documentElement.style.setProperty('--spot',M[m].c);
- $('#nav').innerHTML=[['pedal','Pedal'],['modules','Modules'],['presets','Presets'],['update','Update']].map(([k,l])=>`<button data-view="${k}" ${S.view==k?'aria-current="page"':''}>${l}</button>`).join('');
- $('#status').innerHTML=`<span><i></i>Pretend pedal connected</span><span>${S.inst}</span><span>Mockup: nothing here touches your pedal</span>`;
- $('#main').innerHTML=V[S.view]()}
-const NEEDS=()=>{const t=target();return t.v};
-document.addEventListener('click',e=>{const q=(a)=>e.target.closest(`[data-${a}]`);let t;
- if(t=q('view'))S.view=t.dataset.view;else if(t=q('mod'))S.mod=t.dataset.mod;else if(q('pick'))return;else if(t=q('slot'))S.slot=+t.dataset.slot;
- else if(t=q('inst'))S.inst=t.dataset.inst;else if(t=q('try')){const r=M[S.mod].r[+t.dataset.try];S.demo[S.mod]=snd('',r[1],r[2])}
+  <div class="row"><button class="btn main" data-act="flash" ${run?'disabled':''}>${f<0?'Back up and update':run?'Updating, '+FMT.pct(f):'Update again'}</button><span class="note">${f>=1?'Update complete.':''}</span></div>
+  <p class="note">If an update fails, hold FS1 and FS2 for 2 seconds and start it again. Updates require Chrome, Edge or Opera on a computer.</p>`}};
+function draw(){
+ $('#nav').innerHTML=[['pedal','Pedal'],['modules','Modules'],['presets','Presets'],['update','Firmware']].map(([k,l])=>`<button data-view="${k}" ${S.view==k?'aria-current="page"':''}>${l}</button>`).join('');
+ $('#status').innerHTML='<span>Mockup, no pedal connected</span>';$('#main').innerHTML=V[S.view]()}
+function openPick(i){S.pick=i;const cur=S.slots[i].m;$('#dlg').innerHTML=`<div class="dh"><h2>Module for SW3 ${POS[i]}</h2><button class="btn" data-act="close">Cancel</button></div><div class="cards">${ORDER.map(m=>{const d=M[m],on=S.slots.map((s,j)=>s.m==m?POS[j]:0).filter(Boolean);return `<button class="mc" data-choose="${m}" aria-pressed="${m==cur}" style="${vars(m)}"><span class="t">${icon(m)}${d.n}</span><span>${d.type}</span><span>${d.about.split('. ').slice(0,2).join('. ').replace(/\.?$/,'.')}</span><em>FS1: ${d.f1.length?d.f1[0].toLowerCase():'no function'}${on.length?'<br>On SW3 '+on.join(', '):''}</em></button>`}).join('')}</div>`;$('#dlg').showModal()}
+document.addEventListener('click',e=>{const q=a=>e.target.closest(`[data-${a}]`);let t;if(e.target.id=='dlg')return $('#dlg').close();
+ if(t=q('view'))S.view=t.dataset.view;else if(t=q('mod'))S.mod=t.dataset.mod;else if(t=q('pick'))return openPick(+t.dataset.pick);
+ else if(t=q('choose')){if(S.slots[S.pick].m!=t.dataset.choose)S.slots[S.pick]=newSlot(t.dataset.choose);S.slot=S.pick;$('#dlg').close()}
+ else if(t=q('slot'))S.slot=+t.dataset.slot;else if(t=q('inst'))S.inst=t.dataset.inst;else if(t=q('row'))S.sel=+t.dataset.row;
  else if(t=q('snd')){const [i,j]=t.dataset.snd.split(',').map(Number);S.slot=i;S.slots[i].cur=j}
- else if(t=q('sw'))flip(+t.dataset.sw);
- else if(t=q('act'))return act(t.dataset.act);else return;draw()});
-function flip(i){if(i<2){const v=NEEDS();v.sw[i]=(v.sw[i]+1)%3}else if(S.view!='modules')S.slot=(S.slot+1)%3}
-function act(a){if(a=='send'){S.busy='Pedal restarts...';draw();setTimeout(()=>{S.busy='';S.sent=sig();draw()},1500)}
- else if(a=='copy'){const s=S.slots[S.slot],v=s.s[s.cur];s.s[2]=snd(v.name,v.k,v.sw);draw();$('#msg').textContent='Copied to preset 2.'}
- else if(a=='file')$('#msg').textContent='In the real app this opens a file dialog.';
+ else if(t=q('sw'))flip(+t.dataset.sw);else if(t=q('act'))return act(t.dataset.act);else return;draw()});
+function flip(i){if(i<2){const v=target().v;v.sw[i]=(v.sw[i]+1)%3}else if(S.view!='modules')S.slot=(S.slot+1)%3}
+function act(a){if(a=='close')$('#dlg').close();else if(a=='send'){S.busy=1;draw();setTimeout(()=>{S.busy=0;S.sent=sig();draw()},1500)}
+ else if(a=='file')$('#msg').textContent='Not available in the mockup.';
  else if(a=='flash'){S.flash=0;const go=()=>{S.flash=Math.min(1,S.flash+.05);if(S.view=='update')draw();if(S.flash<1)setTimeout(go,120)};go()}}
-document.addEventListener('change',e=>{const t=e.target.closest('[data-pick]');if(!t)return;const i=+t.dataset.pick;S.slots[i]=newSlot(t.value);S.slot=i;draw()});
-document.addEventListener('keydown',e=>{const k=e.target.closest&&e.target.closest('[data-k]'),w=e.target.closest&&e.target.closest('[data-sw]');let re=null;
- if(k){const i=+k.dataset.k,d={ArrowUp:.025,ArrowRight:.025,ArrowDown:-.025,ArrowLeft:-.025}[e.key];if(d){const v=NEEDS();v.k[i]=Math.min(1,Math.max(0,v.k[i]+d))}else if(e.key!='Enter'&&e.key!=' ')return;S.sel=i;re=`[data-k="${i}"]`}
- else if(w&&(e.key=='Enter'||e.key==' ')){flip(+w.dataset.sw);re=`[data-sw="${w.dataset.sw}"]`}else return;e.preventDefault();draw();const f=$(re);f&&f.focus()});
+document.addEventListener('keydown',e=>{const k=e.target.closest&&e.target.closest('.pedal [data-k]'),w=e.target.closest&&e.target.closest('.pedal [data-sw]');let re=null;
+ if(k){const i=+k.dataset.k,d={ArrowUp:.025,ArrowRight:.025,ArrowDown:-.025,ArrowLeft:-.025}[e.key];if(d){const v=target().v;v.k[i]=Math.min(1,Math.max(0,v.k[i]+d))}else if(e.key!='Enter'&&e.key!=' ')return;S.sel=i;re=`.pedal [data-k="${i}"]`}
+ else if(w&&(e.key=='Enter'||e.key==' ')){flip(+w.dataset.sw);re=`.pedal [data-sw="${w.dataset.sw}"]`}else return;e.preventDefault();draw();const f=$(re);f&&f.focus()});
 let drag=null;
-document.addEventListener('pointerdown',e=>{const k=e.target.closest('[data-k]');if(!k)return;const i=+k.dataset.k;S.sel=i;drag={i,y:e.clientY,v:NEEDS().k[i]};draw();e.preventDefault()});
-document.addEventListener('pointermove',e=>{if(!drag)return;NEEDS().k[drag.i]=Math.min(1,Math.max(0,drag.v+(drag.y-e.clientY)/160));draw()});
+document.addEventListener('pointerdown',e=>{const k=e.target.closest('.pedal [data-k]');if(!k)return;const i=+k.dataset.k;S.sel=i;drag={i,y:e.clientY,v:target().v.k[i]};draw();e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!drag)return;target().v.k[drag.i]=Math.min(1,Math.max(0,drag.v+(drag.y-e.clientY)/160));draw()});
 addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
-const h=new URLSearchParams(location.search);if(V[h.get('view')])S.view=h.get('view');if(M[h.get('mod')])S.mod=h.get('mod');
 draw();
 </script></body></html>

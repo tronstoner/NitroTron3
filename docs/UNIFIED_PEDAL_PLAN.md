@@ -144,13 +144,20 @@ One page, no account, no server. Works without a pedal as a showcase.
   nitromahalia.net (red, yellow misprint edge, dotted rules, caps). The existing
   JPG is a flat image in perspective, so the pedal is redrawn as SVG with
   separate knobs, switches, LEDs and label fields.
-- **Direction (builder, 2026-12-31): poster print, more punk than arty.** Black on
-  one loud paper colour per module, torn paper labels in typewriter, photocopy
-  dirt. The black band carries the module name. Around each knob the manual's
-  icon language: arrow = one way, noon tick + two arrows = bipolar, separate
-  ticks = steps; the active side is inverted. Mockup: `docs/mockups/editor.html`
-  (texts are drafts).
-- **Per module:** one colour and one icon in the same hand.
+- **Direction (builder, 2026-12-31): poster print, more punk than arty**, torn
+  paper labels in typewriter, photocopy dirt. The band carries the module name.
+  Around each knob the manual's icon language: arrow = one direction, noon tick +
+  two arrows = bipolar, separate ticks = steps; the active side is inverted.
+  Mockup: `docs/mockups/editor.html`.
+- **Muted colour pairs, not primaries:** Bordun black / yellow, Sprawl grey /
+  cyan, Schism white / red, Armitage blue / white, Mnemonic green, Vestige pink.
+  A module always shows its colours, also when it is not selected (outline =
+  selected). The app itself stays black and white with a red misprint edge.
+- **Modules are chosen in a picker** with an overview of all six, not a drop-down.
+- **Wording = the user manual's style:** what a control does, range, noon. No
+  slogans, no invented sound names. Texts are written from the module code, not
+  from comments or older docs (several were outdated).
+- **Per module:** its colour pair and one icon in the same hand.
 - Built with TypeScript + Svelte, published by the existing Pages workflow.
   Replaces `docs/updater/`; its flashing code is reused.
 

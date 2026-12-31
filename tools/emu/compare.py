@@ -137,8 +137,8 @@ def run(job):
     return name, res, outs[0] == outs[1], float(np.sqrt(np.mean(w * w)))
 
 SCEN = {
- "vestige": [("six loops + rhythm", (.8, .75, .9, .2, .5, .9), (1, 0)), ("six loops + errors, double", (.95, .7, .95, .8, .3, .9), (1, 1)),
-             ("six loops + degrade, half", (.05, .3, .05, .1, .6, .9), (1, 1)), ("one loop + shutter", (.5, .65, .9, .8, .4, .9), (0, 2)),
+ "vestige": [("two loops + rhythm", (.8, .75, .9, .2, .5, .9), (1, 0)), ("two loops + errors, double", (.95, .7, .95, .8, .3, .9), (1, 1)),
+             ("two loops + degrade, half", (.05, .3, .05, .1, .6, .9), (1, 1)), ("one loop + shutter", (.5, .65, .9, .8, .4, .9), (0, 2)),
              ("freeze + rhythm", (.8, .6, .85, .8, .5, .9), (2, 0)), ("freeze + errors", (.1, .4, .9, .1, .5, .9), (2, 1))],
  "mnemonic": [("phaser, tape, feedback", (.4, .6, .2, .9, .8, .9), (0, 0)), ("two lines, reverb", (.6, .5, .8, .1, .1, .9), (1, 1)),
               ("PLL, BBD", (.5, .4, .7, .1, .75, .9), (0, 2)), ("flanger, reverb", (.5, .6, .9, .8, .05, .9), (2, 0))],
