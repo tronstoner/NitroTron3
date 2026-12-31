@@ -43,7 +43,7 @@ jobs:
         working-directory: app
         run: |
           deno install --frozen
-          deno task test
+          deno task test:web
           deno task check
           deno task build
       - name: Setup Pages

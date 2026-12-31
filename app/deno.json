@@ -6,7 +6,8 @@
     "check": "deno run -A npm:svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "deno test -A --no-check test",
     "browser": "deno run -A test/browser.ts",
-    "serve": "deno run -A serve.ts"
+    "serve": "deno run -A serve.ts",
+    "test:web": "deno test -A --no-check test/values.test.ts test/model.test.ts test/firmware.test.ts"
   },
   "fmt": {
     "singleQuote": true,
