@@ -73,16 +73,22 @@ $(error NT3M_SLOT_B must be sprawl, armitage or explorer (got '$(NT3M_SLOT_B)'))
 endif
 BUILD_PROFILE := $(BUILD_PROFILE)-b$(NT3M_SLOT_B)
 endif
-# Unified pedal (PEDAL=unified): one source file per module; the module on each
-# SW3 position (UP,MIDDLE,DOWN) until the setup is stored on the pedal; PROBE=1
-# = serial line with CPU load and free stack, modules compiled as without it.
-SLOTS ?= vestige,armitage,sprawl
+# Unified pedal (PEDAL=unified): one source file per module. The modules on SW3
+# and bass / guitar are stored on the pedal; SLOTS=a,b,c (UP,MIDDLE,DOWN) and an
+# INSTRUMENT= on the command line force them for this build. PROBE=1 = serial
+# line with CPU load and free stack, modules compiled as without it.
+SLOTS ?=
 PROBE ?= 0
 ifeq ($(PEDAL),unified)
 LDSCRIPT = pedals/unified/unified.lds
 CPP_SOURCES += pedals/unified/registry.cpp $(wildcard pedals/unified/modules/*.cpp)
+ifneq ($(SLOTS),)
 C_DEFS += -DUNIFIED_SLOTS='"$(SLOTS)"'
-BUILD_PROFILE := $(BUILD_PROFILE)-$(SLOTS)-probe$(PROBE)
+endif
+ifeq ($(origin INSTRUMENT),command line)
+C_DEFS += -DUNIFIED_INST=INST_$(if $(filter guitar,$(INSTRUMENT)),GUITAR,BASS)
+endif
+BUILD_PROFILE := $(BUILD_PROFILE)-$(SLOTS)-$(if $(filter command,$(firstword $(origin INSTRUMENT))),forced,stored)-probe$(PROBE)
 ifeq ($(PROBE),1)
 C_DEFS += -DUNIFIED_PROBE -DDIAG_GIT_HASH='"$(shell git rev-parse --short HEAD)"'
 endif

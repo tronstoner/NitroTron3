@@ -112,6 +112,7 @@ static inline float VestigeRand() {
 class Vestige : public Module {
  public:
   // -------------------------------------------------------------------------
+  void SetDetect(float t) override { detect_ = t; }
   void Init(float sr) override {
     sr_ = sr;
     tgrid_.Init(GridConfig(), sr_);   // T, lengths, steps: vestige's bounds (vestige_constants.h)
@@ -461,7 +462,7 @@ class Vestige : public Module {
     pitch_rate_ = 1.f;                    // no transposition (tape varispeed retired earlier)
 
     // ---- Capture sensitivity: a constant (was K4) ---------------------------
-    auto_thresh_ = (thresh_cfg_ > 0.f) ? thresh_cfg_ : VESTIGE_AUTO_THRESH;
+    auto_thresh_ = ((thresh_cfg_ > 0.f) ? thresh_cfg_ : VESTIGE_AUTO_THRESH) * detect_;
 
     // ---- FS2: tap = capture + playback on/off · hold = buffer hold ---------
     // Hold fires once, while the switch is still down, and toggles hold in
@@ -5267,6 +5268,7 @@ class Vestige : public Module {
   int      flash_        = 0;
   uint32_t silence_since_= 0;
   float    auto_thresh_  = VESTIGE_AUTO_THRESH;
+  float    detect_       = 1.f;                 // SetDetect
   float    thresh_cfg_   = -1.f;                 // > 0 overrides VESTIGE_AUTO_THRESH (host tests)
   float    env_          = 0.f;
   float    env_gate_     = 0.f;          // the gate's meter (VESTIGE_GATE_ENV_MODE)

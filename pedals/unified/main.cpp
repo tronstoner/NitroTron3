@@ -1,17 +1,24 @@
 // Unified pedal: all six modules in one firmware (docs/UNIFIED_PEDAL_PLAN.md).
 //
-// STEP 1, FIT PROOF: the three slots are fixed at build time
-// (`make PEDAL=unified SLOTS=vestige,armitage,sprawl`), SW3 UP / MIDDLE / DOWN.
-// Not here yet: presets, stored setup, bass / guitar choice (always bass).
+// Which module sits on SW3 UP / MIDDLE / DOWN, bass / guitar, sensitivity and all
+// sounds are stored in flash (harness.h) and read at start. A changed setup waits
+// for the next start; nothing restarts the pedal by itself.
+//
+// Until the editor can talk to the pedal, a build can force the modules and the
+// instrument (the stored setup is left alone):
+//   make PEDAL=unified [SLOTS=vestige,armitage,sprawl] [INSTRUMENT=bass|guitar]
 //
 // The shell owns SW3, the K6 dry/wet mix (modules that do not own their
-// output), FS2 bypass for modules without their own, and the bootloader gesture.
+// output), FS2 bypass for modules without their own, presets and the
+// both-footswitch gestures (preset mode, bootloader).
 //
 // PROBE=1 adds a serial line every 2 s: CPU load per slot and free stack. The
 // modules themselves compile exactly as without it (unlike DIAG=1).
 
 #include "prelude.h"
+#include <type_traits>
 #include "slots.h"
+#include "harness.h"
 
 #ifdef UNIFIED_PROBE
 #define CT3_DIAG_BUILD          // diag_link only, in this file only
@@ -24,23 +31,68 @@ static constexpr bool kProbe = false;
 using clevelandmusicco::Hothouse;
 using namespace daisy;
 
-#ifndef UNIFIED_SLOTS
-#define UNIFIED_SLOTS "vestige,armitage,sprawl"
-#endif
 
 static constexpr int      kBlockSize        = 48;
 static constexpr float    kMixSmooth        = 0.002f;   // as CT3_MIX_SMOOTH / NT3M_MIX_SMOOTH
 static constexpr uint32_t kBootloaderHoldMs = 2000;
 static constexpr bool     kCpuBoost         = true;     // 480 MHz on silicon revision V
 
+// What the modules (and the K6 mix) read: the playing sound instead of the knob
+// positions, and footswitch edges H_FS_PAIR_MS late.
+class HarnessLayer : public ControlSurface {
+ public:
+  HarnessCore core;
+
+  void Tick(uint32_t tick_ms) {               // replaces ControlSurface::Tick()
+    ControlSurface::Tick(tick_ms);
+    HarnessCore::Input in;
+    in.now = System::GetNow();
+    for (int i = 0; i < 6; i++) in.knob[i] = ControlSurface::Knob(i);
+    for (int i = 0; i < 3; i++) in.sw[i]   = ControlSurface::Switch(i);
+    for (int i = 0; i < 2; i++) in.fs[i]   = ControlSurface::Foot(i);
+    in.boot_held = BothHeld(kBootloaderHoldMs);
+    core.Tick(in);
+  }
+  // The raw footswitches, whatever the skew between the two presses.
+  bool BootloaderHold() const { return BothHeld(kBootloaderHoldMs) && !core.Open(); }
+
+  float Knob(int i) const override {
+    return (!core.Ready() || core.Live(i)) ? ControlSurface::Knob(i) : core.Stored(i);
+  }
+  int Switch(int s) const override {
+    if (!core.Ready()) return ControlSurface::Switch(s);
+    return s == 0 ? core.Playing().sw1 : s == 1 ? core.Playing().sw2 : core.Slot();
+  }
+  const FootswitchEvent& Foot(int f) const override { return core.Foot(f); }
+};
+
 Hothouse       hw;
-ControlSurface cs;
+HarnessLayer   cs;
 Led            led1, led2;
 
 alignas(kArenaAlign) static uint8_t g_arena[kArenaBytes];   // .bss = DTCM
 static SlotSet      slots;
 static volatile int g_active = 0;
 static volatile bool g_bypass = false;   // shell bypass (modules without their own)
+
+// The stored setup and sounds in QSPI flash. Main loop only: an erase takes tens
+// of ms up to a few hundred; audio keeps running (interrupt, code in SRAM).
+struct QspiPort {
+  void Read(uint32_t offset, void* dst, size_t size) {
+    void* p = hw.seed.qspi.GetData(offset);
+    // As PersistentStorage.h: outside internal flash the mapped QSPI is cached,
+    // so drop what the cache still holds from before the last write.
+    if (System::GetProgramMemoryRegion() != System::MemoryRegion::INTERNAL_FLASH)
+      dsy_dma_invalidate_cache_for_buffer((uint8_t*)p, size);
+    memcpy(dst, p, size);
+  }
+  void Write(uint32_t offset, void* src, size_t size) {
+    hw.seed.qspi.Erase(offset, offset + size);
+    hw.seed.qspi.Write(offset, size, (uint8_t*)src);
+  }
+};
+static QspiPort               qspi_port;
+static HarnessStore<QspiPort> store(qspi_port);
 
 static float wet_buf[kBlockSize], pre_buf[kBlockSize];
 static float mix_smoothed = 0.f, dry_bypass = 0.f;
@@ -112,13 +164,13 @@ static void AudioCallback(AudioHandle::InputBuffer in, AudioHandle::OutputBuffer
   if (kProbe) g_cpu.OnBlockEnd();
 }
 
-// "a,b,c" -> module ids; an unknown name leaves the default on that slot.
-static void ParseSlots(const char* s, ModuleId (&ids)[kSlots]) {
+// "a,b,c" -> module ids; an unknown name leaves the stored module on that slot.
+[[maybe_unused]] static void ParseSlots(const char* s, uint8_t (&ids)[kSlots]) {
   for (int slot = 0; slot < kSlots && *s; slot++) {
     const size_t n = strcspn(s, ",");
     for (int m = 0; m < MOD_COUNT; m++) {
       const char* name = kModules[m][INST_BASS]->name;
-      if (strlen(name) == n && !strncmp(s, name, n)) ids[slot] = (ModuleId)m;
+      if (strlen(name) == n && !strncmp(s, name, n)) ids[slot] = (uint8_t)m;
     }
     s += n;
     if (*s == ',') s++;
@@ -153,15 +205,33 @@ int main() {
   led1.Init(hw.seed.GetPin(Hothouse::LED_1), false);
   led2.Init(hw.seed.GetPin(Hothouse::LED_2), false);
 
-  ModuleId ids[kSlots] = { MOD_BORDUN, MOD_SPRAWL, MOD_SCHISM };
-  ParseSlots(UNIFIED_SLOTS, ids);
+  // The stored setup; none or damaged: Bordun / Sprawl / Schism, bass. The first
+  // time also ChronoTron3's sounds, if there are any.
+  uint8_t run[kSlots], inst;
+  {
+    static_assert(sizeof(Image) <= sizeof(g_arena), "");
+    Image& img = *new (g_arena) Image();       // 2 KB: borrowed from the arena, still free now
+    if (!store.Load(img) && TakeOverChronoTron3(qspi_port, img)) store.Write(img);
+    memcpy(run, img.setup.mod, sizeof(run));
+    inst = img.setup.inst;
+#ifdef UNIFIED_SLOTS
+    ParseSlots(UNIFIED_SLOTS, run);
+#endif
+#ifdef UNIFIED_INST
+    inst = UNIFIED_INST;
+#endif
+    cs.core.Begin(img, run, inst);
+    memset(g_arena, 0, sizeof(Image));         // modules start in zeroed memory
+  }
+  ModuleId ids[kSlots];
+  for (int s = 0; s < kSlots; s++) ids[s] = (ModuleId)run[s];
   const uint32_t t0 = System::GetNow();
-  if (!slots.Create(ids, INST_BASS, g_arena, sizeof(g_arena), sr)) EnterBootloader();
+  if (!slots.Create(ids, (Instrument)inst, g_arena, sizeof(g_arena), sr)) EnterBootloader();
+  for (int s = 0; s < kSlots; s++) slots.mod[s]->SetDetect(cs.core.Detect(run[s]));
   g_init_ms = System::GetNow() - t0;
 
   g_active = cs.Switch(2);
   slots.mod[g_active]->Activate();
-  slots.mod[g_active]->Controls(cs, led1, led2);
 
   hw.StartAdc();
   hw.StartAudio(AudioCallback);
@@ -170,13 +240,19 @@ int main() {
     hw.DelayMs(10);
     cs.Tick(10);
 
-    // SW3. The entering module reads the controls before the audio uses it.
-    const int next = cs.Switch(2);
+    if (!cs.core.Ready()) continue;            // the first ticks: ADC and switch debounce settle
+
+    // The slot (SW3 or the editor). The entering module reads the controls before
+    // the audio uses it. Two slots with the same module: one engine, it plays on.
+    const int next = cs.core.Slot();
     Module* m = slots.mod[next];
     if (next != g_active && m != slots.mod[g_active]) {
       slots.mod[g_active]->Deactivate();
       m->Activate();
     }
+    m->SetDetect(cs.core.Detect(run[next]));
+    if (cs.core.TakeRestore()) m->RestoreExtras(cs.core.Playing().x, cs.core.Playing().knobs);
+    if (!slots.info[next]->own_bypass) led1.Set(0.f);   // Bordun, Schism: no LED of their own
     m->Controls(cs, led1, led2);
     g_active = next;
     if (slots.shared_update) slots.shared_update();
@@ -187,13 +263,17 @@ int main() {
       if (cs.Foot(1).rising) g_bypass = !g_bypass;
       led2.Set(g_bypass ? 0.f : 1.f);
     }
+    cs.core.AfterControls(System::GetNow(), m->ReadExtras());
+    float a, b;                                // preset mode / confirmation over the module's LEDs
+    if (cs.core.Leds(System::GetNow(), &a, &b)) { led1.Set(a); led2.Set(b); }
     led1.Update();
     led2.Update();
+    if (cs.core.TakeWrite()) store.Write(cs.core.GetImage());
 
     Report();
 #ifdef UNIFIED_PROBE
     DIAG_LINK_POLL(hw.seed, "unified");
 #endif
-    if (cs.BothHeld(kBootloaderHoldMs)) EnterBootloader();
+    if (cs.BootloaderHold()) EnterBootloader();
   }
 }

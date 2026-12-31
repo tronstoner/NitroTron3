@@ -58,4 +58,9 @@ class Module {
   // path is never attenuated/processed in bypass. Wet (any ringing trail) is
   // still mixed as usual. Only consulted when OwnsOutput() is false.
   virtual bool Bypassed() const { return false; }
+
+  // Input sensitivity: the module's detection thresholds are multiplied by `t`
+  // (1 = as tuned, below 1 = reacts to softer playing). Detection only, never
+  // the volume. Main loop; one float store, read by the audio thread.
+  virtual void SetDetect(float t) { (void)t; }
 };

@@ -20,7 +20,16 @@ static inline void __set_FPSCR(uint32_t) {}
 namespace daisy {
 
 struct Pin { int port = 0, pin = 0; };
-struct QSPIHandle {};
+// Flash memory: a plain array the test provides (nullptr = never used). Like the
+// chip: Erase works on 4 KB sectors, Write can only clear bits.
+struct QSPIHandle {
+  inline static uint8_t* mem = nullptr;
+  inline static long     cut = -1;      // >= 0: power fails after this many more bytes
+  static void Power() { if (cut >= 0 && cut-- == 0) std::_Exit(9); }
+  void* GetData(uint32_t offset) { return mem + offset; }
+  void Erase(uint32_t a, uint32_t b) { for (a &= ~0xFFFu; a < ((b + 0xFFFu) & ~0xFFFu); a++) { Power(); mem[a] = 0xFF; } }
+  void Write(uint32_t a, uint32_t n, uint8_t* d) { for (uint32_t i = 0; i < n; i++) { Power(); mem[a + i] &= d[i]; } }
+};
 
 class Led {
  public:
@@ -33,6 +42,8 @@ class Led {
 struct System {
   enum class BootloaderMode { STM = 0, DAISY, DAISY_SKIP_TIMEOUT, DAISY_INFINITE_TIMEOUT };
   static uint32_t now_ms;
+  enum MemoryRegion { INTERNAL_FLASH = 0 };
+  static MemoryRegion GetProgramMemoryRegion() { return INTERNAL_FLASH; }
   static uint32_t GetNow() { return now_ms; }
   static uint32_t GetUs() { return now_ms * 1000u; }
   static void Delay(uint32_t) {}
@@ -60,7 +71,10 @@ class CpuLoadMeter {
   void OnBlockStart() {}
   void OnBlockEnd() {}
   float GetMaxCpuLoad() const { return 0.f; }
+  float GetAvgCpuLoad() const { return 0.f; }
   void Reset() {}
 };
 
 }  // namespace daisy
+
+static inline void dsy_dma_invalidate_cache_for_buffer(uint8_t*, size_t) {}

@@ -77,6 +77,7 @@ class Schism : public Module {
  public:
   // Shell-owned shared state (env follower + pitch tracker). Call before Init().
   void Attach(NT3Shared* sh) { sh_ = sh; }
+  void SetDetect(float t) override { detect_ = t; detect_g_ = 1.f / t; }
 
   void Init(float sr) override {
     // ---- verbatim from pedals/nitrotron3/main.cpp:1622-1628 ----
@@ -318,10 +319,10 @@ class Schism : public Module {
     // Phaser S&H attack sync: env onset (rising crossing with hysteresis
     // re-arm) restarts the random LFO so each note gets a fresh step.
     if (phaser_on) {
-      if (phaser_atk_armed && env_val > PHASER_SH_ATTACK_ON) {
+      if (phaser_atk_armed && env_val > PHASER_SH_ATTACK_ON * detect_) {
         phaser_c.NoteAttack();
         phaser_atk_armed = false;
-      } else if (!phaser_atk_armed && env_val < PHASER_SH_ATTACK_OFF) {
+      } else if (!phaser_atk_armed && env_val < PHASER_SH_ATTACK_OFF * detect_) {
         phaser_atk_armed = true;
       }
     }
@@ -354,21 +355,22 @@ class Schism : public Module {
     // Filter env (ladder) — shape switches with K3 sign:
     //   CW  → peak follower (instant attack, one-pole release) → snappy auto-wah
     //   CCW → slow-rise env (one-pole attack, instant snap-back) → swell
+    const float env_det = env_val * detect_g_;   // SetDetect: filter movement only
     if (k3_signed >= 0.f) {
-      if (env_val > env_c_filter) env_c_filter = env_val;
-      else env_c_filter += env_c_filter_rel_coef * (env_val - env_c_filter);
+      if (env_det > env_c_filter) env_c_filter = env_det;
+      else env_c_filter += env_c_filter_rel_coef * (env_det - env_c_filter);
     } else {
-      if (env_val > env_c_filter)
-        env_c_filter += env_c_filter_atk_coef * (env_val - env_c_filter);
-      else env_c_filter = env_val;
+      if (env_det > env_c_filter)
+        env_c_filter += env_c_filter_atk_coef * (env_det - env_c_filter);
+      else env_c_filter = env_det;
     }
 
     // Grendel env smoother — always slow-swell shape (slow attack, instant
     // snap-back), regardless of K3 sign. Snap-style envelopes are reserved
     // for the Moog ladder filter above.
-    if (env_val > env_c_grendel)
-      env_c_grendel += env_c_grendel_atk_coef * (env_val - env_c_grendel);
-    else env_c_grendel = env_val;
+    if (env_det > env_c_grendel)
+      env_c_grendel += env_c_grendel_atk_coef * (env_det - env_c_grendel);
+    else env_c_grendel = env_det;
 
     // Drive stage (SW1).
     //   0=UP sinefold, 1=MID bitcrush (gated), 2=DOWN pitch-tracked synth osc.
@@ -396,7 +398,7 @@ class Schism : public Module {
       // clean level. Dynamics (dB, 0..1) -> next block's loop filter.
       const float ia = fabsf(dry);
       pll_env_ += (ia > pll_env_ ? pll_gate_atk_ : pll_gate_rel_) * (ia - pll_env_);
-      const float gate = (pll_env_ > SCH_PLL_GATE_THR) ? 1.f : 0.f;
+      const float gate = (pll_env_ > SCH_PLL_GATE_THR * detect_) ? 1.f : 0.f;
       const float ev = pll_envf_.Process(dry);
       float d = (20.f * log10f(ev + 1e-9f) - SCH_PLL_DYN_DB_LO) / (SCH_PLL_DYN_DB_HI - SCH_PLL_DYN_DB_LO);
       pll_dyn_ = d < 0.f ? 0.f : (d > 1.f ? 1.f : d);
@@ -458,7 +460,7 @@ class Schism : public Module {
       // K4 (fold_amt) is the timbre morph; continuous pitch (follows bends).
       const float f0 = MidiToFreq(tracker.GetMidiNoteContinuous());
       const float osc_out = synth_c.Process(f0, fold_amt);
-      wet = osc_out * EnvExpand(env_val) * MODE_C_SYNTH_VCA_GAIN;
+      wet = osc_out * EnvExpand(env_val, detect_) * MODE_C_SYNTH_VCA_GAIN;
     }
 
     // Filter stage (SW2). Filter modulation reads env_c_filter (smoothed).
@@ -508,6 +510,7 @@ class Schism : public Module {
  private:
   NT3Shared*  sh_ = nullptr;
   NT3Controls eb_ = {};
+  float detect_ = 1.f, detect_g_ = 1.f;   // SetDetect: threshold factor, envelope gain for the filter movement
 
   // ---- verbatim from pedals/nitrotron3/main.cpp:41-51 ----
 MoogLadderV2 ladder_c_v2; // Mode C — SW2=UP, our tuned Moog (A/B winner)

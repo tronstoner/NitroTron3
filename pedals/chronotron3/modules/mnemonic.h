@@ -185,6 +185,7 @@ class Mnemonic : public Module {
     degrade_.SetTapeDepthComp(MNEM_DEG_TAPE_DEPTH_COMP);
   }
 
+  void SetDetect(float t) override { detect_ = t; }
   void Activate() override {
     snap_ = true;                 // snap read tap to target on first Controls (no sweep-in)
     gesture_engaged_ = false; gest_amt_ = 0.f;
@@ -634,7 +635,7 @@ class Mnemonic : public Module {
           // brittle character). Overall level: the wet trim below.
           const float ia = fabsf(in[i]);
           pll_env_ += (ia > pll_env_ ? pll_gate_atk_ : pll_gate_rel_) * (ia - pll_env_);
-          const float gate = (pll_env_ > MNEM_PLL_GATE_THR) ? 1.f : 0.f;
+          const float gate = (pll_env_ > MNEM_PLL_GATE_THR * detect_) ? 1.f : 0.f;
           // Dynamics: the input envelope in dB, DYN_DB_LO .. DYN_DB_HI -> 0..1
           // (instrument-agnostic); level (A): proportional, see below.
           const float ev = pll_envf_.Process(in[i]);
@@ -1040,6 +1041,7 @@ class Mnemonic : public Module {
   volatile bool trem_reset_ = false;
   bool  trem_gate_prev_ = false;
   float trem_val_ = 1.f;                             // this sample's tremolo gain (post-delay)                     // the PLL gate one sample ago (tremolo downbeat)
+  float detect_ = 1.f;                               // SetDetect
   int   pll_zone_ = -1;                              // K3 zone (its loop filter, set per block)
   EnvFollower pll_envf_;                             // PLL dynamics: input envelope (MoogerFooger)
   float pll_dyn_ = 0.f;                              //  -> 0..1

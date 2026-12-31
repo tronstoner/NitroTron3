@@ -85,9 +85,11 @@ struct Smoother {
 // toward zero by a power curve so a rig's noise floor can't open the VCA or
 // smear note-offs. Not a gate — the response stays continuous. powf only runs
 // in the sub-threshold (quiet) region. RATIO <= 1 → linear passthrough (off).
-static inline float EnvExpand(float env) {
+// `t` = Module::SetDetect: moves the threshold only (1 = as shipped).
+static inline float EnvExpand(float env, float t = 1.f) {
+  const float thresh = ENV_VCA_EXP_THRESH * t;
   if (ENV_VCA_EXP_RATIO <= 1.f || ENV_VCA_EXP_THRESH <= 0.f ||
-      env >= ENV_VCA_EXP_THRESH)
+      env >= thresh)
     return env;
-  return env * powf(env / ENV_VCA_EXP_THRESH, ENV_VCA_EXP_RATIO - 1.f);
+  return env * powf(env / thresh, ENV_VCA_EXP_RATIO - 1.f);
 }

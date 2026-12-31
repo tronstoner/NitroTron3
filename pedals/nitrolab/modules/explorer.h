@@ -1078,6 +1078,7 @@ class Explorer : public Module {
     float ttd, tfd, tfs, tpd;   // MOD depths: timbre (morph units), filter / filter swell (octaves), pitch (cents)
     bool  mute;
   };
+  void SetDetect(float t) override { detect_ = t; }
   void Activate() override {
     if (NL_DIAG) { diag_changed_ = true; diag_t_ = daisy::System::GetNow(); }
   }
@@ -1443,7 +1444,7 @@ class Explorer : public Module {
     else                    on_gate_ += on_fall_a_ * (on_env_ - on_gate_);
     on_base_ += EXP_ONSET_SLOW_COEF * (on_gate_ - on_base_);
     if (on_refr_ > 0) on_refr_--;
-    const bool onset = (on_refr_ == 0 && on_gate_ > EXP_ONSET_FLOOR &&
+    const bool onset = (on_refr_ == 0 && on_gate_ > EXP_ONSET_FLOOR * detect_ &&
                         on_gate_ > on_base_ * EXP_ONSET_RISE);
     if (onset) { on_refr_ = on_refr_len_; on_pending_ = true; }
   }
@@ -4385,6 +4386,7 @@ class Explorer : public Module {
   TbDisc tbd_[2];                  // [0] the running table zone, [1] the fading one (TbDiscMorph)
   volatile float tb_m_now_ = 0.f;  // DIAG: applied morph m of the current table side (Process)
   int   diag_tbz_ = -1;            // DIAG: audition bank preset of the last Controls (-1 = not the bank's tables)
+  float detect_ = 1.f;                                   // SetDetect: factor on EXP_ONSET_FLOOR
   float on_env_ = 0.f, on_gate_ = 0.f, on_base_ = 0.f;   // fast meter, gate meter, slow baseline (48 kHz)
   float on_env_a_ = 0.f, on_fall_a_ = 0.f;               // meter rise / gate fall coefficients (48 kHz)
   int   on_refr_ = 0, on_refr_len_ = 4800;               // refractory samples left / length (48 kHz)

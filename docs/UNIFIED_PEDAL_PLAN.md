@@ -153,7 +153,8 @@ transferred later: no write button, undo or discard.
 - **Nothing ever restarts the pedal by itself (builder).** A module or bass /
   guitar choice is stored and waits; the app marks it "after restart" and the
   pedal keeps playing what is loaded until the player presses Restart pedal
-  (always in the same place) or power-cycles it. Choosing the old one again
+  (always in the same place, yellow while something waits) or power-cycles it.
+  The "still running the old one" lines are yellow on black with a warning sign. Choosing the old one again
   clears it. The firmware must not restart on a stored setup change either.
 - Without a pedal everything can be explored; connecting shows what the pedal has.
 
@@ -162,7 +163,8 @@ transferred later: no write button, undo or discard.
 volume: Bordun / Schism envelope, Sprawl attack detection (`TRANSIENT_GATE`),
 Schism / Mnemonic PLL input (`*_PLL_GATE_THR`), Schism random steps
 (`PHASER_SH_ATTACK_*`), Armitage note detection (`EXP_ONSET_FLOOR`), Vestige
-recording start (`VESTIGE_AUTO_THRESH`). These are compile-time constants today.
+recording start (`VESTIGE_AUTO_THRESH`). Each module multiplies these constants by the
+factor from `Module::SetDetect()`. Range -12 to +12 dB each.
 
 Every control shows **its own setting** in musical units (A, octave 3, 480 Hz,
 4 repeats, echo 550 ms): never a clock position, never a result that combines
@@ -212,6 +214,10 @@ Each slice ends in something to try. **R** = builder review before going on.
 3. **Harness.** Setup storage, presets per module copy, bass / guitar at start,
    FS2 bypass for all, migration, input for live values, input sensitivity.
    **R: play it.**
+   Built 2026-12-31 (`pedals/unified/harness.h`), tested on the computer only
+   (`tools/host/test_unified_harness.cpp`); not yet run on a pedal. Setup and
+   sensitivity can be changed only through the live input until slice 5;
+   `make PEDAL=unified SLOTS=... INSTRUMENT=...` forces them for a build.
 4. **Showcase app.** The workspace without a pedal, six description
    files. **R: texts and labels.**
 5. **Connect.** USB link; configure, live editing in both directions. **R: whole flow.**

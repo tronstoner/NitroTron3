@@ -94,6 +94,7 @@ class Sprawl : public Module {
 
   // Mode switches keep all state: NitroTron3 did not reset Mode B on a mode
   // change either (the ring, the grains and the reverb tail simply carry on).
+  void SetDetect(float t) override { detect_ = t; }
   void Activate() override {}
   void Deactivate() override {}
 
@@ -271,7 +272,7 @@ class Sprawl : public Module {
       // Baseline/refractory update every sample so state never goes stale.
       trans_slow_ += TRANSIENT_SLOW_COEF * (grain_env_ - trans_slow_);
       if (trans_refractory_ > 0) trans_refractory_--;
-      bool note_on = (trans_refractory_ == 0 && grain_env_ > TRANSIENT_GATE
+      bool note_on = (trans_refractory_ == 0 && grain_env_ > TRANSIENT_GATE * detect_
                       && grain_env_ > trans_slow_ * TRANSIENT_RISE);
       if (note_on) trans_refractory_ = TRANSIENT_REFRACTORY;
       // Grain burst only on the CW glitch side (glitch_amount > 0 ⇒ K3 past the
@@ -399,6 +400,7 @@ class Sprawl : public Module {
   bool Bypassed() const override { return bypassed_; }
 
  private:
+  float detect_ = 1.f;   // SetDetect
   // -------------------------------------------------------------------------
   // The UI seam: raw surface snapshot → per-block derived parameters. This is
   // verbatim the per-block math from the top of NitroTron3's ProcessGranular().

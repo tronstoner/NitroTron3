@@ -59,6 +59,7 @@ class Bordun : public Module {
  public:
   // Shell-owned shared state (env follower + pitch tracker). Call before Init().
   void Attach(NT3Shared* sh) { sh_ = sh; }
+  void SetDetect(float t) override { detect_ = t; detect_g_ = 1.f / t; }
 
   // pedals/nitrotron3/main.cpp:1619-1621 (the Mode A part of main()'s init).
   void Init(float sr) override {
@@ -191,16 +192,16 @@ class Bordun : public Module {
 
     float osc_mix = drone_osc.Process(freq1, k5, dry, env_val);
     if (wf == MoogOsc::TRI) {
-      float dyn_fold = fold_amount + env_val * ENV_FOLD_MOD * 5.f;
+      float dyn_fold = fold_amount + env_val * detect_g_ * ENV_FOLD_MOD * 5.f;
       if (dyn_fold > 1.f) dyn_fold = 1.f;
       osc_mix = Wavefold(osc_mix, dyn_fold);
     }
 
-    last_env += 0.1f * (env_val - last_env);
+    last_env += 0.1f * (env_val * detect_g_ - last_env);
 
     float filtered = ladder.Process(osc_mix);
     filtered = mode_a_hpf.Process(filtered);   // K4-CW high-pass (transparent otherwise)
-    float wet = filtered * EnvExpand(env_val) * OSC_GAIN;
+    float wet = filtered * EnvExpand(env_val, detect_) * OSC_GAIN;
 
     const float m = MixCurve(smix_a(mix));  // smoothed mix → no K6 zipper
     float dry_gain = sqrtf(1.f - m);
@@ -212,6 +213,7 @@ class Bordun : public Module {
  private:
   NT3Shared*  sh_ = nullptr;
   NT3Controls eb_ = {};
+  float detect_ = 1.f, detect_g_ = 1.f;   // SetDetect: threshold factor, envelope gain for filter / fold
 
   // ---- verbatim from pedals/nitrotron3/main.cpp:38-40 ----
 DroneOsc     drone_osc;  // Mode A — unison cloud (K5 CCW) + audio-rate FM (K5 CW)
