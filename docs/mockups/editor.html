@@ -21,7 +21,6 @@ h2{font:400 28px/1.05 var(--fat);margin:0 0 4px}h3{font:400 19px/1.1 var(--fat);
 p{margin:0 0 12px;max-width:66ch}
 .mc{background:var(--b);color:var(--i)}.mc .ic{fill:var(--i);display:block}
 .seg{display:inline-flex;box-shadow:inset 0 0 0 2px var(--ink)}.seg button{background:none;border:0;padding:7px 14px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
-.inst{display:flex;align-items:center;gap:9px;font-size:13px}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:4px 0 24px}
 .slots button{border:0;text-align:left;padding:11px 13px;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;min-width:0}
 .slots .ic{width:46px;height:40px;grid-row:span 2}.slots .nm{font:400 25px/1 var(--fat);letter-spacing:.3px}.slots small{font-size:12px;grid-column:2}
@@ -33,17 +32,16 @@ p{margin:0 0 12px;max-width:66ch}
 .top{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:10px}.top h2{margin:0}
 .link{background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.link:hover{background:var(--ink);color:#fff}
 .snds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
-.snds button{background:var(--card);border:0;padding:8px 10px;text-align:left;cursor:pointer;min-width:0}.snds button[aria-pressed=true]{background:var(--ink);color:#fff}.snds{margin-bottom:16px!important}.snds button:disabled{color:#888;cursor:default}.snds small{display:block;font-size:12px;font-weight:400}
-.acts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;min-height:24px;margin-bottom:14px}
+.snds{margin-bottom:16px!important}.snds>div{display:flex;background:var(--card);min-width:0}.snds button{background:none;border:0;padding:8px 10px;text-align:left;cursor:pointer;min-width:0}.snds [data-snd]{flex:1}.snds .on{background:var(--ink);color:#fff}.snds small{display:block;font-size:12px}.snds button:disabled{opacity:.5;cursor:default}
+.snds .sv{align-self:center;margin-right:9px;padding:4px 9px;font-size:13px;box-shadow:inset 0 0 0 1.5px currentColor}.snds .sv:hover:not(:disabled){background:var(--ink);color:#fff}.snds .on .sv:hover:not(:disabled){background:#fff;color:var(--ink)}
+.conn{display:flex;align-items:center;gap:8px;font-size:14px}.conn i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink)}.conn i.on{background:#1e9e3e;box-shadow:none}.conn .link{margin-left:6px}
+.set{max-width:760px;padding-top:12px}.sens{display:grid;grid-template-columns:1fr 240px 62px;gap:22px;align-items:center;padding:10px 0;border-bottom:1px solid #ddd}.sens b{display:block;font:400 17px/1.25 var(--fat);letter-spacing:.3px}.sens input{width:100%;accent-color:var(--ink)}.sens output{text-align:right}.sens.all{background:var(--card);padding:12px 14px;border:0}
 .ctl{border-bottom:1px solid #ddd}.ctl.on{background:var(--card);box-shadow:inset 5px 0 0 var(--ink)}
 .ctl>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:30px 1fr auto;gap:11px;align-items:center;width:100%;padding:5px 10px 5px 12px;cursor:pointer}.ctl>button:hover{background:var(--card)}.ctl>button:focus-visible{outline:3px solid var(--red)}
 .ctl svg{width:30px;height:30px;display:block}.ctl b{font:400 17px/1.2 var(--fat);letter-spacing:.3px}.more .nb{font:inherit;font-weight:700}.ctl .val{font-size:14px;text-align:right}
 .more{padding:0 12px 11px 53px;font-size:14px;line-height:1.4}.more dl{margin:0;display:grid;grid-template-columns:52px 1fr;gap:2px 8px}.more dt{color:#555}.more dd{margin:0}
 .now{background:var(--ink);color:#fff;padding:0 4px;margin-left:-4px;justify-self:start}
 .opts{display:grid;gap:4px}.opts button{background:none;border:0;padding:2px 5px;margin-left:-5px;text-align:left;cursor:pointer}.opts button[aria-pressed=true]{background:var(--ink);color:#fff}.opts button:hover{box-shadow:inset 0 0 0 2px var(--ink)}.opts i{font-style:normal;display:inline-block;width:64px;opacity:.75}
-.view{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px;margin:0 0 22px;background:var(--card);box-shadow:inset 0 0 0 2px var(--ink)}.view span{margin-right:auto}
-.bar2{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;z-index:5}.bar2>div{max-width:1080px;margin:0 auto;padding:10px 28px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px}.bar2 .what{flex:1;min-width:200px}
-.bar2 .btn{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}.bar2 .btn.main,.bar2 .btn:hover:not(:disabled){background:#fff;color:var(--ink)}
 .focus{display:none}
 .note{font-size:13px;color:#333}
 table{border-collapse:collapse;font-size:14px;width:100%;max-width:560px}td{padding:5px 10px 5px 0;border-bottom:1px solid #ddd}
@@ -52,13 +50,13 @@ table{border-collapse:collapse;font-size:14px;width:100%;max-width:560px}td{padd
 dialog{border:0;padding:0;background:#fff;color:var(--ink);width:min(960px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 0 0 6px var(--ink)}dialog::backdrop{background:rgba(0,0,0,.72)}
 .dh{display:flex;align-items:center;gap:12px;padding:16px 18px 4px}.dh h2{margin:0;flex:1}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:14px 20px 22px}
-.card{padding:14px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.4}.card[data-cur="1"]{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ink)}
+.card{border:0;text-align:left;font-family:inherit;cursor:pointer;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.4}.card[data-cur="1"]{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ink)}
 .card .t{display:flex;align-items:center;gap:12px;font:400 27px/1 var(--fat);letter-spacing:.3px}.card .ic{width:50px;height:44px}
-.card .b{margin-top:auto;padding-top:8px;display:flex;gap:7px}.card .b button{background:var(--card);color:var(--ink);border:0;box-shadow:inset 0 0 0 2px var(--ink);padding:6px 10px;cursor:pointer}.card .b button:hover:not(:disabled){background:var(--ink);color:#fff}.card .b button:disabled{opacity:.75;cursor:default}
-@media(max-width:760px){.sheet{padding:0 12px 210px}h1{font-size:32px}.slots{gap:8px;margin-bottom:16px}.slots button{grid-template-columns:1fr;padding:8px}.slots .ic{width:34px;height:29px;grid-row:auto}.slots .nm{font-size:18px}.slots small{display:none}.slots .chg{grid-column:1;justify-self:start}
- .cols{grid-template-columns:minmax(0,1fr);gap:18px}.pedal{position:static;max-width:430px;margin:0 auto;width:100%}.cards{grid-template-columns:1fr}.bar2>div{padding:9px 12px}.ctl .more,.bar2 [data-act=discard]{display:none}
- .focus{display:block;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:4px solid var(--ink);padding:9px 12px;z-index:4;max-height:44vh;overflow:auto}.focus .more{padding:4px 0 0}.focus b{font:400 17px/1.2 var(--fat)}.withbar .focus{bottom:var(--bar,92px)}}
-</style></head><body><div class="sheet"><header id="head"></header><main id="main"></main></div><div id="foot"></div><dialog id="dlg" aria-label="Choose a module"></dialog>
+.card:hover{box-shadow:0 0 0 3px #fff,0 0 0 7px #777}
+@media(max-width:760px){.sens{grid-template-columns:minmax(0,1fr) 58px;gap:4px 12px}header{gap:6px 16px}nav{flex-wrap:wrap}.sens span{grid-column:1/-1}.snds>div{flex-direction:column}.snds .sv{align-self:stretch;margin:0 8px 8px;text-align:center}.sheet{padding:0 12px 210px}h1{font-size:32px}.slots{gap:8px;margin-bottom:16px}.slots button{grid-template-columns:1fr;padding:8px}.slots .ic{width:34px;height:29px;grid-row:auto}.slots .nm{font-size:18px}.slots small{display:none}.slots .chg{grid-column:1;justify-self:start}
+ .cols{grid-template-columns:minmax(0,1fr);gap:18px}.pedal{position:static;max-width:430px;margin:0 auto;width:100%}.cards{grid-template-columns:1fr}.ctl .more{display:none}
+ .focus{display:block;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:4px solid var(--ink);padding:9px 12px;z-index:4;max-height:44vh;overflow:auto}.focus .more{padding:4px 0 0}.focus b{font:400 17px/1.2 var(--fat)}}
+</style></head><body><div class="sheet"><header id="head"></header><main id="main"></main></div><dialog id="dlg" aria-label="Choose a module"></dialog>
 <script>
 'use strict';
 // ------------------------------------------------------------------ module descriptions
@@ -201,7 +199,7 @@ function pedal(m,v,o={}){const d=M[m],K=d.k(...v.sw,v.k),X=[90,226,362],Y=[94,25
  [d.s1,d.s2,['Module',o.slots?o.slots.map(q=>M[q].n):['','','']]].forEach((w,i)=>{const x=X[i],y=410,p=i<2?v.sw[i]:(o.slots?o.slot:-1),lv=p<0?1:p;
   s+=`<g data-sw="${i}" tabindex="0" role="button" aria-label="Switch ${i+1}: ${w[0]}, ${w[1][lv]}"><rect x="${x-66}" y="${y-44}" width="132" height="92" fill="transparent"/><g transform="rotate(${[1,-1.2,.9][i]} ${x} ${y})"><path d="${torn(x-64,y-40,128,85,3,40+i)}" fill="${CARD}" ${o.sel==='s'+i?`stroke="${C.i==CARD?INK:C.i}" stroke-width="4"`:edge}/>${T(x+17,y-25,w[0].toUpperCase(),Math.min(13,86/(w[0].length*W)))}
   <g filter="url(#ro)"><path d="M${x-58} ${y+8}l7-12h15l7 12-7 12h-15z" fill="${INK}"/><path d="M${x-43} ${y+8}V${y+[-18,8,34][lv]}" stroke="${INK}" stroke-width="13"/><path d="M${x-43} ${y+8}V${y+[-17,8,33][lv]}" stroke="${CARD}" stroke-width="5"/><circle cx="${x-43}" cy="${y+[-19,8,35][lv]}" r="8" fill="${CARD}" stroke="${INK}" stroke-width="4"/></g>`;
-  w[1].forEach((t,j)=>{if(!t)return;const yy=y-5+j*18;if(j==p)s+=`<rect x="${x-25}" y="${yy-11}" width="87" height="15.5" fill="${INK}"/>`;s+=T(x-21,yy,t,Math.min(12,81/(t.length*W)),{a:'start',c:j==p?CARD:INK})});
+  w[1].forEach((t,j)=>{if(!t)return;const yy=y-5+j*18;s+=`<g data-opt="${i},${j}"><rect x="${x-28}" y="${yy-13}" width="92" height="18" fill="transparent"/>`;if(j==p)s+=`<rect x="${x-25}" y="${yy-11}" width="87" height="15.5" fill="${INK}"/>`;s+=T(x-21,yy,t,Math.min(12,81/(t.length*W)),{a:'start',c:j==p?CARD:INK})+'</g>'});
   s+='</g></g>'});
  s+=`<g clip-path="url(#fc)"><g filter="url(#ro)"><path d="${torn(0,472,446,80,6,60)}" fill="${INK}"/><path d="${torn(0,475,446,74,5,61)}" fill="${C.band}"/></g></g><g transform="translate(28 484) scale(.74)" fill="${C.bt}">${icons[m]}</g>
  <text x="106" y="533" font-size="57" font-family="${FAT}" fill="${C.bt}" textLength="${Math.min(312,d.n.length*36)}" lengthAdjust="spacingAndGlyphs">${d.n.toUpperCase()}</text>`;
@@ -268,18 +266,21 @@ const reading=(m,v,i)=>{const kk=M[m].k(...v.sw,v.k)[i];if(kk.t=='off')return ''
 // ------------------------------------------------------------------ state
 const DEF={bordun:[.5,.5,.5,.35,.5,.5],sprawl:[.5,.75,.5,.5,.5,.5],schism:[.6,.3,.65,.7,.5,.6],armitage:[.5,.4,.7,.35,.5,.6],mnemonic:[.5,.5,.5,.6,.65,.45],vestige:[.5,.7,.5,.5,.5,.5]};
 const snd=(k,sw=[0,0])=>({k:[...k],sw:[...sw]}),copy=x=>JSON.parse(JSON.stringify(x)),SN=['Current','Preset 1','Preset 2'];
-const newSlot=(m,v)=>({m,s:[v?copy(v):snd(DEF[m]),null,null]});
-// D = the setup being edited, P = what the pedal has; H = undo steps
-let D={inst:'bass',slots:['bordun','sprawl','schism'].map(m=>{const q=newSlot(m);q.s[1]=snd(DEF[m].map((v,i)=>i==3?1-v:v),[1,1]);return q})},P=copy(D),H=[];
-const S={page:'editor',slot:0,cur:[0,0,0],explore:null,demo:{},sel:'k0',about:0,busy:0,flash:-1,msg:''};
-ORDER.forEach(m=>S.demo[m]=snd(DEF[m]));
-const step=()=>{H.push(copy({D,cur:S.cur}));if(H.length>60)H.shift()};
-const mod=()=>S.explore||D.slots[S.slot].m,sound=()=>S.explore?S.demo[S.explore]:D.slots[S.slot].s[S.cur[S.slot]];
-const nameOf=(X,i)=>{const m=X.slots[i].m,n=X.slots.slice(0,i).filter(s=>s.m==m).length;return M[m].n+(n?' '+(n+1):'')};
+// The app is a remote control. X = the setup being shown: modules, settings, and per module copy the stored sounds
+// [current, preset 1, preset 2] + which one is loaded + what plays now. Same rules as the footswitches: changes to
+// "current" keep themselves, changes to a loaded preset last until something else is loaded, unless saved.
+const PED={mods:['bordun','sprawl','schism'],inst:'bass',sens:{all:0,bordun:0,sprawl:0,schism:0,armitage:0,mnemonic:0,vestige:0},bank:{}};   // the (pretend) pedal
+let D=PED;
+const S={page:'editor',slot:0,live:true,sel:'k0',about:0,busy:0,ask:-1,flash:-1,msg:''};
+const copyNo=i=>D.mods.slice(0,i).filter(m=>m==D.mods[i]).length;
+function bank(i=S.slot){const m=D.mods[i],k=m+copyNo(i);return D.bank[k]||(D.bank[k]={cur:0,s:[snd(DEF[m]),null,null],v:snd(DEF[m])})}
+PED.mods.forEach((m,i)=>{bank(i).s[1]=snd(DEF[m].map((v,j)=>j==3?1-v:v),[1,1])});
+const mod=()=>D.mods[S.slot],sound=()=>bank().v,nameOf=i=>M[D.mods[i]].n+(copyNo(i)?' '+(copyNo(i)+1):'');
 const same=(a,b)=>JSON.stringify(a)==JSON.stringify(b);
-function changes(){const o=[];if(D.inst!=P.inst)o.push('instrument: '+D.inst);
- D.slots.forEach((q,i)=>{if(q.m!=P.slots[i].m)o.push(`${POS[i]}: ${M[q.m].n}`);else q.s.forEach((v,j)=>{if(!same(v,P.slots[i].s[j]))o.push(`${nameOf(D,i)}, ${j?SN[j].toLowerCase():'current sound'}`)})});return o}
-const restart=()=>D.inst!=P.inst||D.slots.some((q,i)=>q.m!=P.slots[i].m);
+const keep=()=>{const b=bank();if(b.cur==0)b.s[0]=copy(b.v)};                        // current saves itself
+function load(j){const b=bank();b.cur=j;b.v=copy(b.s[j])}
+function save(j){const b=bank();b.s[j]=copy(b.v);b.cur=j}
+function restart(f){if(!S.live)return f();S.busy=1;draw();setTimeout(()=>{f();S.busy=0;draw()},1200)}
 // ------------------------------------------------------------------ views
 const $=q=>document.querySelector(q);
 const mini=k=>`<svg viewBox="-60 -60 120 120" aria-hidden="true">${range(k,44)}<circle r="19" fill="${k.t=='off'?'#ddd':'#aaa'}"/></svg>`;
@@ -290,6 +291,7 @@ function rows(){const m=mod(),v=sound(),d=M[m],K=d.k(...v.sw,v.k),o=[];
  K.forEach((k,i)=>{const q=side(v.k[i]);o.push({id:'k'+i,ic:mini(k),n:k.n,val:k.t=='off'?'no function':reading(m,v,i)+(k.time&&!TK.free1(v.k[i])&&k.time!='freeze'?(q<0?', reverse':', forward'):''),
   h:(k.time?timeInfo(k,v.k[i]):k.t=='bi'?`<dl>${[['Left',k.L,-1],['Noon',k.C,0],['Right',k.R,1]].map(([a,t,z])=>`<dt>${a}</dt><dd ${q==z?'class="now"':''}>${t}</dd>`).join('')}</dl>`:k.d)+''})});
  [[d.s1,d.s1d||S1D[m]],[d.s2,d.s2d]].forEach(([w,x],i)=>o.push({id:'s'+i,ic:miniSw(v.sw[i]),n:w[0],val:w[1][v.sw[i]],h:`<div class="opts">${w[1].map((t,j)=>`<button data-set="${i},${j}" aria-pressed="${v.sw[i]==j}"><i>${POS[j]}</i>${t}</button>`).join('')}</div>${x&&x[v.sw[i]]?`<div style="margin-top:5px">${x[v.sw[i]]}</div>`:''}<div class="note" style="margin-top:4px">Switch ${i+1}</div>`}));
+ o.push({id:'s2',ic:miniSw(S.slot),n:'Module',val:nameOf(S.slot),h:`<div class="opts">${D.mods.map((x,j)=>`<button data-set="2,${j}" aria-pressed="${S.slot==j}"><i>${POS[j]}</i>${nameOf(j)}</button>`).join('')}</div><div class="note" style="margin-top:4px">Switch 3</div>`});
  [d.f1,d.f2].forEach((f,i)=>o.push({id:'f'+i,ic:miniFs,n:'Footswitch '+(i+1),val:f[0]?f[0].toLowerCase():'no function',h:`<dl>${f.length?f.map((t,j)=>`<dt>${j?'Hold':'Tap'}</dt><dd>${t=='see SW1'?'Set with Switch 1: '+d.s1[1][v.sw[0]].toLowerCase():t}</dd>`).join(''):'<dd style="grid-column:1/-1">No function in this module.</dd>'}</dl><div class="note" style="margin-top:4px">FS1 + FS2, tap: preset mode. Hold 2 s: update mode.</div>`}));
  return o}
 // Vestige's Time knob: two behaviours on one knob, so it gets its own scale and an example
@@ -298,62 +300,67 @@ function timeInfo(k,v){const T=TK.ms(v),free=TK.free1(v),played=1200,dv=free?nul
  return `<div style="position:relative;height:46px;font-size:12.5px"><i style="position:absolute;left:5%;right:5%;top:11px;height:3px;background:#161616"></i>${tick(0,'5 ms')}${tick(-A(100),'100 ms')}${tick(A(100),'100 ms')}${tick(-A(2000)-.6,'')}${tick(A(2000)+.6,'')}<span style="position:absolute;left:${X(-A(2000)-.6)}%;top:23px;margin-left:1px;transform:translateX(-10%)">2 s</span><span style="position:absolute;right:${X(-A(2000)-.6)}%;top:23px;transform:translateX(10%)">2 s</span>${block('left',v<=.02)}${block('right',v>=.98)}<i style="position:absolute;left:${v<=.02?1.6:v>=.98?98.4:X((v-.5)*94)}%;top:4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#161616;box-shadow:0 0 0 3px #fff"></i></div>`+
  (k.time=='freeze'?'<div>Freeze: the knob sets the time base for Knob 3. Left and right are the same.</div>':`<div style="display:grid;grid-template-columns:52px 1fr;gap:3px 8px;margin:4px 0 10px">${bar('Played',played,FMT.time(played)+' (example)')}${free?'':bar('Knob',T,FMT.time(T))}${bar('Loop',loop,FMT.time(loop)+(free?', as played':dv[1]==1?'':`, ${dv[0]} of the time`),1)}</div>`)+
  `<div style="${free?'color:#777':''}"><b class="nb">Between the end stops:</b> the knob sets a time from 5 ms to 8 s. Each phrase is fitted to that time or to 3/4, 2/3, 1/2, 1/3, 1/4, 1/6 or 1/8 of it, whichever is closest. Playing loops follow the knob, their pitch stays.</div><div style="margin-top:6px;${free?'':'color:#777'}"><b class="nb">At either end stop:</b> free. The loop is exactly as long as the phrase, up to 8 s, and its length becomes the new time. Loops already playing keep their length. LED 1 is inverted.</div><div style="margin-top:6px">Three taps on FS1 set the time instead, until the knob is moved.</div>`}
-const pedalOpts=()=>({sel:S.sel,slots:D.slots.map(s=>s.m),slot:S.explore?-1:S.slot});
-function editor(){const m=mod(),d=M[m],q=D.slots[S.slot],c=S.cur[S.slot],R=rows();
- const tabs=`<div class="slots" role="group" aria-label="Modules on SW3">${D.slots.map((s,i)=>{const on=!S.explore&&i==S.slot;return `<button class="mc" data-slot="${i}" aria-pressed="${on}" style="${vars(s.m)}">${icon(s.m)}<span class="nm">${nameOf(D,i)}</span><span class="chg">Change</span><small>SW3 ${POS[i]}</small></button>`}).join('')}</div>`;
- const view=S.explore?`<div class="view"><span>Trying out ${d.n}. Changes here do not affect the pedal.</span><button class="btn main" data-use="${m}">Use on SW3 ${POS[S.slot]}</button><button class="btn" data-act="pick">Other modules</button><button class="btn" data-act="back">Back</button></div>`:'';
- const snds=S.explore?'':`<div class="snds" role="group" aria-label="Sounds">${q.s.map((v,j)=>{const ch=P.slots[S.slot].m!=q.m||!same(v,P.slots[S.slot].s[j]);return `<button data-snd="${j}" aria-pressed="${j==c}" ${v?'':'disabled'}>${SN[j]}<small>${v?(ch?'changed':j?'saved':'as on the pedal'):'empty'}</small></button>`}).join('')}</div>`;
- return tabs+view+`<div class="cols"><div class="pedal" id="ped">${pedal(m,sound(),pedalOpts())}</div><div>
-  <div class="top"><h2>${S.explore?d.n:nameOf(D,S.slot)}</h2>${S.explore?'':`<button class="link" data-act="about" aria-expanded="${!!S.about}">${S.about?'Hide description':'Description'}</button>`}</div>${S.about||S.explore?`<p>${d.about}</p>`:''}
-  ${!S.explore&&D.slots.filter(s=>s.m==m).length>1?`<p class="note">${d.n} is on more than one position. Each has its own sounds; loops and delay tails are shared.</p>`:''}${snds}
+const pedalOpts=()=>({sel:S.sel,slots:D.mods,slot:S.slot});
+function editor(){const m=mod(),d=M[m],b=bank(),R=rows();
+ const tabs=`<div class="slots" role="group" aria-label="Modules on SW3">${D.mods.map((x,i)=>`<button class="mc" data-slot="${i}" aria-pressed="${i==S.slot}" style="${vars(x)}">${icon(x)}<span class="nm">${nameOf(i)}</span><span class="chg">Change</span><small>SW3 ${POS[i]}</small></button>`).join('')}</div>`;
+ const turned=b.cur&&!same(b.v,b.s[b.cur]);
+ const snds=`<div class="snds" role="group" aria-label="Sounds">${b.s.map((v,j)=>`<div class="${j==b.cur?'on':''}"><button data-snd="${j}" aria-pressed="${j==b.cur}" ${v?'':'disabled'}>${SN[j]}<small>${!j?'saves itself':!v?'empty':j==b.cur&&turned?'changed, not saved':'saved'}</small></button>${j?`<button class="sv" data-save="${j}" ${S.live&&!S.busy?'':'disabled'}>${S.ask==j?'Overwrite?':'Save'}</button>`:''}</div>`).join('')}</div>`;
+ return tabs+`<div class="cols"><div class="pedal" id="ped">${pedal(m,b.v,pedalOpts())}</div><div>
+  <div class="top"><h2>${nameOf(S.slot)}</h2><button class="link" data-act="about" aria-expanded="${!!S.about}">${S.about?'Hide description':'Description'}</button></div>${S.about?`<p>${d.about}</p>`:''}
+  ${D.mods.filter(x=>x==m).length>1?`<p class="note">${d.n} is on more than one position. Each has its own sounds; loops and delay tails are shared.</p>`:''}<div id="snds">${snds}</div>
   <div id="list">${list(R)}</div></div></div><div class="focus" id="focus">${focus(R)}</div>`}
 const list=R=>R.map(x=>`<div class="ctl ${S.sel==x.id?'on':''}"><button data-row="${x.id}" aria-expanded="${S.sel==x.id}">${x.ic}<b>${x.n}</b><span class="val">${x.val.charAt(0).toUpperCase()+x.val.slice(1)}</span></button>${S.sel==x.id?`<div class="more">${x.h}</div>`:''}</div>`).join('');
 const focus=R=>{const x=R.find(r=>r.id==S.sel);return x?`<b>${x.n}</b><div class="more">${x.h}</div>`:''};
+// ------------------------------------------------------------------ settings: what the modules detect in the input
+// today fixed constants: VESTIGE_AUTO_THRESH, TRANSIENT_GATE, ENV_VCA_EXP_THRESH + envelope gain, *_PLL_GATE_THR, PHASER_SH_ATTACK_*, EXP_ONSET_FLOOR
+const SENS=[['all','All modules','Moves all of the settings below together.'],['bordun','Bordun','Envelope that opens the oscillator.'],['sprawl','Sprawl','Attack detection for the bursts on Knob 3, right side.'],['schism','Schism','Envelope for filter and synth, input of the PLL, note detection for random steps.'],['armitage','Armitage','Note detection for Knob 4, pluck and swell.'],['mnemonic','Mnemonic','Input of the PLL, Switch 2 DOWN.'],['vestige','Vestige','Level at which recording starts and ends.']];
+const db=v=>v?`${U.sg(v)} dB`:'0 dB';
+function settings(){return `<div class="set"><h2>Settings</h2><h3>Instrument</h3><p>Pitch tracking, envelope and filter ranges of Bordun and Schism.${S.live?' The pedal restarts when this changes.':''}</p>
+ <div class="seg" role="group" aria-label="Instrument">${[['bass','Bass'],['guitar','Guitar']].map(([i,l])=>`<button data-inst="${i}" aria-pressed="${D.inst==i}" ${S.busy?'disabled':''}>${l}</button>`).join('')}</div>
+ <h3>Input sensitivity</h3><p>To the right, a module reacts to softer playing. To the left, it ignores more noise. Only the detection changes, not the volume.</p>
+ ${SENS.map(([k,n,t])=>`<label class="sens ${k=='all'?'all':''}"><span><b>${n}</b>${t}</span><input type="range" min="-12" max="12" step="1" value="${D.sens[k]}" data-sens="${k}" aria-label="${n}, sensitivity"><output id="o-${k}">${db(D.sens[k])}</output></label>`).join('')}</div>`}
 function firmware(){const f=S.flash,run=f>=0&&f<1;return `<h2>Firmware</h2><table><tr><td>Installed</td><td>1.0 beta 2 (example)</td></tr><tr><td>Available</td><td>1.0 beta 3 (example), ${FMT.date(new Date(2027,1,14))}</td></tr></table>
   <p style="margin-top:14px">The app first saves a backup file. The pedal then restarts in update mode; both LEDs alternate. Keep the USB cable connected until the pedal restarts.</p>
   <div class="prog" role="progressbar" aria-valuenow="${Math.max(0,Math.round(f*100))}"><i style="width:${FMT.pct(Math.max(0,f))}"></i></div>
   <div class="row"><button class="btn main" data-act="flash" ${run?'disabled':''}>${f<0?'Back up and update':run?'Updating, '+FMT.pct(f):'Update again'}</button><span class="note">${f>=1?'Update complete.':''}</span></div>
   <p class="note">If an update fails, hold FS1 and FS2 for 2 seconds and start it again. Updates require Chrome, Edge or Opera on a computer.</p>
-  <h3>Backup</h3><p>One file with the modules on SW3, the instrument setting and all sounds.</p><div class="row"><button class="btn" data-act="file">Save backup</button><button class="btn" data-act="file">Restore from file</button><span class="note">${S.msg}</span></div>`}
-function head(){$('#head').innerHTML=`<h1>NITROTRON3</h1><nav>${[['editor','Editor'],['firmware','Firmware and backup']].map(([k,l])=>`<button data-page="${k}" ${S.page==k?'aria-current="page"':''}>${l}</button>`).join('')}</nav><span class="note">Mockup, no pedal connected</span>${S.page=='editor'?`<div class="inst"><span>Instrument</span><div class="seg">${[['bass','Bass'],['guitar','Guitar']].map(([i,l])=>`<button data-inst="${i}" aria-pressed="${D.inst==i}">${l}</button>`).join('')}</div></div>`:''}`}
-function foot(){const c=changes();document.body.classList.toggle('withbar',!!(c.length||S.busy));
- $('#foot').innerHTML=S.busy?'<div class="bar2"><div>Writing to the pedal</div></div>':c.length?`<div class="bar2"><div><span class="what">Not on the pedal yet: ${c.slice(0,3).join('; ')}${c.length>3?`; ${c.length-3} more`:''}.${restart()?' The pedal restarts.':''}</span><button class="btn" data-act="undo" ${H.length?'':'disabled'}>Undo</button><button class="btn" data-act="discard">Discard all</button><button class="btn main" data-act="write">Write to pedal</button></div></div>`:'';
- const b=$('.bar2');if(b)document.body.style.setProperty('--bar',b.offsetHeight+'px')}
-function draw(){head();$('#main').innerHTML=S.page=='editor'?editor():firmware();foot()}
+  <h3>Backup</h3><p>One file with the modules on SW3, all settings and all sounds.</p><div class="row"><button class="btn" data-act="file">Save backup</button><button class="btn" data-act="file">Restore from file</button><span class="note">${S.msg}</span></div>`}
+function head(){$('#head').innerHTML=`<h1>NITROTRON3</h1><nav>${[['editor','Editor'],['settings','Settings'],['firmware','Firmware and backup']].map(([k,l])=>`<button data-page="${k}" ${S.page==k?'aria-current="page"':''}>${l}</button>`).join('')}</nav><div class="conn"><i class="${S.live?'on':''}"></i><span>${S.busy?'Pedal restarts':S.live?'Pedal connected (simulated)':'No pedal connected'}</span><button class="link" data-act="conn" ${S.busy?'disabled':''}>${S.live?'Disconnect':'Connect'}</button></div>`}
+function draw(){head();$('#main').innerHTML=(S.page=='editor'?editor:S.page=='settings'?settings:firmware)()}
 // while turning a knob only the parts that change
-function live(){$('#ped').innerHTML=pedal(mod(),sound(),pedalOpts());const R=rows();$('#list').innerHTML=list(R);$('#focus').innerHTML=focus(R);foot()}
-function pick(){$('#dlg').innerHTML=`<div class="dh"><h2>Module for SW3 ${POS[S.slot]}</h2><button class="btn" data-act="close">Cancel</button></div><div class="cards">${ORDER.map(m=>{const d=M[m],on=D.slots.map((s,j)=>s.m==m?POS[j]:0).filter(Boolean),cur=D.slots[S.slot].m==m;return `<div class="card mc" data-cur="${cur?1:0}" style="${vars(m)}"><span class="t">${icon(m)}${d.n}</span><span>${d.type}${on.length?', on SW3 '+on.join(' and '):''}</span><span>${d.about.split('. ').slice(0,2).join('. ').replace(/\.?$/,'.')}</span><span>FS1: ${d.f1.length?d.f1[0].toLowerCase():'no function'}</span><span class="b"><button data-use="${m}" ${cur?'disabled':''}>${cur?'In use':'Use'}</button><button data-try="${m}">Try out</button></span></div>`}).join('')}</div>`;if(!$('#dlg').open)$('#dlg').showModal()}
+function live(){$('#ped').innerHTML=pedal(mod(),sound(),pedalOpts());const R=rows();$('#list').innerHTML=list(R);$('#focus').innerHTML=focus(R);const n=$('#snds [aria-pressed=true] small'),b=bank();if(n&&b.cur)n.textContent=same(b.v,b.s[b.cur])?'saved':'changed, not saved'}
+function pick(){$('#dlg').innerHTML=`<div class="dh"><h2>Module for SW3 ${POS[S.slot]}</h2><button class="btn" data-act="close">Cancel</button></div>${S.live?'<p class="note" style="margin:0 20px">The pedal restarts with the new module. Presets are kept.</p>':''}<div class="cards">${ORDER.map(m=>{const d=M[m],on=D.mods.map((s,j)=>s==m?POS[j]:0).filter(Boolean),cur=mod()==m;return `<button class="card mc" data-use="${m}" data-cur="${cur?1:0}" style="${vars(m)}"><span class="t">${icon(m)}${d.n}</span><span>${d.type}${on.length?', on SW3 '+on.join(' and '):''}</span><span>${d.about.split('. ').slice(0,2).join('. ').replace(/\.?$/,'.')}</span><span>FS1: ${d.f1.length?d.f1[0].toLowerCase():'no function'}</span></button>`}).join('')}</div>`;if(!$('#dlg').open)$('#dlg').showModal()}
 // ------------------------------------------------------------------ actions
-function use(m){step();D.slots[S.slot]=newSlot(m,S.explore==m?S.demo[m]:null);S.cur[S.slot]=0;S.explore=null}
-function setSw(i,j){if(!S.explore)step();sound().sw[i]=j;S.sel='s'+i}
+function use(m){if(m==mod())return;restart(()=>{D.mods[S.slot]=m;bank()})}
+// a switch behaves like a knob: the first click selects and explains it, then a click on a position switches it
+function setSw(i,j){if(i==2)S.slot=j;else{sound().sw[i]=j;keep()}S.sel='s'+i}
 const close=()=>$('#dlg').open&&$('#dlg').close();
-document.addEventListener('click',e=>{const q=a=>e.target.closest(`[data-${a}]`);let t;if(e.target.id=='dlg')return close();
+document.addEventListener('click',e=>{const q=a=>e.target.closest(`[data-${a}]`);let t;if(e.target.id=='dlg')return close();const ask=S.ask;S.ask=-1;
  if(t=q('page'))S.page=t.dataset.page;
- else if(t=q('use')){use(t.dataset.use);close()}
- else if(t=q('try')){S.explore=t.dataset.try;close()}
- else if(t=q('slot')){const i=+t.dataset.slot;if(!S.explore&&i==S.slot)return pick();S.slot=i;S.explore=null}
- else if(t=q('inst')){if(D.inst==t.dataset.inst)return;step();D.inst=t.dataset.inst}
- else if(t=q('snd'))S.cur[S.slot]=+t.dataset.snd;
- else if(t=q('set')){const [i,j]=t.dataset.set.split(',').map(Number);setSw(i,j)}
+ else if(t=q('use')){close();if(S.busy)return;use(t.dataset.use)}
+ else if(t=q('slot')){const i=+t.dataset.slot;if(i==S.slot)return S.busy?0:pick();S.slot=i}
+ else if(t=q('inst')){const v=t.dataset.inst;if(D.inst==v)return;restart(()=>{D.inst=v})}
+ else if(t=q('save')){const j=+t.dataset.save;if(bank().s[j]&&ask!=j&&!same(bank().s[j],bank().v))S.ask=j;else save(j)}
+ else if(t=q('snd'))load(+t.dataset.snd);
+ else if(t=q('set'))setSw(...t.dataset.set.split(',').map(Number));
  else if(t=q('row'))S.sel=S.sel==t.dataset.row?'':t.dataset.row;
- else if(t=q('sw')){const i=+t.dataset.sw;if(i<2)setSw(i,(sound().sw[i]+1)%3);else if(!S.explore)S.slot=(S.slot+1)%3}
+ else if(t=q('sw')){const i=+t.dataset.sw,o=q('opt');if(S.sel=='s'+i&&o)setSw(i,+o.dataset.opt.split(',')[1]);S.sel='s'+i}
  else if(t=q('f'))S.sel='f'+t.dataset.f;
  else if(t=q('act')){const a=t.dataset.act;
-  if(a=='close')return close();if(a=='pick')return pick();if(a=='back')S.explore=null;if(a=='about')S.about=!S.about;
-  if(a=='undo'){const h=H.pop();D=h.D;S.cur=h.cur;S.explore=null}
-  if(a=='discard'){step();D=copy(P);S.cur=S.cur.map((c,i)=>D.slots[i].s[c]?c:0)}
-  if(a=='write'){S.busy=1;setTimeout(()=>{P=copy(D);H=[];S.busy=0;draw()},1200)}
+  if(a=='close')return close();if(a=='about')S.about=!S.about;
+  if(a=='conn'){S.live=!S.live;D=S.live?PED:copy(PED)}                                  // connecting shows what the pedal has
   if(a=='file')S.msg='Not available in the mockup.';
   if(a=='flash'){S.flash=0;const go=()=>{S.flash=Math.min(1,S.flash+.05);if(S.page=='firmware')draw();if(S.flash<1)setTimeout(go,120)};go();return}}
- else return;draw()});
+ else{if(ask>=0)draw();return}draw()});
+document.addEventListener('input',e=>{const k=e.target.dataset.sens;if(k){D.sens[k]=+e.target.value;$('#o-'+k).textContent=db(D.sens[k])}});
 document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.pedal [data-k],.pedal [data-sw],.pedal [data-f]');if(!g)return;const k=g.dataset.k,go=e.key=='Enter'||e.key==' ',d={ArrowUp:.025,ArrowRight:.025,ArrowDown:-.025,ArrowLeft:-.025}[e.key];let re;
- if(k!==undefined&&(d||go)){S.sel='k'+k;if(d){if(!S.explore)step();const v=sound();v.k[k]=Math.min(1,Math.max(0,v.k[k]+d))}re=`[data-k="${k}"]`}
- else if(g.dataset.sw&&go){const i=+g.dataset.sw;if(i<2)setSw(i,(sound().sw[i]+1)%3);else if(!S.explore)S.slot=(S.slot+1)%3;re=`[data-sw="${i}"]`}
+ if(k!==undefined&&(d||go)){S.sel='k'+k;if(d){const v=sound();v.k[k]=Math.min(1,Math.max(0,v.k[k]+d));keep()}re=`[data-k="${k}"]`}
+ else if(g.dataset.sw&&(go||d)){const i=+g.dataset.sw,c=i<2?sound().sw[i]:S.slot;if(d&&S.sel=='s'+i)setSw(i,Math.min(2,Math.max(0,c+(d<0?1:-1))));S.sel='s'+i;re=`[data-sw="${i}"]`}
  else if(g.dataset.f&&go){S.sel='f'+g.dataset.f;re=`[data-f="${g.dataset.f}"]`}else return;
  e.preventDefault();draw();const f=$('.pedal '+re);f&&f.focus()});
 let drag=null;
 document.addEventListener('pointerdown',e=>{const k=e.target.closest('.pedal [data-k]');if(!k)return;const i=+k.dataset.k;S.sel='k'+i;drag={i,y:e.clientY,v:sound().k[i],moved:0};live();e.preventDefault()});
-document.addEventListener('pointermove',e=>{if(!drag)return;const v=Math.min(1,Math.max(0,drag.v+(drag.y-e.clientY)/160));if(!drag.moved&&Math.abs(drag.y-e.clientY)<3)return;if(!drag.moved){drag.moved=1;if(!S.explore)step()}sound().k[drag.i]=v;live()});
+document.addEventListener('pointermove',e=>{if(!drag)return;const v=Math.min(1,Math.max(0,drag.v+(drag.y-e.clientY)/160));if(!drag.moved&&Math.abs(drag.y-e.clientY)<3)return;drag.moved=1;sound().k[drag.i]=v;keep();live()});
 addEventListener('pointerup',()=>{if(drag){drag=null;draw()}});addEventListener('pointercancel',()=>drag=null);
 draw();
 </script></body></html>

@@ -103,7 +103,7 @@ for permission a second time on the first update.
 
 ## 3. Stored on the pedal
 
-- **Setup:** module per slot, bass / guitar, input sensitivity (later).
+- **Setup:** module per slot, bass / guitar, input sensitivity.
 - **Sounds:** zero + 2 presets per module copy, e.g. Sprawl #1 and Sprawl #2.
   They belong to the module copy, not the SW3 position: moving a module takes its
   presets along, removing it keeps them for its return.
@@ -115,8 +115,13 @@ for permission a second time on the first update.
 
 ## 4. Pedal <-> app
 
-- USB serial in the normal firmware: identify, read / write setup, read / write
-  sounds, live control positions, restart, restart into update mode.
+- USB serial in the normal firmware: identify, read / write setup and sounds,
+  **live control values in both directions**, load / save presets, restart,
+  restart into update mode.
+- Live values go where a loaded preset's values already are (`PresetLayer`: the
+  modules read stored values, a physical knob takes over when moved). So slice 3
+  gives that layer an input for values from outside. Open until tried on a pedal:
+  how smooth it feels (values are read every 10 ms) and USB noise.
 - Handled in the main loop, never in the audio interrupt.
 - This changes a decision in `DEV_INTERFACE.md`: release builds get a USB way
   into update mode. The footswitch gesture stays as the fallback.
@@ -132,14 +137,28 @@ Presets pages):
 
 | Part | Content |
 |-|-|
-| Top | The three SW3 positions as module tabs; a second click opens the picker (all six modules: use, or try out without touching the setup). Bass / guitar |
-| Left | The pedal, always visible; every knob, switch and footswitch can be operated |
-| Right | Current sound / preset 1 / preset 2, then one line per control. The control being touched opens with its full explanation (phone: panel at the bottom) |
-| Bottom bar | Only when something differs from the pedal: what, Undo, Discard all, Write to pedal, and whether the pedal restarts |
-| Firmware and backup | Second page: update (backup first), save and restore a backup file |
+| Top | The three SW3 positions as module tabs; "Change" opens the picker with all six modules. Connection state, Connect / Disconnect |
+| Left | The pedal, always visible; every knob and switch can be operated. First click selects and explains, dragging a knob or a click on a switch position changes it |
+| Right | Current / preset 1 / preset 2 with Save, then one line per control. The control being touched opens with its full explanation (phone: panel at the bottom) |
+| Settings | Second page: bass / guitar, input sensitivity |
+| Firmware and backup | Third page: update (backup first), save and restore a backup file |
 
-Edits stay in the app until they are written; nothing on the pedal changes
-silently. No copying between presets (not asked for).
+**The app is a remote control (builder, 2026-12-31).** Nothing is collected and
+transferred later: no write button, undo or discard.
+
+- Turning a control in the app is heard on the pedal at once; turning it on the
+  pedal moves it in the app. The last one touched counts.
+- Same rules as the footswitches: "current" saves itself, changes to a loaded
+  preset are temporary, Save stores to preset 1 / 2 (asks before overwriting).
+- Only changing a module or bass / guitar restarts the pedal.
+- Without a pedal everything can be explored; connecting shows what the pedal has.
+
+**Input sensitivity:** one value for all modules plus one per module, in dB,
+0 = today's tuning (must stay bit-identical). It shifts detection only, never the
+volume: Bordun / Schism envelope, Sprawl attack detection (`TRANSIENT_GATE`),
+Schism / Mnemonic PLL input (`*_PLL_GATE_THR`), Schism random steps
+(`PHASER_SH_ATTACK_*`), Armitage note detection (`EXP_ONSET_FLOOR`), Vestige
+recording start (`VESTIGE_AUTO_THRESH`). These are compile-time constants today.
 
 Every control shows **its own setting** in musical units (A, octave 3, 480 Hz,
 4 repeats, echo 550 ms): never a clock position, never a result that combines
@@ -187,18 +206,18 @@ Each slice ends in something to try. **R** = builder review before going on.
 2. **Look.** Pedal drawing, colours + icons for six modules, the four views as
    clickable mockup. Independent of slice 1. **R: direction, then details.**
 3. **Harness.** Setup storage, presets per module copy, bass / guitar at start,
-   FS2 bypass for all, migration. **R: play it.**
+   FS2 bypass for all, migration, input for live values, input sensitivity.
+   **R: play it.**
 4. **Showcase app.** The workspace without a pedal, six description
    files. **R: texts and labels.**
-5. **Connect.** USB link; configure, restart, live control positions on the
-   drawing. **R: whole flow.**
+5. **Connect.** USB link; configure, live editing in both directions. **R: whole flow.**
 6. **Update.** Flashing in the app, versions, backup first.
 7. **Presets.** Inspect, backup, restore, copy.
 8. **Beta.** Release, manual from the description files, retire the old
    updater, clean up docs and superseded pedal targets (list first, delete only
    after a go).
-9. **After the beta.** Scenes on FS1, input sensitivity, other instrument
-   settings.
+9. **After the beta.** Scenes on FS1. Hearing the modules in the browser without
+   a pedal (the DSP already builds for the computer; WebAssembly not tried).
 
 The shipping `pedals/nitrotron3/` stays untouched until slice 8.
 
