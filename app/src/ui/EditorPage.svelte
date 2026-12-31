@@ -16,18 +16,20 @@
 
 <div class="cols">
   <ModuleSlots pick={() => (picking = true)} />
-  <div class="pedal"><Pedal /></div>
+  <div class="left">
+    <div class="pedal"><Pedal /></div>
+    <Sounds />
+  </div>
   <div class="about">
     <div class="top">
       <h2>{nameOf(editor, editor.slot)}</h2>
       <button class="link" aria-expanded={about} onclick={() => (about = !about)}>{about ? 'Hide description' : 'Description'}</button>
     </div>
     {#if about}<p>{m.about}</p>{/if}
-    {#if twice}<p class="note">{m.name} is on more than one position. Each has its own sounds{['sprawl', 'mnemonic', 'vestige'].includes(m.id) ? '; loops and delay tails are shared' : ''}.</p>{/if}
+    {#if twice}<p class="note">{m.name} is loaded more than once, with separate presets.{['sprawl', 'mnemonic', 'vestige'].includes(m.id) ? ' Loops and delay tails are shared.' : ''}</p>{/if}
     {#if waits(editor, editor.slot)}
-      <p class="wait"><Warning /><span>{nameOf(editor, editor.slot)} is not running yet. The pedal still plays {MODULES[editor.running.modules[editor.slot]].name} here until you restart it.</span></p>
+      <p class="wait"><Warning /><span>Restart the pedal to use {nameOf(editor, editor.slot)}. Until then, {MODULES[editor.running.modules[editor.slot]].name} plays in this position.</span></p>
     {/if}
-    <Sounds />
     <Controls />
   </div>
 </div>

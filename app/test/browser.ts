@@ -133,7 +133,7 @@ await shot('explore');
 // ---- with the simulated pedal ----
 await go('?pedal=simulated');
 await shot('start');
-ok('pedal and list visible at 900 px', await ev("document.querySelector('.pedal').getBoundingClientRect().bottom<=900"));
+ok('pedal and presets visible at 900 px', await ev("document.querySelector('.exs').getBoundingClientRect().bottom<=900"));
 const before = await value('k3');
 await click('.pedal [data-k="3"]');
 ok(
@@ -148,7 +148,7 @@ await drag(4, -400);
 await click('[data-snd="1"]');
 const preset = await value('k4');
 await drag(4, 50);
-ok('preset: change is marked', (await has('changed, not saved')) && (await value('k4')) !== preset);
+ok('preset: change is marked', (await has('changed')) && (await value('k4')) !== preset);
 await click('[data-snd="0"]');
 await click('[data-snd="1"]');
 ok('... and dropped on loading', (await value('k4')) === preset);
@@ -157,11 +157,23 @@ ok('save into an empty preset at once', await pressed('[data-snd="2"]'));
 await drag(4, 40);
 await click('[data-save="1"]');
 ok('overwriting asks', await has('Overwrite?'));
+const cut = () =>
+  ev(
+    "[...document.querySelectorAll('.snds > div')].some((d) => d.scrollWidth > d.clientWidth || [...d.querySelectorAll('button')].some((b) => b.scrollWidth > b.clientWidth) || d.offsetHeight > 46)",
+  );
+const tight: string[] = [];
+for (const [w, h] of [[1100, 900], [1100, 650], [800, 700], [390, 844], [360, 640]]) {
+  await size(w, h);
+  if ((await cut()) || (await wide())) tight.push(`${w}x${h}`);
+  if (h === 650) await shot('low');
+}
+await size(1100, 900);
+ok('presets fit at every window size ' + tight, !tight.length && (await has('Overwrite?')));
 await click('[data-row="k0"]');
 ok('any other click withdraws it', !(await has('Overwrite?')));
 await click('[data-save="1"]');
 await click('[data-save="1"]');
-ok('second click overwrites', (await pressed('[data-snd="1"]')) && !(await has('changed, not saved')));
+ok('second click overwrites', (await pressed('[data-snd="1"]')) && !(await has('changed')));
 await click('[data-ex="1"]');
 ok('example', (await pressed('[data-ex="1"]')) && (await value('s1')) === 'Direct');
 await shot('example');
@@ -191,14 +203,14 @@ await click('[data-use="vestige"]');
 await sleep(1400);
 ok(
   'no restart by itself',
-  (await has('after restart')) && (await has('The pedal still plays Sprawl here')) && (await disabled('[data-save="1"]')) &&
+  (await has('needs restart')) && (await has('Until then, Sprawl plays in this position')) && (await disabled('[data-save="1"]')) &&
     !(await disabled('[data-act=restart]')),
 );
 await shot('waiting');
 await click('[data-act=restart]');
 ok('restart only on the button', await has('Pedal restarts'));
 await sleep(1400);
-ok('then it runs', !(await has('after restart')) && !(await disabled('[data-save="1"]')));
+ok('then it runs', !(await has('needs restart')) && !(await disabled('[data-save="1"]')));
 await click('[data-row="k1"]');
 await shot('time');
 await click('nav a[href="#settings"]');
@@ -207,7 +219,7 @@ await ev("(()=>{const x=document.querySelector('[data-sens=vestige]');x.value=4;
 await sleep(50);
 ok('sensitivity', await has('+4 dB'));
 await click('[data-inst=guitar]');
-ok('guitar waits', await has('still runs on bass'));
+ok('guitar waits', await has('Restart the pedal to switch to guitar'));
 await shot('settings');
 await size(390, 844);
 ok('settings fit a phone', !(await wide()));
@@ -242,7 +254,12 @@ for (const m of MODULE_IDS) {
       }
     }
   }
-  await click('[data-snd="0"]');
+  const high = () => ev("document.querySelector('.left').offsetHeight"), rest = await high();
+  for (const n of [0, 1, 2]) {
+    await click(`[data-ex="${n}"]`);
+    await drag(4, 30);
+    if ((await high()) !== rest || (await ev("document.querySelector('.exs').offsetHeight")) > 40) seen.add(`${m}: presets jump or wrap`);
+  }
   await shot('module-' + m);
 }
 ok('labels fit in every switch position ' + [...seen].slice(0, 5).join(' | '), !seen.size);

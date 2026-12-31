@@ -140,7 +140,8 @@ Presets pages):
 | Top | Pages, connection state, Restart pedal |
 | Module switch | The three modules stacked like the switch positions, a drawn switch beside them shows which one is on (builder: no "SW3 UP" labels); "Change" opens the picker with all six modules |
 | Left | The pedal, always visible; every knob and switch can be operated. First click selects and explains, dragging a knob or a click on a switch position changes it |
-| Right | Current / preset 1 / preset 2 with Save, then one line per control. The control being touched opens with its full explanation (phone: panel at the bottom) |
+| Below the pedal | Current / preset 1 / preset 2 with Save, and the example sounds |
+| Right | One line per control. The control being touched opens with its full explanation (phone: panel at the bottom) |
 | Settings | Second page: bass / guitar, input sensitivity |
 | Firmware and backup | Third page: update (backup first), save and restore a backup file |
 
@@ -191,11 +192,15 @@ Two typefaces only: Impact for names, Arial for everything else. No dotted lines
 - **Colour pairs, no pastels and no all-primary set:** Bordun black / yellow, Sprawl grey /
   cyan, Schism white / red, Armitage blue / white, Mnemonic bottle green /
   acid green, Vestige strong pink / black.
+  Wherever a module appears (switch, picker) it looks like the pedal: body colour
+  with dirt, torn band with icon and name in the band's own colours, text on paper
+  (builder: two flat colours are dull). `app/src/ui/ModuleBand.svelte`.
   A module always shows its colours, also when it is not selected (outline =
   selected). The app itself stays black and white with a red misprint edge.
 - **Modules are chosen in a picker** with an overview of all six, not a drop-down.
 - **Wording = the user manual's style:** what a control does, range, noon. No
-  slogans. (Example sounds do have names, see below.) Texts are written from the module code, not
+  slogans, no describing what the app does by itself ("saves itself"). Say what
+  to do or what it is. (Example sounds do have names, see below.) Texts are written from the module code, not
   from comments or older docs (several were outdated).
 - **Example sounds (builder, 2026-12-31: must not get lost):** named ready-made
   sounds per module to choose from, 18 drafts in `docs/EXAMPLE_SOUNDS.md`. To be

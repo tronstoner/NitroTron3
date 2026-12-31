@@ -6,7 +6,7 @@
   let asking = $state(0);                                  // the preset whose Save waits for a second click
   const isOn = (n: number) => (n === 0 ? b.loaded.from === 'current' : b.loaded.from === 'preset' && b.loaded.n === n);
   const isExample = (n: number) => b.loaded.from === 'example' && b.loaded.n === n;
-  const stateText = (n: number) => (n === 0 ? 'saves itself' : !b.presets[n - 1] ? 'empty' : isOn(n) && isChanged ? 'changed, not saved' : 'saved');
+  const stateText = (n: number) => (n === 0 ? '' : !b.presets[n - 1] ? 'empty' : isOn(n) && isChanged ? 'changed' : 'saved');
   function store(n: 1 | 2) {
     if (asking !== n && overwrites(editor, n)) { asking = n; return; }
     asking = 0;
@@ -19,7 +19,7 @@
 <svelte:window onclickcapture={elsewhere} />
 <div class="snds" role="group" aria-label="Sounds">
   {#each [0, 1, 2] as n (n)}
-    <div class={{ on: isOn(n) }}>
+    <div class={{ on: isOn(n), asking: asking > 0 && asking === n }}>
       <button data-snd={n} aria-pressed={isOn(n)} disabled={n > 0 && !b.presets[n - 1]} onclick={() => load(editor, n === 0 ? { from: 'current' } : { from: 'preset', n: n as 1 | 2 })}>
         {n === 0 ? 'Current' : `Preset ${n}`}<small>{stateText(n)}</small>
       </button>
@@ -28,8 +28,8 @@
   {/each}
 </div>
 <div class="exs" role="group" aria-label="Example sounds">
-  <b>Examples</b>
+  <span><b>Examples</b><small>{b.loaded.from === 'example' && isChanged ? 'changed' : ''}</small></span>
   {#each module().examples as x, n (x.name)}
-    <button data-ex={n} aria-pressed={isExample(n)} onclick={() => load(editor, { from: 'example', n })}>{x.name}{#if isExample(n) && isChanged}<small>changed, not saved</small>{/if}</button>
+    <button data-ex={n} aria-pressed={isExample(n)} onclick={() => load(editor, { from: 'example', n })}>{x.name}</button>
   {/each}
 </div>

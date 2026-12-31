@@ -16,6 +16,21 @@ export function torn(x: number, y: number, w: number, h: number, rough: number, 
   return 'M' + p.map((q) => q.map((v) => v.toFixed(1)).join(' ')).join('L') + 'z';
 }
 
+/** The same tear as a CSS clip-path, for an element of any size: top and bottom torn, `inset` px in. */
+export function tornClip(rough: number, seed: number, inset = 0, sides = false) {
+  let n = seed * 7919 + 1;
+  const px = () => (inset + (((n = (n * 16807) % 2147483647) / 2147483647) * rough)).toFixed(1) + 'px';
+  const at = Array.from({ length: 25 }, (_, i) => `${(i * 100) / 24}%`), side = ['25%', '50%', '75%'];
+  return `polygon(${
+    [
+      ...at.map((x) => `${x} ${px()}`),
+      ...(sides ? side.map((y) => `calc(100% - ${px()}) ${y}`) : []),
+      ...at.toReversed().map((x) => `${x} calc(100% - ${px()})`),
+      ...(sides ? side.toReversed().map((y) => `${px()} ${y}`) : []),
+    ].join(',')
+  })`;
+}
+
 const canvas = document.createElement('canvas').getContext('2d')!;
 /** Width of a text in the pedal's label type. */
 export function textWidth(text: string, size: number) {
@@ -40,6 +55,10 @@ export function rangeIcon(k: Knob, r: number, colour: string) {
   if (n) return Array.from({ length: n }, (_, i) => tick(-135 + (270 * i) / (n - 1), k.type === 'two' && i === (n - 1) / 2 ? 10 : 5)).join('');
   return arc(-118, 118) + tick(0, 9) + arrow(-117, -1) + arrow(117, 1);
 }
+
+/** Colours and dirt of a module's enclosure for an element with class "mc". */
+export const enclosureStyle = (c: { body: string; ink: string }) =>
+  `--b:${c.body};--i:${c.ink};--dirt:var(--dirt-${brightness(c.body) < 0.3 ? 'light' : 'dark'})`;
 
 export const brightness = (hex: string) => {
   const n = parseInt(hex.slice(1), 16);

@@ -7,7 +7,7 @@
 
   const setup = $derived(editor.setup);
   const rows = [
-    { id: 'all' as const, name: 'All modules', text: 'Moves all of the settings below together.' },
+    { id: 'all' as const, name: 'All modules', text: 'Added to the setting of each module.' },
     ...MODULE_IDS.map((id) => ({ id, name: MODULES[id].name, text: MODULES[id].detects })),
   ];
 </script>
@@ -22,10 +22,10 @@
     {/each}
   </div>
   {#if instrumentWaits(editor)}
-    <p class="wait" style="margin-top:12px"><Warning /><span>The pedal still runs on {editor.running.instrument} until you restart it.</span></p>
+    <p class="wait" style="margin-top:12px"><Warning /><span>Restart the pedal to switch to {setup.instrument}.</span></p>
   {/if}
   <h3>Input sensitivity</h3>
-  <p>To the right, a module reacts to softer playing. To the left, it ignores more noise. Only the detection changes, not the volume.</p>
+  <p>Higher: reacts to softer playing. Lower: ignores more noise. The volume does not change.</p>
   {#each rows as r (r.id)}
     <label class={['sens', { all: r.id === 'all' }]}>
       <span><b>{r.name}</b>{r.text}</span>
