@@ -32,8 +32,9 @@ p{margin:0 0 12px;max-width:66ch}
 .top{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:10px}.top h2{margin:0}
 .link{background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.link:hover{background:var(--ink);color:#fff}
 .snds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
-.snds{margin-bottom:16px!important}.snds>div{display:flex;background:var(--card);min-width:0}.snds button{background:none;border:0;padding:8px 10px;text-align:left;cursor:pointer;min-width:0}.snds [data-snd]{flex:1}.snds .on{background:var(--ink);color:#fff}.snds small{display:block;font-size:12px}.snds button:disabled{opacity:.5;cursor:default}
+.snds{margin-bottom:12px!important}.snds>div{display:flex;background:var(--card);min-width:0}.snds button{background:none;border:0;padding:8px 10px;text-align:left;cursor:pointer;min-width:0}.snds [data-snd]{flex:1}.snds .on{background:var(--ink);color:#fff}.snds small{display:block;font-size:12px}.snds button:disabled{opacity:.5;cursor:default}
 .snds .sv{align-self:center;margin-right:9px;padding:4px 9px;font-size:13px;box-shadow:inset 0 0 0 1.5px currentColor}.snds .sv:hover:not(:disabled){background:var(--ink);color:#fff}.snds .on .sv:hover:not(:disabled){background:#fff;color:var(--ink)}
+.exs{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:16px}.exs b{font:400 17px/1.2 var(--fat);letter-spacing:.3px;margin-right:4px}.exs button{background:none;border:0;box-shadow:inset 0 0 0 1.5px var(--ink);padding:5px 10px;font-size:14px;cursor:pointer}.exs button:hover,.exs button[aria-pressed=true]{background:var(--ink);color:#fff}.exs small{font-size:12px}.exs small:not(:empty){margin-left:7px}
 .conn{display:flex;align-items:center;gap:8px;font-size:14px}.conn i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink)}.conn i.on{background:#1e9e3e;box-shadow:none}.conn .link{margin-left:6px}
 .wait{background:var(--ink);color:var(--warn);font-weight:700;padding:10px 14px;display:flex;gap:11px;align-items:center}.warn{flex:none;width:24px;height:22px}
 .btn.go:not(:disabled){background:var(--warn);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 3px var(--ink);display:inline-flex;gap:8px;align-items:center}.btn.go:hover:not(:disabled){background:var(--ink);color:var(--warn)}.btn .warn{width:19px;height:17px}.conn .btn{margin-left:10px}
@@ -268,6 +269,8 @@ function value(m,sw,k,i){const [a,b]=sw,x=k[i],q=x<.5?-1:1;
 const reading=(m,v,i)=>{const kk=M[m].k(...v.sw,v.k)[i];if(kk.t=='off')return '';return kk.t=='bi'&&!kk.time&&!kk.now&&side(v.k[i])==0&&!/[0-9]|Around/.test(kk.C)&&!(m=='bordun'&&i==0)?kk.C.replace(/\.$/,'').split(',')[0]:value(m,v.sw,v.k,i)};
 // ------------------------------------------------------------------ state
 const DEF={bordun:[.5,.5,.5,.35,.5,.5],sprawl:[.5,.75,.5,.5,.5,.5],schism:[.6,.3,.65,.7,.5,.6],armitage:[.5,.4,.7,.35,.5,.6],mnemonic:[.5,.5,.5,.6,.65,.45],vestige:[.5,.7,.5,.5,.5,.5]};
+// Example sounds (docs/EXAMPLE_SOUNDS.md): drafts, not tuned by ear yet. Name, knobs, switches.
+const EX={"bordun":[["Sub drone in A",[0.5,0.3,0.5,0.4,0.5,0.5],[0,0]],["Follow me, detuned",[0.5,0.42,0.54,0.45,0.2,0.55],[0,2]],["FM wreck",[0.7,0.5,0.5,0.75,0.92,0.7],[1,1]]],"sprawl":[["Slow cloud",[0.5,0.85,0.15,0.5,0.3,0.6],[1,1]],["Broken echo",[0.5,0.62,0.8,0.3,0.72,0.5],[0,0]],["Falling forever",[0.35,0.7,0.5,0.6,0.85,0.55],[1,2]]],"schism":[["Talking bass",[0.4,0.5,0.8,0.75,0.6,0.8],[0,1]],["Tracker on fire",[0.6,0.4,0.6,0.55,0.7,0.75],[1,0]],["Slow swirl",[0.4,0.2,0.3,0.5,0.5,0.6],[0,2]]],"armitage":[["Glass bass",[0.3,0.25,0.6,0.35,0.5,0.7],[0,1]],["Organ swell",[0.68,0.4,0.7,0.8,0.35,0.8],[1,0]],["Metal crawl",[0.85,0.6,0.5,0.2,0.8,0.75],[1,2]]],"mnemonic":[["Worn slapback",[0.45,0.3,0.5,0.7,0.6,0.4],[0,0]],["Two broken clocks",[0.4,0.6,0.6,0.3,0.68,0.5],[1,1]],["Endless",[0.5,0.7,0.5,0.8,0.95,0.55],[2,0]]],"vestige":[["Ghost choir",[0.4,0.7,0.5,0.4,0.8,0.6],[1,1]],["Frozen rhythm",[0.5,0.55,0.3,0.5,0.2,0.6],[2,0]],["Backwards room",[0.35,0.2,0.65,0.7,0.6,0.5],[0,1]]]};
 const snd=(k,sw=[0,0])=>({k:[...k],sw:[...sw]}),copy=x=>JSON.parse(JSON.stringify(x)),SN=['Current','Preset 1','Preset 2'];
 // The app is a remote control. X = the setup being shown: modules, settings, and per module copy the stored sounds
 // [current, preset 1, preset 2] + which one is loaded + what plays now. Same rules as the footswitches: changes to
@@ -283,6 +286,8 @@ const same=(a,b)=>JSON.stringify(a)==JSON.stringify(b);
 const keep=()=>{const b=bank();if(b.cur==0)b.s[0]=copy(b.v)};                        // current saves itself
 function load(j){const b=bank();b.cur=j;b.v=copy(b.s[j])}
 function save(j){const b=bank();b.s[j]=copy(b.v);b.cur=j}
+function example(j){const b=bank(),[,k,sw]=EX[mod()][j];b.cur=-1;b.ex=j;b.v=snd(k,sw)}
+const loaded=b=>b.cur<0?snd(...EX[mod()][b.ex].slice(1)):b.s[b.cur];                      // what was loaded, before it was turned
 // Modules and bass / guitar are read when the pedal starts. Choosing them never restarts it: they wait until the
 // player presses Restart pedal. RUN = what is running now.
 let RUN={mods:[...PED.mods],inst:PED.inst};
@@ -310,8 +315,9 @@ function timeInfo(k,v){const T=TK.ms(v),free=TK.free1(v),played=1200,dv=free?nul
 const pedalOpts=()=>({sel:S.sel,slots:D.mods,slot:S.slot});
 function editor(){const m=mod(),d=M[m],b=bank(),R=rows();
  const tabs=`<div class="slots" role="group" aria-label="Modules on SW3">${D.mods.map((x,i)=>`<button class="mc" data-slot="${i}" aria-pressed="${i==S.slot}" style="${vars(x)}">${icon(x)}<span class="nm">${nameOf(i)}</span><span class="chg">Change</span><small>SW3 ${POS[i]}${waits(i)?', after restart':''}</small></button>`).join('')}</div>`;
- const turned=b.cur&&!same(b.v,b.s[b.cur]);
- const snds=`<div class="snds" role="group" aria-label="Sounds">${b.s.map((v,j)=>`<div class="${j==b.cur?'on':''}"><button data-snd="${j}" aria-pressed="${j==b.cur}" ${v?'':'disabled'}>${SN[j]}<small>${!j?'saves itself':!v?'empty':j==b.cur&&turned?'changed, not saved':'saved'}</small></button>${j?`<button class="sv" data-save="${j}" ${S.live&&!S.busy&&!waits(S.slot)?'':'disabled'}>${S.ask==j?'Overwrite?':'Save'}</button>`:''}</div>`).join('')}</div>`;
+ const turned=b.cur&&!same(b.v,loaded(b));
+ const snds=`<div class="snds" role="group" aria-label="Sounds">${b.s.map((v,j)=>`<div class="${j==b.cur?'on':''}"><button data-snd="${j}" aria-pressed="${j==b.cur}" ${v?'':'disabled'}>${SN[j]}<small>${!j?'saves itself':!v?'empty':j==b.cur&&turned?'changed, not saved':'saved'}</small></button>${j?`<button class="sv" data-save="${j}" ${S.live&&!S.busy&&!waits(S.slot)?'':'disabled'}>${S.ask==j?'Overwrite?':'Save'}</button>`:''}</div>`).join('')}</div>
+  <div class="exs" role="group" aria-label="Example sounds"><b>Examples</b>${EX[m].map(([n],j)=>`<button data-ex="${j}" aria-pressed="${b.cur<0&&b.ex==j}">${n}<small>${b.cur<0&&b.ex==j&&turned?'changed, not saved':''}</small></button>`).join('')}</div>`;
  return tabs+`<div class="cols"><div class="pedal" id="ped">${pedal(m,b.v,pedalOpts())}</div><div>
   <div class="top"><h2>${nameOf(S.slot)}</h2><button class="link" data-act="about" aria-expanded="${!!S.about}">${S.about?'Hide description':'Description'}</button></div>${S.about?`<p>${d.about}</p>`:''}
   ${D.mods.filter(x=>x==m).length>1?`<p class="note">${d.n} is on more than one position. Each has its own sounds; loops and delay tails are shared.</p>`:''}${waits(S.slot)?`<p class="wait">${WARN}<span>${nameOf(S.slot)} is not running yet. The pedal still plays ${M[RUN.mods[S.slot]].n} here until you restart it.</span></p>`:''}<div id="snds">${snds}</div>
@@ -335,7 +341,7 @@ function firmware(){const f=S.flash,run=f>=0&&f<1;return `<h2>Firmware</h2><tabl
 function head(){$('#head').innerHTML=`<h1>NITROTRON3</h1><nav>${[['editor','Editor'],['settings','Settings'],['firmware','Firmware and backup']].map(([k,l])=>`<button data-page="${k}" ${S.page==k?'aria-current="page"':''}>${l}</button>`).join('')}</nav><div class="conn"><i class="${S.live?'on':''}"></i><span>${S.busy?'Pedal restarts':S.live?'Pedal connected (simulated)':'No pedal connected'}</span><button class="link" data-act="conn" ${S.busy?'disabled':''}>${S.live?'Disconnect':'Connect'}</button><button class="btn ${pending()?'go':''}" data-act="restart" ${pending()&&!S.busy?'':'disabled'}>${pending()&&!S.busy?WARN:''}Restart pedal</button></div>`}
 function draw(){head();$('#main').innerHTML=(S.page=='editor'?editor:S.page=='settings'?settings:firmware)()}
 // while turning a knob only the parts that change
-function live(){$('#ped').innerHTML=pedal(mod(),sound(),pedalOpts());const R=rows();$('#list').innerHTML=list(R);$('#focus').innerHTML=focus(R);const n=$('#snds [aria-pressed=true] small'),b=bank();if(n&&b.cur)n.textContent=same(b.v,b.s[b.cur])?'saved':'changed, not saved'}
+function live(){$('#ped').innerHTML=pedal(mod(),sound(),pedalOpts());const R=rows();$('#list').innerHTML=list(R);$('#focus').innerHTML=focus(R);const n=$('#snds [aria-pressed=true] small'),b=bank();if(n&&b.cur)n.textContent=same(b.v,loaded(b))?(b.cur<0?'':'saved'):'changed, not saved'}
 function pick(){$('#dlg').innerHTML=`<div class="dh"><h2>Module for SW3 ${POS[S.slot]}</h2><button class="btn" data-act="close">Cancel</button></div>${S.live?'<p class="note" style="margin:0 20px">The new module runs after a restart, which you start yourself. Presets are kept.</p>':''}<div class="cards">${ORDER.map(m=>{const d=M[m],on=D.mods.map((s,j)=>s==m?POS[j]:0).filter(Boolean),cur=mod()==m;return `<button class="card mc" data-use="${m}" data-cur="${cur?1:0}" style="${vars(m)}"><span class="t">${icon(m)}${d.n}</span><span>${d.type}${on.length?', on SW3 '+on.join(' and '):''}</span><span>${d.about.split('. ').slice(0,2).join('. ').replace(/\.?$/,'.')}</span><span>FS1: ${d.f1.length?d.f1[0].toLowerCase():'no function'}</span></button>`}).join('')}</div>`;if(!$('#dlg').open)$('#dlg').showModal()}
 // ------------------------------------------------------------------ actions
 function use(m){D.mods[S.slot]=m;bank()}
@@ -349,6 +355,7 @@ document.addEventListener('click',e=>{const q=a=>e.target.closest(`[data-${a}]`)
  else if(t=q('inst')){const v=t.dataset.inst;D.inst=v}
  else if(t=q('save')){const j=+t.dataset.save;if(bank().s[j]&&ask!=j&&!same(bank().s[j],bank().v))S.ask=j;else save(j)}
  else if(t=q('snd'))load(+t.dataset.snd);
+ else if(t=q('ex'))example(+t.dataset.ex);
  else if(t=q('set'))setSw(...t.dataset.set.split(',').map(Number));
  else if(t=q('row'))S.sel=S.sel==t.dataset.row?'':t.dataset.row;
  else if(t=q('sw')){const i=+t.dataset.sw,o=q('opt');if(S.sel=='s'+i&&o)setSw(i,+o.dataset.opt.split(',')[1]);S.sel='s'+i}
