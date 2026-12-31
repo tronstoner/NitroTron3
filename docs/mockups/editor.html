@@ -173,12 +173,26 @@ const icons={
 const icon=m=>`<svg class="ic" viewBox="0 0 80 68" aria-hidden="true">${icons[m]}</svg>`;
 const vars=m=>`--b:${M[m].col.b};--i:${M[m].col.i}`;
 const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)/255};
+// colour towards black (t < 0) or white (t > 0)
+const tone=(h,t)=>{const n=parseInt(h.slice(1),16),f=c=>Math.round(t<0?c*(1+t):c+(255-c)*t);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+// The enclosure: a rounded face and its two visible walls (right in shade, bottom in light), seen slightly from the upper left.
+const F={x:10,y:8,w:424,h:726,r:32,dx:17,dy:25};
+function box(c,dark){const {x,y,w,h,r,dx,dy}=F,R=x+w,B=y+h,L=Math.hypot(dx,dy),nx=dy/L*r,ny=-dx/L*r,q=r*Math.SQRT1_2,P=(a,b)=>a.toFixed(1)+' '+b.toFixed(1),A=(a,b)=>`A${r} ${r} 0 0 1 ${P(a,b)}`;
+ const t=[R-r+nx,y+r+ny],b=[x+r-nx,B-r-ny],m=[R-r+q,B-r+q];           // where the walls leave the face, and the corner between them
+ const right=`M${P(...t)}L${P(t[0]+dx,t[1]+dy)}${A(R+dx,y+r+dy)}V${B-r+dy}${A(m[0]+dx,m[1]+dy)}L${P(...m)}A${r} ${r} 0 0 0 ${P(R,B-r)}V${y+r}A${r} ${r} 0 0 0 ${P(...t)}z`;
+ const bottom=`M${P(...m)}L${P(m[0]+dx,m[1]+dy)}${A(R-r+dx,B+dy)}H${x+r+dx}${A(b[0]+dx,b[1]+dy)}L${P(...b)}A${r} ${r} 0 0 0 ${P(x+r,B)}H${R-r}A${r} ${r} 0 0 0 ${P(...m)}z`;
+ const face=(i,at)=>`<rect x="${x+i}" y="${y+i}" width="${w-2*i}" height="${h-2*i}" rx="${r-i}" ${at}/>`,edge=dark?tone(c,.38):INK;
+ return `<pattern id="hr" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-52)"><path d="M0 2h5" stroke="${INK}" stroke-width="3"/></pattern><pattern id="hb" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-62)"><path d="M0 2h7" stroke="${INK}" stroke-width="1.1"/></pattern>
+ <g filter="url(#ro)"><path d="${right}${bottom}" fill="${INK}" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>${face(0,`fill="${INK}" stroke="${INK}" stroke-width="9"`)}
+ <path d="${right}" fill="${dark?tone(c,.12):tone(c,-.42)}"/><path d="${right}" fill="url(#hr)"/><path d="${bottom}" fill="${dark?tone(c,.26):tone(c,-.14)}"/><path d="${bottom}" fill="url(#hb)"/>
+ ${face(0,`fill="${c}" stroke="${edge}" stroke-width="3.5"`)}
+ <path d="M${P(x+6,B-r-20)}V${y+r}A${r-6} ${r-6} 0 0 1 ${P(x+r,y+6)}H${R-r-20}" fill="none" stroke="${tone(c,dark?.3:.6)}" stroke-width="3" stroke-linecap="round"/></g>
+ <clipPath id="fc">${face(2,'')}</clipPath>${face(3,'filter="url(#xe)" opacity=".7" style="pointer-events:none"')}`}
 function pedal(m,v,o={}){const d=M[m],K=d.k(...v.sw,v.k),X=[90,226,362],Y=[94,258],C=d.col,dark=lum(C.b)<.4,edge=lum(C.b)>.85?`stroke="${INK}" stroke-width="1.6"`:'',g=dark?'.62':'.08';
  let s=`<svg viewBox="0 0 462 772" role="group" aria-label="Pedal, ${d.n}"><defs>
  <filter id="ro" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="4" seed="8"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
  <filter id="xe" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55 .5" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 ${g} 0 0 0 0 ${g} 0 0 0 0 ${g} 0 0 0 -19 5.7"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
- <g filter="url(#ro)"><path d="${torn(24,20,428,742,5,3)}" fill="${INK}"/><path d="${torn(12,10,428,740,3,4)}" fill="${INK}"/><path d="${torn(19,17,414,726,3,5)}" fill="${C.b}"/></g>
- <path d="M20 18h412v724H20z" filter="url(#xe)" opacity=".7" style="pointer-events:none"/>`;
+ ${box(C.b,dark)}`;
  K.forEach((k,i)=>{const x=X[i%3],y=Y[i/3|0],val=v.k[i],a=-135+270*val,rot=[-1.6,1.1,-.7,1.3,-1.2,.8][i],on=o.sel===i,sd=k.t=='bi'?side(val):null;
   const nm=k.n.toUpperCase(),ns=Math.min(16,120/(nm.length*W));
   s+=`<g data-k="${i}" tabindex="0" role="button" aria-label="Knob ${i+1}: ${k.n}"><g transform="translate(${x} ${y})"><rect x="-66" y="-58" width="132" height="152" fill="transparent"/>
@@ -195,7 +209,7 @@ function pedal(m,v,o={}){const d=M[m],K=d.k(...v.sw,v.k),X=[90,226,362],Y=[94,25
   <g filter="url(#ro)"><path d="M${x-58} ${y+8}l7-12h15l7 12-7 12h-15z" fill="${INK}"/><path d="M${x-43} ${y+8}V${y+[-18,8,34][lv]}" stroke="${INK}" stroke-width="13"/><path d="M${x-43} ${y+8}V${y+[-17,8,33][lv]}" stroke="${CARD}" stroke-width="5"/><circle cx="${x-43}" cy="${y+[-19,8,35][lv]}" r="8" fill="${CARD}" stroke="${INK}" stroke-width="4"/></g>`;
   w[1].forEach((t,j)=>{if(!t)return;const yy=y-5+j*18;if(j==p)s+=`<rect x="${x-25}" y="${yy-11}" width="87" height="15.5" fill="${INK}"/>`;s+=T(x-21,yy,t,Math.min(12,81/(t.length*W)),{a:'start',c:j==p?CARD:INK})});
   s+='</g></g>'});
- s+=`<g filter="url(#ro)"><path d="${torn(6,472,446,80,6,60)}" fill="${INK}"/><path d="${torn(9,475,440,74,5,61)}" fill="${C.band}"/></g><g transform="translate(28 484) scale(.74)" fill="${C.bt}">${icons[m]}</g>
+ s+=`<g clip-path="url(#fc)"><g filter="url(#ro)"><path d="${torn(0,472,446,80,6,60)}" fill="${INK}"/><path d="${torn(0,475,446,74,5,61)}" fill="${C.band}"/></g></g><g transform="translate(28 484) scale(.74)" fill="${C.bt}">${icons[m]}</g>
  <text x="106" y="533" font-size="57" font-family="${FAT}" fill="${C.bt}" textLength="${Math.min(312,d.n.length*36)}" lengthAdjust="spacingAndGlyphs">${d.n.toUpperCase()}</text>`;
  [[84,d.f1],[368,d.f2]].forEach(([x,f],i)=>{const L=f.length?f.map((t,j)=>j?'hold: '+t.toLowerCase().replace('sw1','SW1'):t):['no function'];
   s+=`<g filter="url(#ro)"><circle cx="${x}" cy="626" r="40" fill="${C.knob}" ${dark?`stroke="${C.i}" stroke-width="2.5"`:''}/><circle cx="${x}" cy="626" r="25" fill="${CARD}"/><circle cx="${x}" cy="626" r="19" fill="none" stroke="${INK}" stroke-width="2.5"/><circle cx="${i?x-72:x+72}" cy="600" r="9" fill="${CARD}" stroke="${dark?C.i:INK}" stroke-width="4"/></g>
