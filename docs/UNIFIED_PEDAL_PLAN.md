@@ -141,8 +141,9 @@ Presets pages):
 Edits stay in the app until they are written; nothing on the pedal changes
 silently. No copying between presets (not asked for).
 
-Every control shows **what will be heard** (A2, 480 Hz, 4 repeats, echo 550 ms),
-never a clock position. The formulas are the modules' own; the real app must
+Every control shows **its own setting** in musical units (A, octave 3, 480 Hz,
+4 repeats, echo 550 ms): never a clock position, never a result that combines
+several knobs. The formulas are the modules' own; the real app must
 take them from one shared description and test them against the module code.
 Vestige's Time knob has its own scale: in time between the end stops, free loop
 length at either end stop.

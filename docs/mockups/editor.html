@@ -74,7 +74,7 @@ bordun:{n:'Bordun',type:'Oscillator / drone',col:{b:'#1d1c1a',i:'#efc11d',knob:'
  s2d:['Fixed: Knob 1 selects the note, Knob 2 the octave.','Octave-locked: the played note, placed in the octave selected by Knob 2.','Direct: the oscillator follows the played pitch, including bends.'],
  f1:[],f2:['Bypass'],
  k:(a,b)=>[b?bi('Interval','−12','+12','Down to −12 semitones, stepped.','Unison.','Up to +12 semitones, stepped.',{z:25}):bi('Note','−12','+12','Lower notes, down to −12 semitones, stepped.','A.','Higher notes, up to +12 semitones, stepped.',{z:25}),
-  st('Octave',7,'7 octaves',['Octave of the fixed note, A0 to A6. Noon: A3.','Octave into which the played note is placed.','Octave offset added to the played note.'][b]),
+  st('Octave',7,'7 octaves',['Octave of the drone note.','Octave into which the played note is placed.','Octaves added to the played note.'][b]),
   bi('Fine tune','−50 ct','+50 ct','Down to −50 cents.','No detuning.','Up to +50 cents.'),
   a==1?bi('Filter / fold','LP','fold','Low-pass filter closes.','Open.','Wavefolding increases.'):bi('Filter','LP','HP','Low-pass filter closes from 8 kHz to 250 Hz, with more saturation.','Open.','High-pass filter rises from 20 Hz to 2 kHz.'),
   bi('Voice',['unison','chord','PWM'][a],'FM',['Detuned unison, up to 7 voices.','Just-intonation chord, voices enter one by one.','Pulse-width modulation, first deeper, then faster.'][a],'One oscillator.','Through-zero FM from the instrument. Depth follows knob and input level.'),MIX]},
@@ -229,12 +229,12 @@ function value(m,sw,k,i){const [a,b]=sw,x=k[i],q=x<.5?-1:1;
  if(i==5)return `${FMT.num(x*100)} % effect`;
  const pwm=t=>t<.4?`PWM, depth ${U.pc(t/.4)}`:`PWM, ${U.hz(.2+(t-.4)/.6*1.8)}`,mid=(l,rr)=>q<0?l:rr;
  return ({bordun(){const st=k[0]>=.46&&k[0]<=.54?0:k[0]<.46?-(12-U.z(k[0]/.46,12)):U.z((k[0]-.54)/.46,12)+1,oc=U.z(k[1],7)-(D.inst=='guitar'?1:0);
-   if(i==0)return b?U.semi(st):U.note(21+oc*12+st);
-   if(i==1)return b==0?U.note(21+oc*12+st):b==1?`${U.note(20+oc*12)} to ${U.note(31+oc*12)}`:oc-1?`${U.sg(oc-1)} octave${Math.abs(oc-1)==1?'':'s'}`:'as played';
+   if(i==0)return b?U.semi(st):U.note(69+st).slice(0,-1);
+   if(i==1)return b<2?`octave ${FMT.num(oc)}`:oc-1?`${U.sg(oc-1)} octave${Math.abs(oc-1)==1?'':'s'}`:'as played';
    if(i==2)return `${U.sg(Math.round((x-.5)*100))} cents`;
    if(i==3)return a==1?mid(`low-pass, ${U.hz(U.ex(80,8000,2*x))}`,`folding ${U.pc(2*x-1)}`):mid(`low-pass, ${U.hz(U.ex(250,8000,2*x))}`,`high-pass, ${U.hz(U.ex(20,2000,2*x-1))}`);
-   const t=U.half(x,.04);return q>0?`FM ${U.pc(t*t*t)}`:a==0?`${voices(t)} voices, ${FMT.num(6+16*t)} cents`:a==1?`chord of ${Math.min(7,Math.floor(t*7)+1)}`:pwm(t)},
-  sprawl(){if(i==0){if(b==0)return U.semi(Math.round((x-.5)*24));if(b==1){const R=[-12,-7,-5,0,5,7,12,19,24,28,31,36],n=Math.round((x-.5)*(x<.5?24:72)),c=R.reduce((p,v,j)=>Math.abs(v-n)<Math.abs(R[p]-n)?j:p,0);return R.slice(Math.max(0,c-1),c+2).map(v=>U.sg(v)||'0').join(', ')+' semitones'}
+   const t=U.half(x,.04);return q>0?`FM ${U.pc(t*t*t)}`:a==0?`${voices(t)} voices, ${FMT.num(6+16*t)} cents`:a==1?(n=>`${n} chord voice${n==1?'':'s'}`)(Math.min(7,Math.floor(t*7)+1)):pwm(t)},
+  sprawl(){if(i==0){if(b==0)return U.semi(Math.round((x-.5)*24));if(b==1){const R=[-12,-7,-5,0,5,7,12,19,24,28,31,36],n=Math.round((x-.5)*(x<.5?24:72)),c=R.reduce((p,v,j)=>Math.abs(v-n)<Math.abs(R[p]-n)?j:p,0);return R[c]?'around '+U.semi(R[c]):'around unison'}
      const t=Math.abs(2*x-1);return t<.02?'no shift':`${q<0?'−':'+'}${U.hz(SHIFT_HZ((t-.02)/.98))}`}
    if(i==1)return `echo ${FMT.time((100+U.half(x,.06)*7900)/8)}, ${mid('reverse','forward')}`;
    if(i==2)return mid('smear ','glitch ')+U.pc(U.half(x,.06));
@@ -242,7 +242,7 @@ function value(m,sw,k,i){const [a,b]=sw,x=k[i],q=x<.5?-1:1;
    return mid('reverb ','feedback ')+U.pc(U.half(x,.05))},
   schism(){if(i==0)return b==0?U.hz(U.ex(20,8000,x)):b==1?(()=>{const N=['oo','oh','ah','eh','ee'],p=x*4,j=Math.round(p);return Math.abs(p-j)<.2?N[j]:`${N[Math.floor(p)]} to ${N[Math.ceil(p)]}`})():U.hz(U.ex(100,4000,x));
    if(i==1)return b==0?U.pc(x):b==1?`× ${FMT.num(.5+1.1*x,2)}`:mid('notch ','peak ')+U.pc(Math.min(1,Math.abs(2*x-1)/.5));
-   if(i==2){const t=Math.abs(2*x-1);return b==2?mid(`triangle, ${U.hz(U.ex(.02,80,t))}`,`random, ${U.hz(U.ex(.01,40,t))}`):mid(b?'to ee ':'slow ',b?'to oo ':'fast ')+U.pc(b?t:Math.pow(Math.max(0,(t-.05)/.95),2))}
+   if(i==2){const t=Math.abs(2*x-1);return b==2?mid(`triangle, ${U.hz(U.ex(.02,80,t))}`,`random, ${U.hz(U.ex(.01,40,t))}`):mid(b?'towards ee, ':'opens slowly, ',b?'towards oo, ':'opens fast, ')+U.pc(b?t:Math.pow(Math.max(0,(t-.05)/.95),2))}
    if(i==3)return a==0?mid('cheby ','folding ')+U.pc(Math.abs(2*x-1)):a==1?`type ${U.z(x,13)+1} of 13`:q<0?(t=>`${voices(t)} saws, ${FMT.num(10+25*t)} cents`)((.46-x)/.46):pwm(2*x-1);
    return U.db(x<.5?.25+1.5*x:1+(2*x-1)*7)},
   armitage(){const t=2*x-1,u=Math.abs(t),tb=U.z(k[0],11),md=U.z(k[0],3);
@@ -258,7 +258,7 @@ function value(m,sw,k,i){const [a,b]=sw,x=k[i],q=x<.5?-1:1;
      const u=U.half(x,.06),f=U.ex(.1,20,Math.min(u,.85));return `${mid('phaser','flanger')}, ${U.hz(u>.85?U.ex(f,200,(u-.85)/.15):f)}`}
    if(i==3)return mid('BBD ','tape ')+U.pc(Math.abs(2*x-1));
    const u=U.half(x,.05);return q<0?'reverb '+U.pc(u):`feedback ${U.pc(u*1.3)}${u*1.3>1?', self-oscillating':''}`},
-  vestige(){const u=U.half(x,.06);if(i==0)return mid('half speed ','double speed ')+U.pc(u);if(i==1)return TK.free1(x)?'free, '+mid('reverse','forward'):FMT.time(TK.ms(x));
+  vestige(){const u=U.half(x,.06);if(i==0)return U.pc(u)+mid(' half speed',' double speed');if(i==1)return TK.free1(x)?'free, '+mid('reverse','forward'):FMT.time(TK.ms(x));
    if(i==2){const v=U.half(x,.04);return b==0?mid('timelines ','odd cycles ')+U.pc(v):b==1?mid('degrade ','glitch ')+U.pc(v):q<0?`${FMT.num([.5,1,2,3,4,5,6,8,9,10,12,16,24][U.z(v,13)],0)=='1'&&U.z(v,13)==1?'1 pulse':[.5,1,2,3,4,5,6,8,9,10,12,16,24][U.z(v,13)]+' pulses'} per time`:(([h,n])=>`${h} hits in ${n}`)([[3,8],[2,5],[5,12],[4,9],[5,9],[7,12],[3,5],[5,8],[11,15],[7,9],[13,15]][U.z(v,11)])}
    if(i==3)return mid('BBD ','tape ')+U.pc(u);
    if(q>0)return `fade ${U.s(Math.max(.003,6*u))}`;if(a==2)return `sustain ${U.s(U.ex(12,1,Math.pow(u,1.5)))}`;const n=Math.max(1,8-Math.floor(u*8))*(a==1?2:1);return `${n} repeat${n==1?'':'s'}`}
@@ -307,7 +307,7 @@ function editor(){const m=mod(),d=M[m],q=D.slots[S.slot],c=S.cur[S.slot],R=rows(
   <div class="top"><h2>${S.explore?d.n:nameOf(D,S.slot)}</h2>${S.explore?'':`<button class="link" data-act="about" aria-expanded="${!!S.about}">${S.about?'Hide description':'Description'}</button>`}</div>${S.about||S.explore?`<p>${d.about}</p>`:''}
   ${!S.explore&&D.slots.filter(s=>s.m==m).length>1?`<p class="note">${d.n} is on more than one position. Each has its own sounds; loops and delay tails are shared.</p>`:''}${snds}
   <div id="list">${list(R)}</div></div></div><div class="focus" id="focus">${focus(R)}</div>`}
-const list=R=>R.map(x=>`<div class="ctl ${S.sel==x.id?'on':''}"><button data-row="${x.id}" aria-expanded="${S.sel==x.id}">${x.ic}<b>${x.n}</b><span class="val">${x.val}</span></button>${S.sel==x.id?`<div class="more">${x.h}</div>`:''}</div>`).join('');
+const list=R=>R.map(x=>`<div class="ctl ${S.sel==x.id?'on':''}"><button data-row="${x.id}" aria-expanded="${S.sel==x.id}">${x.ic}<b>${x.n}</b><span class="val">${x.val.charAt(0).toUpperCase()+x.val.slice(1)}</span></button>${S.sel==x.id?`<div class="more">${x.h}</div>`:''}</div>`).join('');
 const focus=R=>{const x=R.find(r=>r.id==S.sel);return x?`<b>${x.n}</b><div class="more">${x.h}</div>`:''};
 function firmware(){const f=S.flash,run=f>=0&&f<1;return `<h2>Firmware</h2><table><tr><td>Installed</td><td>1.0 beta 2 (example)</td></tr><tr><td>Available</td><td>1.0 beta 3 (example), ${FMT.date(new Date(2027,1,14))}</td></tr></table>
   <p style="margin-top:14px">The app first saves a backup file. The pedal then restarts in update mode; both LEDs alternate. Keep the USB cable connected until the pedal restarts.</p>
