@@ -273,6 +273,57 @@ ok('editor fits a phone', !(await wide()));
 await shot('phone');
 await size(1100, 900);
 
+// ---- backup, on the real firmware ----
+await go('?pedal=virtual#firmware');
+await until(CONNECTED);
+await sleep(300);
+const file = async (which: string, name: string, text: string) => {
+  await ev(
+    `(()=>{const i=document.querySelector('[data-file=${which}]'),d=new DataTransfer();d.items.add(new File([${text}],${
+      JSON.stringify(name)
+    }));i.files=d.files;i.dispatchEvent(new Event('change',{bubbles:true}))})()`,
+  );
+  await sleep(150);
+};
+await ev('(()=>{window.saved=null;const o=URL.createObjectURL;URL.createObjectURL=(b)=>{b.text().then((t)=>window.saved=t);return o(b)}})()');
+await click('[data-act="backup"]');
+ok('backup saved', (await until('!!window.saved')) && (await has('Saved as nitrotron3-')));
+await shot('firmware');
+await click('nav a[href="#editor"]');
+await sleep(80);
+await click('[data-slot="0"]');
+await click('[data-ex="0"]');
+await click('[data-save="2"]');
+await click('[data-save="2"]');
+await sleep(200);
+await click('nav a[href="#firmware"]');
+await sleep(80);
+await file('backup', 'x.json', '"nonsense"');
+ok('a wrong file is refused', await has('This file is not a backup.'));
+await file('backup', 'x.json', 'window.saved');
+ok('asks before replacing', await has('Replace everything on the pedal'));
+await shot('restore');
+await click('[data-act="restore"]');
+ok('restored', await until("document.body.innerText.includes('The backup is on the pedal.')"));
+await size(390, 844);
+ok('firmware page fits a phone', !(await wide()));
+await size(1100, 900);
+
+// ---- update, with a simulated bootloader ----
+await cmd('Page.addScriptToEvaluateOnNewDocument', {
+  source: (await Deno.readTextFile(new URL('fake-bootloader.js', import.meta.url))) +
+    ";window.boot=new FakeBootloader();Object.defineProperty(navigator,'usb',{value:{getDevices:async()=>[],requestDevice:async()=>window.boot}});",
+});
+await go('#firmware');
+ok('nothing released yet: only from a file', (await has('No version released yet.')) && (await disabled('[data-act="update"]')));
+await file('firmware', 'wrong.bin', 'new Uint8Array(9000)');
+ok('a wrong firmware is refused', await has('not a firmware for this pedal'));
+await file('firmware', 'beta.bin', 'fakeFirmware()');
+ok('says how to get into update mode', await has('hold both footswitches for 2 seconds'));
+await shot('update');
+await click('[data-act="choose"]');
+ok('installed', (await until("document.body.innerText.includes('beta.bin is installed')")) && (await ev('window.boot.started===0x90040000')));
+
 // ---- labels in every switch position ----
 pedal.hand('sw 2 0');
 const seen = new Set<string>();

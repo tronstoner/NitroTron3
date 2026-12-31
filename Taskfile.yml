@@ -51,6 +51,12 @@ tasks:
       - tools/app-facts.sh --check
       - cd app && deno task test && deno task check && deno task build && deno task browser
 
+  flash-unified:
+    desc: Build + flash the unified pedal as it will ship (modules and bass / guitar stored on the pedal, set in the editor)
+    cmds:
+      - make PEDAL=unified
+      - make PEDAL=unified program-dfu
+
   flash-unified-a:
     desc: Build + flash the unified pedal, fit proof A (SW3 = Vestige / Armitage / Sprawl); read with `task log`
     cmds:

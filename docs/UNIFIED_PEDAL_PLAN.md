@@ -231,9 +231,7 @@ Each slice ends in something to try. **R** = builder review before going on.
    `make PEDAL=unified SLOTS=... INSTRUMENT=...` forces them for a build.
 4. **Showcase app.** The workspace without a pedal, six description
    files, example sounds. **R: texts and labels.**
-   Built 2026-12-31: `app/` (`task editor`). It replaces the mockup. The page
-   Firmware and backup comes with slices 6 / 7, Connect with slice 5; until then
-   Values are tested against the real
+   Built 2026-12-31: `app/` (`task editor`). It replaces the mockup. Values are tested against the real
    module code (`tools/app-facts.sh`).
 5. **Connect.** USB link; configure, live editing in both directions. **R: whole flow.**
    Built 2026-12-31, not yet run on a pedal: `pedals/unified/link.h` (protocol) and
@@ -242,7 +240,11 @@ Each slice ends in something to try. **R** = builder review before going on.
    hardware, also in the tests. Settings page: input meter against the detection
    threshold of the playing module (`Module::DetectLevel`).
 6. **Update.** Flashing in the app, versions, backup first.
-7. **Presets.** Inspect, backup, restore, copy.
+   Built 2026-12-31, tested against a simulated bootloader only:
+   `app/src/lib/firmware.ts`. `tools/editor-firmware.sh` puts a version into the
+   editor; none is in it yet, so only "Install from file" works.
+7. **Backup.** Save and restore one file (built 2026-12-31, `app/src/lib/backup.ts`).
+   No copying between presets (builder: nobody asked for it).
 8. **Beta.** Release, manual from the description files, retire the old
    updater, clean up docs and superseded pedal targets (list first, delete only
    after a go).
@@ -250,6 +252,26 @@ Each slice ends in something to try. **R** = builder review before going on.
    a pedal (the DSP already builds for the computer; WebAssembly not tried).
 
 The shipping `pedals/nitrotron3/` stays untouched until slice 8.
+
+### First test on the pedal
+
+Everything above ran on the computer only. In this order, 1 first because it
+decides whether the rest makes sense:
+
+1. `task flash-unified-a`, then `task flash-unified-b`, each with `task log`:
+   every module on SW3, `cpu_max` below 1000 and `stack_free` well above 0.
+   Sound as before?
+2. `task flash-unified`: starts with Bordun / Sprawl / Schism, footswitch presets,
+   sounds still there after switching off. ChronoTron3's presets taken over?
+3. Listen while a sound is saved (3 s after the last change): any click or gap?
+4. Editor in Chrome (`task editor`, then http://127.0.0.1:8791/ without
+   `?pedal=virtual`), Connect. Turn knobs on both sides while playing: smooth?
+   USB noise with the cable in?
+5. Change a module, Restart pedal: comes back by itself?
+6. Settings: meter and sensitivity with real playing, first Vestige.
+7. Firmware and backup: save a backup, "Install from file" with
+   `build/NitroTron3.bin`, presets still there afterwards?
+8. Example sounds: tune by ear, positions into `examples` in `app/src/modules/*.ts`.
 
 ## 7. Risks
 

@@ -41,7 +41,7 @@ export interface Editor {
   setup: Setup;
   banks: Record<string, Bank>;
   /** 'none': exploring without a pedal */
-  link: 'none' | 'connecting' | 'connected' | 'restarting';
+  link: 'none' | 'connecting' | 'connected' | 'restarting' | 'updating';
   /** what the connected pedal runs since its last start */
   running: Running;
   slot: number;

@@ -1,16 +1,17 @@
 <script lang="ts">
   import EditorPage from './EditorPage.svelte';
+  import Firmware from './Firmware.svelte';
   import Settings from './Settings.svelte';
   import Warning from './WarningSign.svelte';
   import { restartWaits } from '../lib/model.ts';
   import { canConnect, connect, connectKnown, disconnect, editor, isVirtual, restart, show, view } from './state.svelte.ts';
 
-  const PAGES = [['editor', 'Editor'], ['settings', 'Settings']] as const;
-  const fromAddress = () => show(location.hash === '#settings' ? 'settings' : 'editor');
+  const PAGES = [['editor', 'Editor'], ['settings', 'Settings'], ['firmware', 'Firmware and backup']] as const;
+  const fromAddress = () => show(PAGES.find(([p]) => '#' + p === location.hash)?.[0] ?? 'editor');
   fromAddress();
   connectKnown();
   const STATE = $derived({
-    none: 'No pedal connected', connecting: 'Connecting', connected: isVirtual ? 'Virtual pedal connected' : 'Pedal connected', restarting: 'Pedal restarts',
+    none: 'No pedal connected', connecting: 'Connecting', connected: isVirtual ? 'Virtual pedal connected' : 'Pedal connected', restarting: 'Pedal restarts', updating: 'Pedal in update mode',
   }[editor.link]);
   const waiting = $derived(restartWaits(editor) && editor.link === 'connected');
 </script>
@@ -38,6 +39,6 @@
   {#if view.message}<p class="wait"><Warning /><span>{view.message}</span></p>{/if}
   {#if editor.link === 'connected' && view.mismatch}<p class="wait"><Warning /><span>The pedal and this editor have different versions, so some controls may be described wrongly. Update the pedal and reload this page.</span></p>{/if}
   <main>
-    {#if view.page === 'settings'}<Settings />{:else}<EditorPage />{/if}
+    {#if view.page === 'settings'}<Settings />{:else if view.page === 'firmware'}<Firmware />{:else}<EditorPage />{/if}
   </main>
 </div>

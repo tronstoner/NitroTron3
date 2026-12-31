@@ -23,3 +23,7 @@ export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const NOTES = ['A', 'A♯', 'B', 'C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯'];
 /** Note name, semitones counted from A. */
 export const noteFromA = (semi: number) => NOTES[((semi % 12) + 12) % 12];
+
+export const date = (d: Date) => new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+export const dateTime = (d: Date) =>
+  new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(d);

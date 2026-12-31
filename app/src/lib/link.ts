@@ -235,6 +235,10 @@ export class Link {
 
   private playing(w: string[]) {
     const e = this.e, ack = Number(w[1]), slot = Number(w[2]), from = Number(w[3]);
+    // the working sound is stored without a B line of its own: keep the backup complete
+    if (from === 0 && isHex(w[5], SOUND_BYTES)) {
+      this.sounds[(PEDAL_MODULES.indexOf(e.running.modules[slot]) * COPIES + e.running.copies[slot]) * SOUNDS_PER_COPY] = w[5];
+    }
     this.answers = this.answers.filter((a) => (a.n <= ack ? (a.done(), false) : true));
     if (!this.got.identity || !this.got.setup || !isHex(w[5], SOUND_BYTES)) return;
     if (e.link !== 'connected') {

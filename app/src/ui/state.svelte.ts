@@ -10,7 +10,7 @@ export const editor: model.Editor = $state(model.newEditor());
 
 /** k0..k5 knobs, s0..s2 switches, f0 / f1 footswitches, '' = none. */
 export type ControlId = '' | `k${number}` | `s${number}` | `f${number}`;
-export type Page = 'editor' | 'settings';
+export type Page = 'editor' | 'settings' | 'firmware';
 export const view = $state({
   page: 'editor' as Page,
   selected: 'k0' as ControlId,
@@ -37,7 +37,7 @@ export const pedal = () => link;
 const RESTART_MS = 15000, HELLO_MS = 3000;
 
 async function attach(find: () => Promise<import('../lib/link.ts').Transport | null>, asked: boolean) {
-  if (editor.link === 'connecting' || editor.link === 'connected') return;
+  if (editor.link === 'connecting' || editor.link === 'connected' || editor.link === 'updating') return;
   const before = editor.link;
   let port;
   try {
@@ -67,7 +67,7 @@ async function attach(find: () => Promise<import('../lib/link.ts').Transport | n
     if (link !== l) return;
     link = null;
     view.level = null;
-    if (editor.link !== 'restarting') editor.link = 'none';
+    if (editor.link !== 'restarting' && editor.link !== 'updating') editor.link = 'none';
   };
   l.start();
 }
@@ -97,6 +97,21 @@ export function restart() {
     setTimeout(again, 400);
   };
   setTimeout(again, 600);
+}
+// During an update the pedal leaves the serial port and comes back with the new firmware.
+export function startUpdate() {
+  link?.update();
+  editor.link = 'updating';
+}
+export function updateDone() {
+  if (editor.link !== 'updating' && editor.link !== 'none') return;
+  editor.link = 'none';
+  const until = Date.now() + RESTART_MS;
+  const again = async () => {
+    if (editor.link === 'none') await attach(finder.known, false);
+    if (editor.link === 'none' && Date.now() < until) setTimeout(again, 700);
+  };
+  setTimeout(again, 700);
 }
 export function show(page: Page) {
   if (view.page === page) return;

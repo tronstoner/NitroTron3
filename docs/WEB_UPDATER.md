@@ -1,5 +1,8 @@
 # Web Firmware Updater
 
+> For the NitroTron3 releases up to v0.5.x. The unified pedal is updated in its
+> editor (`app/`, `docs/UNIFIED_PEDAL_PLAN.md` slice 6), which uses the same DFU library.
+
 A browser-based flasher so pedal owners can update without installing
 `dfu-util`: connect USB, enter DFU mode, pick a firmware version, flash.
 Lives in `docs/updater/`, styled after [nitromahalia.net](https://nitromahalia.net/).
