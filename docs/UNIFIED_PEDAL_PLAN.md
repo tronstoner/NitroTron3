@@ -132,34 +132,42 @@ Presets pages):
 
 | Part | Content |
 |-|-|
-| Top | The three SW3 positions as module tabs; a second click opens the picker (all six modules: use, or try out without touching the setup). Bass / guitar |
+| Top | The three SW3 positions in their module colours, "Change module" opens the picker with all six; bass / guitar; Revert and Write to pedal appear only when something changed |
 | Left | The pedal, always visible; every knob, switch and footswitch can be operated |
-| Right | Current sound / preset 1 / preset 2, then one line per control. The control being touched opens with its full explanation (phone: panel at the bottom) |
-| Bottom bar | Only when something differs from the pedal: what, Undo, Discard all, Write to pedal, and whether the pedal restarts |
-| Firmware and backup | Second page: update (backup first), save and restore a backup file |
+| Right | Short description, the sounds stored on the pedal (current, preset 1, preset 2) to look at, and the one control being touched: scale, its value in musical units, what each side does |
+| Firmware | Second page: update (backup first), save and restore a backup file |
 
-Edits stay in the app until they are written; nothing on the pedal changes
-silently.
+Turning a control in the app only shows what it does; stored sounds are never
+changed from here (builder: no preset copying / editing unasked).
+
+Every control shows **what will be heard** (A2, 480 Hz, 4 repeats, echo 550 ms),
+never a clock position. The formulas are the modules' own; the real app must
+take them from one shared description and test them against the module code.
+
+**Look, from nitromahalia.net:** white sheet on black, the band's own lettering
+for the name, Arial, red = clickable, red block = action, red picture frame =
+selected, choices written as BASS / GUITAR. Not taken over: running text in
+capitals, the yellow edge on small text, dotted lines. No greys, icons or boxes
+in the app itself.
 
 - **One description file per module** (controls, labels per switch position,
   texts, colours, control revision) feeds the app, the manual drawings and the
   README tables. Today these are three separate sources.
-- Presets show knob positions and the active function, not computed values such
-  as Hz: that would copy the DSP mapping into the app.
 - **Look:** the ink drawing of the pedal (black, white, red offset hatching) and
   nitromahalia.net (red, yellow misprint edge, dotted rules, caps). The existing
   JPG is a flat image in perspective, so the pedal is redrawn as SVG with
   separate knobs, switches, LEDs and label fields.
-- **Direction (builder, 2026-12-31): poster print, more punk than arty**, torn
-  paper labels in typewriter, photocopy dirt. The band carries the module name.
+- **Direction (builder, 2026-12-31): poster print, more punk than arty**,
+  plain paper labels, photocopy dirt. The band carries the module name.
   Around each knob the manual's icon language: arrow = one direction, noon tick +
   two arrows = bipolar, separate ticks = steps; the active side is inverted.
+  Vestige's Time knob has its own: blocks at both ends = free loop length.
   Mockup: `docs/mockups/editor.html`.
 - **Colour pairs, no pastels and no all-primary set:** Bordun black / yellow, Sprawl grey /
   cyan, Schism white / red, Armitage blue / white, Mnemonic bottle green /
   acid green, Vestige strong pink / black.
   A module always shows its colours, also when it is not selected (outline =
-  selected). The app itself stays black and white with a red misprint edge.
+  selected).
 - **Modules are chosen in a picker** with an overview of all six, not a drop-down.
 - **Wording = the user manual's style:** what a control does, range, noon. No
   slogans, no invented sound names. Texts are written from the module code, not
