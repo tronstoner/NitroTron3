@@ -1,0 +1,157 @@
+# Unified pedal + editor — plan
+
+Status: **proposal, 2026-12-31. Nothing built.** Builds on `HARNESS_CONCEPT.md`
+(footswitches, presets, LEDs) and `ARCHITECTURE.md` (Module interface).
+
+**Goal:** one firmware with all six modules. The player picks which module sits
+on each SW3 position in a browser app, which also explains the modules, updates
+the firmware and backs up presets.
+
+## 1. Feasibility
+
+Measured from builds of `b96f8d7` (chronotron3, nitrotron3m bass + explorer).
+
+| Resource | Need | Limit | Verdict |
+|-|-|-|-|
+| Program (SRAM) | under 409 KB: both firmwares added up, shared code counted twice (223,620 + 184,824 bytes) | 491 KB | fits; the guitar copies of Bordun / Schism come on top, their size is not measured |
+| Audio buffers (SDRAM) | ~26 MB for all modules | 67 MB | fits, no loading needed |
+| RAM_D2 | ~36 KB (Vestige + Armitage) | 262 KB | fits |
+| Fast memory (DTCM), all six modules | ~149 KB | 131 KB | **does not fit** |
+| Fast memory, worst three (Vestige + Armitage + Sprawl) | ~119 KB | 131 KB | fits, ~12 KB left for the stack: **tight** |
+
+Module state in fast memory: Vestige 43.6 KB, Armitage (explorer) 25.5 + 4.1,
+Sprawl 16.1, Mnemonic 12.9, Schism 12.2, Bordun 0.3; shared envelope + tracker
+4.2; system ~29.
+
+Consequences:
+
+- **Only the chosen modules are created, at start.** All code is present; each
+  chosen module gets its state in fast memory, as today. A change needs a
+  restart, not a reflash.
+- **If 12 KB of stack is too little:** move system buffers (serial, SPI: ~8 KB)
+  or Sprawl's state out of fast memory. Slice 1 measures this.
+- **One engine per module.** The same module on two slots shares its engine:
+  three Vestiges would need 131 KB of fast memory alone. Each slot has its own
+  sound and presets; loops, tails and freezes carry across the switch.
+- **CPU:** only the active module runs, as today. But code moves in memory,
+  which can change speed. Slice 1 compares each module with its current build.
+
+Code hazard: modules read identically named constants with different values
+(`TRACK_*`, `PHASER_*`), and shared blocks compile against them. Linked
+together, the linker would silently keep one version. Each module, and each
+bass / guitar variant, therefore gets its own namespace. Bass / guitar changes
+array sizes, so Bordun and Schism are compiled twice and chosen at start.
+
+### Browser
+
+| | Chrome / Edge / Opera desktop | Firefox desktop 151+ | Safari, iPhone |
+|-|-|-|-|
+| Explore the modules | yes | yes | yes |
+| Configure, presets (Web Serial) | yes | yes, asks for a permission add-on | no |
+| Firmware update (WebUSB) | yes | no | no |
+
+Recent Chrome on Android may work on some phones; not a target.
+
+The pedal shows up as a different USB device in update mode, so the browser asks
+for permission a second time on the first update.
+
+## 2. Modules
+
+| Module | Source | FS1 | Bass / guitar |
+|-|-|-|-|
+| Bordun | nitrotron3m | free | yes |
+| Sprawl | chronotron3 (tap tempo, freeze, trail bypass) | tap / freeze | one tuning |
+| Schism | nitrotron3m (SW1 MID = PLL) | free | yes |
+| Armitage | nitrolab `explorer` (SW3 MID instance) | wet mute | one tuning |
+| Mnemonic | chronotron3 | tap / hold gesture | one tuning |
+| Vestige | chronotron3 | tap | one tuning |
+
+- FS2 = bypass everywhere. Bordun, Schism and Armitage get it from the shell.
+- FS1 on Bordun and Schism does nothing in the first version. Scenes
+  (`HARNESS_CONCEPT.md`) come later as one harness feature, not per module.
+- No tuning changes. Every module must render bit-identically to its source
+  build on the host.
+
+## 3. Stored on the pedal
+
+- **Setup:** module per slot, bass / guitar, input sensitivity (later).
+- **Sounds:** zero + 2 presets per module copy, e.g. Sprawl #1 and Sprawl #2.
+  They belong to the module copy, not the SW3 position: moving a module takes its
+  presets along, removing it keeps them for its return.
+- Each sound records its module's **control revision**. When an update changes
+  what a knob does, the editor marks older presets instead of hiding it.
+- New flash area, two alternating copies. ChronoTron3 presets are migrated.
+  NitroTron3's 24 presets are not (different model); their area is left alone.
+- An invalid setup falls back to Bordun / Sprawl / Schism.
+
+## 4. Pedal <-> app
+
+- USB serial in the normal firmware: identify, read / write setup, read / write
+  sounds, live control positions, restart, restart into update mode.
+- Handled in the main loop, never in the audio interrupt.
+- This changes a decision in `DEV_INTERFACE.md`: release builds get a USB way
+  into update mode. The footswitch gesture stays as the fallback.
+- Settings are few and curated, with safe ranges. The hundreds of development
+  constants stay in devtool.
+
+## 5. The app
+
+One page, no account, no server. Works without a pedal as a showcase.
+
+| View | Content |
+|-|-|
+| **Pedal** | The drawing with three slots; choose a module per slot; bass / guitar; "send to pedal" (restarts it) |
+| **Modules** | One page per module: what it does, first sounds to try, every control. Flipping a drawn switch changes the knob labels |
+| **Presets** | Zero, 1, 2 per slot shown on the drawing; name, backup to file, restore, copy |
+| **Update** | Installed and available version, what changed, backup offered first, flash |
+
+- **One description file per module** (controls, labels per switch position,
+  texts, colours, control revision) feeds the app, the manual drawings and the
+  README tables. Today these are three separate sources.
+- Preset names live in the app's backup, not on the pedal.
+- Presets show knob positions and the active function, not computed values such
+  as Hz: that would copy the DSP mapping into the app.
+- **Look:** the ink drawing of the pedal (black, white, red offset hatching) and
+  nitromahalia.net (red, yellow misprint edge, dotted rules, caps). The existing
+  JPG is a flat image in perspective, so the pedal is redrawn as SVG with
+  separate knobs, switches, LEDs and label fields.
+- **Per module:** two ink colours and one icon in the same hand.
+- Built with TypeScript + Svelte, published by the existing Pages workflow.
+  Replaces `docs/updater/`; its flashing code is reused.
+
+## 6. Slices
+
+Each slice ends in something to try. **R** = builder review before going on.
+
+1. **Fit proof.** All six modules in one firmware (`pedals/unified/`), trio
+   fixed in code, three modules created at start. Host: bit-identical per
+   module. Pedal: stack and CPU for the heaviest trio. **R: listen.**
+   *If it fails:* prebuilt firmware per module combination, and a change of
+   modules becomes a reflash from the same app.
+2. **Look.** Pedal drawing, colours + icons for six modules, the four views as
+   clickable mockup. Independent of slice 1. **R: direction, then details.**
+3. **Harness.** Setup storage, presets per module copy, bass / guitar at start,
+   FS2 bypass for all, migration. **R: play it.**
+4. **Showcase app.** Pedal and Modules views without a pedal, six description
+   files. **R: texts and labels.**
+5. **Connect.** USB link; configure, restart, live control positions on the
+   drawing. **R: whole flow.**
+6. **Update.** Flashing in the app, versions, backup first.
+7. **Presets.** Inspect, backup, restore, copy.
+8. **Beta.** Release, manual from the description files, retire the old
+   updater, clean up docs and superseded pedal targets (list first, delete only
+   after a go).
+9. **After the beta.** Scenes on FS1, input sensitivity, other instrument
+   settings.
+
+The shipping `pedals/nitrotron3/` stays untouched until slice 8.
+
+## 7. Risks
+
+| Risk | Handling |
+|-|-|
+| Stack too small with the heaviest trio | measured first (slice 1); ways out in section 1 |
+| Vestige is close to the CPU limit; new memory layout | compare against the current build on the pedal |
+| Modules still change during the beta | control revision per module; descriptions live next to the code |
+| Update fails halfway | bootloader stays intact, retry from the app |
+| Agents cannot reach the pedal through the app's own browser (no device picker) | simulated pedal for development; real USB is tested by the builder in Chrome |

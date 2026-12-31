@@ -345,6 +345,7 @@ nobody will find.
 
 ### Architecture & platform
 
+- `UNIFIED_PEDAL_PLAN.md` — **proposal (not built).** One firmware with all six modules, chosen per SW3 slot in a browser app that also explains the modules, updates the firmware and manages presets: feasibility numbers, storage, app views, slices.
 - `NITROLAB.md` — **current.** The NitroLab test-bench pedal: working method (one main module on SW3 UP, variation / breakout discovery slots with sweepable controls, overload switch-off) and the current slot assignment.
 - `ARMITAGE_ROADMAP.md` — **current.** Roadmap to Armitage milestone 1: benches (SW3), FM done, wavetable control simplification, Bench 3 decisions, port to Bench 1, catalogue of parked ideas.
 - `DEV_INTERFACE.md` — **current (concept, not built).** Local dev interface: devtool (Python) owns the pedal's USB serial, serves a page on localhost (log, live constants from a registry built from the constants files, flash button, changes file `tune/changes.json` for the agent to apply).
