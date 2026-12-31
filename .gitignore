@@ -19,3 +19,7 @@ research/
 # Python bytecode caches
 __pycache__/
 *.pyc
+
+# The editor (app/): built into docs/editor by the Pages workflow
+node_modules/
+docs/editor/

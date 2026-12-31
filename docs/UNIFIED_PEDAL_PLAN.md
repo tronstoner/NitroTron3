@@ -137,7 +137,8 @@ Presets pages):
 
 | Part | Content |
 |-|-|
-| Top | The three SW3 positions as module tabs; "Change" opens the picker with all six modules. Connection state, Connect / Disconnect |
+| Top | Pages, connection state, Restart pedal |
+| Module switch | The three modules stacked like the switch positions, a drawn switch beside them shows which one is on (builder: no "SW3 UP" labels); "Change" opens the picker with all six modules |
 | Left | The pedal, always visible; every knob and switch can be operated. First click selects and explains, dragging a knob or a click on a switch position changes it |
 | Right | Current / preset 1 / preset 2 with Save, then one line per control. The control being touched opens with its full explanation (phone: panel at the bottom) |
 | Settings | Second page: bass / guitar, input sensitivity |
@@ -223,6 +224,10 @@ Each slice ends in something to try. **R** = builder review before going on.
    `make PEDAL=unified SLOTS=... INSTRUMENT=...` forces them for a build.
 4. **Showcase app.** The workspace without a pedal, six description
    files, example sounds. **R: texts and labels.**
+   Built 2026-12-31: `app/` (`task editor`). It replaces the mockup. The page
+   Firmware and backup comes with slices 6 / 7, Connect with slice 5; until then
+   `?pedal=simulated` stands in for a pedal. Values are tested against the real
+   module code (`tools/app-facts.sh`).
 5. **Connect.** USB link; configure, live editing in both directions. **R: whole flow.**
 6. **Update.** Flashing in the app, versions, backup first.
 7. **Presets.** Inspect, backup, restore, copy.

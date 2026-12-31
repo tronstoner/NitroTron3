@@ -7,7 +7,7 @@ on:
   # Deploy on pushes to main that touch the published content
   push:
     branches: ["main"]
-    paths: ["docs/**", ".github/workflows/deploy-pages.yml"]
+    paths: ["docs/**", "app/**", ".github/workflows/deploy-pages.yml"]
 
   # Allows running the workflow manually from the Actions tab
   workflow_dispatch:
@@ -34,6 +34,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # The browser editor (app/) → docs/editor/ → https://<user>.github.io/NitroTron3/editor/
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Test and build the editor
+        working-directory: app
+        run: |
+          deno install --frozen
+          deno task test
+          deno task check
+          deno task build
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

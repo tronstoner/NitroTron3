@@ -1,0 +1,256 @@
+// Operates the built editor (docs/editor) in a real Chrome, with the simulated pedal, and checks what
+// happens. deno task browser [folder for screenshots]
+import { MODULE_IDS } from '../src/modules/index.ts';
+
+const CHROME = Deno.env.get('CHROME') ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const shots = Deno.args[0], root = new URL('../../docs/editor/', import.meta.url).pathname;
+const TYPES: Record<string, string> = { html: 'text/html', js: 'text/javascript', css: 'text/css' };
+const server = Deno.serve({ port: 0, hostname: '127.0.0.1', onListen() {} }, async (r) => {
+  const path = new URL(r.url).pathname.replace(/\/$/, '/index.html').slice(1);
+  try {
+    return new Response(await Deno.readFile(root + path), {
+      headers: { 'content-type': TYPES[path.split('.').pop()!] ?? 'application/octet-stream' },
+    });
+  } catch {
+    return new Response('', { status: 404 });
+  }
+});
+const base = `http://127.0.0.1:${server.addr.port}/`;
+const profile = await Deno.makeTempDir();
+const chrome = new Deno.Command(CHROME, {
+  args: ['--headless=new', '--disable-gpu', '--remote-debugging-port=9388', `--user-data-dir=${profile}`, 'about:blank'],
+  stdout: 'null',
+  stderr: 'null',
+}).spawn();
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+let target: { webSocketDebuggerUrl: string } | undefined;
+for (let i = 0; i < 60 && !target; i++) {
+  await sleep(200);
+  try {
+    target = (await (await fetch('http://127.0.0.1:9388/json')).json()).find((x: { type: string }) => x.type === 'page');
+  } catch { /* not up yet */ }
+}
+const ws = new WebSocket(target!.webSocketDebuggerUrl);
+await new Promise((r) => (ws.onopen = r));
+let id = 0;
+// deno-lint-ignore no-explicit-any
+const waiting: Record<number, (v: any) => void> = {}, errors: string[] = [];
+ws.onmessage = (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id) waiting[m.id](m.result);
+  else if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+  else if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) errors.push(JSON.stringify(m.params.args));
+};
+// deno-lint-ignore no-explicit-any
+const cmd = (method: string, params = {}) =>
+  new Promise<any>((r) => {
+    waiting[++id] = r;
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+const ev = async (x: string) => {
+  const r = await cmd('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true });
+  if (r.exceptionDetails) errors.push(x + ': ' + r.exceptionDetails.exception?.description);
+  return r.result.value;
+};
+const size = async (w: number, h: number) => {
+  await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 500 });
+  await sleep(120);
+};
+const shot = async (n: string) => {
+  if (shots) {
+    await Deno.writeFile(
+      `${shots}/${n}.png`,
+      Uint8Array.from(atob((await cmd('Page.captureScreenshot', { captureBeyondViewport: true })).data), (c) => c.charCodeAt(0)),
+    );
+  }
+};
+const go = async (path: string) => {
+  await cmd('Page.navigate', { url: 'about:blank' });
+  await cmd('Page.navigate', { url: base + path });
+  for (let i = 0; i < 50 && !(await ev("!!document.querySelector('.pedal svg, .set')")); i++) await sleep(50);
+  await sleep(100);
+};
+await cmd('Runtime.enable');
+await cmd('Page.enable');
+
+let bad = 0;
+const ok = (n: string, b: unknown) => {
+  if (!b) bad++;
+  console.log(b ? 'ok  ' : 'FAIL', n);
+};
+// real mouse input, so covered or tiny targets fail
+const box = async (q: string) =>
+  JSON.parse(
+    await ev(
+      `(()=>{const e=document.querySelector(${
+        JSON.stringify(q)
+      });if(!e)return 'null';e.scrollIntoView({block:'nearest'});return JSON.stringify(e.getBoundingClientRect())})()`,
+    ),
+  );
+const mouse = (type: string, x: number, y: number) =>
+  cmd('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1, buttons: type === 'mouseReleased' ? 0 : 1 });
+const click = async (q: string) => {
+  const b = await box(q);
+  if (!b) {
+    errors.push('not there: ' + q);
+    return;
+  }
+  const x = b.x + b.width / 2, y = b.y + b.height / 2;
+  await mouse('mousePressed', x, y);
+  await mouse('mouseReleased', x, y);
+  await sleep(40);
+};
+const drag = async (k: number, up: number) => {
+  const b = await box(`.pedal [data-k="${k}"]`), x = b.x + b.width / 2, y = b.y + 45;
+  await mouse('mousePressed', x, y);
+  await mouse('mouseMoved', x, y - up / 2);
+  await mouse('mouseMoved', x, y - up);
+  await mouse('mouseReleased', x, y - up);
+  await sleep(40);
+};
+const CODES: Record<string, number> = { Escape: 27, ArrowUp: 38 };
+const key = async (k: string) => {
+  for (const type of ['rawKeyDown', 'keyUp']) await cmd('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: CODES[k] });
+  await sleep(40);
+};
+const has = (t: string) => ev(`document.body.innerText.includes(${JSON.stringify(t)})`);
+const value = (row: string) => ev(`document.querySelector('[data-row="${row}"] .val').innerText`);
+const pressed = (q: string) => ev(`document.querySelector('${q}').getAttribute('aria-pressed')==='true'`);
+const disabled = (q: string) => ev(`document.querySelector('${q}').disabled`);
+const wide = () => ev('document.documentElement.scrollWidth>innerWidth');
+
+// ---- without a pedal ----
+await size(1100, 900);
+await go('');
+ok(
+  'without a pedal: says so, nothing to save or restart',
+  (await has('No pedal connected')) && (await disabled('[data-save="1"]')) && !(await ev("!!document.querySelector('[data-act=restart]')")),
+);
+await click('[data-ex="2"]');
+ok('examples play without a pedal', (await pressed('[data-ex="2"]')) && (await value('k4')).startsWith('FM'));
+await shot('explore');
+
+// ---- with the simulated pedal ----
+await go('?pedal=simulated');
+await shot('start');
+ok('pedal and list visible at 900 px', await ev("document.querySelector('.pedal').getBoundingClientRect().bottom<=900"));
+const before = await value('k3');
+await click('.pedal [data-k="3"]');
+ok(
+  'a click on a knob only selects',
+  (await value('k3')) === before && (await ev(`document.querySelector('[data-row="k3"]').getAttribute('aria-expanded')==='true'`)),
+);
+await drag(4, 60);
+ok('dragging turns it', (await value('k4')).startsWith('FM'));
+await drag(4, 400);
+ok('full right is reached', (await value('k4')) === 'FM 100 %');
+await drag(4, -400);
+await click('[data-snd="1"]');
+const preset = await value('k4');
+await drag(4, 50);
+ok('preset: change is marked', (await has('changed, not saved')) && (await value('k4')) !== preset);
+await click('[data-snd="0"]');
+await click('[data-snd="1"]');
+ok('... and dropped on loading', (await value('k4')) === preset);
+await click('[data-save="2"]');
+ok('save into an empty preset at once', await pressed('[data-snd="2"]'));
+await drag(4, 40);
+await click('[data-save="1"]');
+ok('overwriting asks', await has('Overwrite?'));
+await click('[data-row="k0"]');
+ok('any other click withdraws it', !(await has('Overwrite?')));
+await click('[data-save="1"]');
+await click('[data-save="1"]');
+ok('second click overwrites', (await pressed('[data-snd="1"]')) && !(await has('changed, not saved')));
+await click('[data-ex="1"]');
+ok('example', (await pressed('[data-ex="1"]')) && (await value('s1')) === 'Direct');
+await shot('example');
+await click('.pedal [data-opt="0,2"]');
+ok('switch: first click selects', (await value('s0')) === 'Saw');
+await click('.pedal [data-opt="0,2"]');
+ok('switch: second click switches', (await value('s0')) === 'Square');
+await click('.pedal [data-opt="2,1"]');
+await click('.pedal [data-opt="2,1"]');
+ok('SW3 changes the module', await pressed('[data-slot="1"]'));
+await click('[data-set="2,0"]');
+ok('switch from the list', await pressed('[data-slot="0"]'));
+await click('.pedal [data-k="2"]');
+await key('ArrowUp');
+await key('ArrowUp');
+ok('keyboard turns the knob and keeps the focus', (await value('k2')) === '+11 cents' && (await ev("document.activeElement.dataset.k==='2'")));
+
+await click('[data-slot="1"]');
+await click('[data-slot="1"]');
+ok('picker opens', await ev("document.querySelector('dialog').open"));
+await shot('picker');
+await key('Escape');
+await sleep(100);
+ok('Escape closes it', !(await ev("!!document.querySelector('dialog')")));
+await click('[data-slot="1"]');
+await click('[data-use="vestige"]');
+await sleep(1400);
+ok(
+  'no restart by itself',
+  (await has('after restart')) && (await has('The pedal still plays Sprawl here')) && (await disabled('[data-save="1"]')) &&
+    !(await disabled('[data-act=restart]')),
+);
+await shot('waiting');
+await click('[data-act=restart]');
+ok('restart only on the button', await has('Pedal restarts'));
+await sleep(1400);
+ok('then it runs', !(await has('after restart')) && !(await disabled('[data-save="1"]')));
+await click('[data-row="k1"]');
+await shot('time');
+await click('nav a[href="#settings"]');
+await sleep(80);
+await ev("(()=>{const x=document.querySelector('[data-sens=vestige]');x.value=4;x.dispatchEvent(new Event('input',{bubbles:true}))})()");
+await sleep(50);
+ok('sensitivity', await has('+4 dB'));
+await click('[data-inst=guitar]');
+ok('guitar waits', await has('still runs on bass'));
+await shot('settings');
+await size(390, 844);
+ok('settings fit a phone', !(await wide()));
+await shot('settings-phone');
+await click('nav a[href="#editor"]');
+await sleep(80);
+ok('editor fits a phone', !(await wide()));
+await shot('phone');
+await size(1100, 900);
+
+// ---- labels in every switch position ----
+const seen = new Set<string>();
+for (const m of MODULE_IDS) {
+  await go('?pedal=simulated');
+  await click('[data-slot="0"]');
+  await click(`[data-use="${m}"]`);
+  await sleep(60);
+  for (let a = 0; a < 3; a++) {
+    for (let b = 0; b < 3; b++) {
+      for (const k of [-300, 160, 300]) {
+        for (const [i, p] of [[0, a], [1, b]]) {
+          await click(`.pedal [data-opt="${i},${p}"]`);
+          await click(`.pedal [data-opt="${i},${p}"]`);
+        }
+        await drag(0, k);
+        await drag(1, k);
+        const r = await ev(`(()=>{const out=[];if(/undefined|NaN/.test(document.querySelector('main').innerHTML))out.push('undefined');
+      document.querySelectorAll('.pedal [data-k],.pedal [data-sw]').forEach(g=>{const r=g.querySelector('rect').getBoundingClientRect(),t=[...g.querySelectorAll('text')].filter(t=>t.textContent).map(t=>[t.textContent,t.getBoundingClientRect()]);
+      t.forEach(([n,p])=>{if(p.left<r.left-1||p.right>r.right+1)out.push(n+' too wide')});
+      for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){const A=t[i][1],B=t[j][1];if(A.left<B.right-1&&B.left<A.right-1&&A.top<B.bottom-6&&B.top<A.bottom-6)out.push(t[i][0]+' overlaps '+t[j][0])}});return out.join(', ')})()`);
+        if (r) seen.add(`${m} ${a}${b}: ${r}`);
+      }
+    }
+  }
+  await click('[data-snd="0"]');
+  await shot('module-' + m);
+}
+ok('labels fit in every switch position ' + [...seen].slice(0, 5).join(' | '), !seen.size);
+ok('no errors ' + errors.slice(0, 5).join(' | '), !errors.length);
+ws.close();
+chrome.kill();
+await chrome.status;
+await server.shutdown();
+await Deno.remove(profile, { recursive: true }).catch(() => {});
+console.log(bad ? `${bad} FAILED` : 'ALL OK');
+Deno.exit(bad ? 1 : 0);

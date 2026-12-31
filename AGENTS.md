@@ -43,6 +43,10 @@ Do not jump into code or propose changes without first understanding the project
 **Working in NitroLab** (`pedals/nitrolab/`, the test-bench pedal):
 - `docs/NITROLAB.md` — the lab's working method (main module on SW3 UP, breakout/variation slots with sweepable controls) and the current slots.
 
+**Working on the browser editor** (`app/`), or changing what a control of a module does:
+- `docs/UNIFIED_PEDAL_PLAN.md` § 5 — behaviour, look, wording rules. Texts and value formulas per module: `app/src/modules/*.ts`.
+- After a change to a module's knob ranges: `tools/app-facts.sh`, then `task editor-test`, and correct the module file.
+
 **Working on repo layout, `core/` vs `pedals/`, or a new pedal:**
 - `docs/ARCHITECTURE.md` — the platform/pedal/module seams and the block/module/mode/shell vocabulary.
 - `docs/ChronoTron3/` — specs and plans for the ChronoTron3 bundle (in progress).
@@ -81,6 +85,7 @@ NitroTron3/
 │   ├── main.cpp                #   shell: init, mode routing, audio dispatch
 │   ├── constants.h             #   compile-time config + INSTRUMENT profile
 │   └── preset_system.h         #   (nitrotron3) pedal-level footswitch policy
+├── app/                        # browser editor for the unified pedal (docs/UNIFIED_PEDAL_PLAN.md)
 ├── docs/                       # specs, plans, research (see ARCHITECTURE.md)
 ├── tools/                      # host-side tests + diag capture/analysis scripts
 ├── .agents/skills/             # reusable agent task recipes

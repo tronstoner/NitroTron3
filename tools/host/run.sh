@@ -152,5 +152,9 @@ fi
 rm -rf "$U_D"
 
 echo
+echo "== app_facts (the editor's values: do the modules still do what app/test/facts.json says?)"
+if tools/app-facts.sh --check; then echo "PASS  app_facts"; else echo "FAIL  app_facts"; fail=1; fi
+
+echo
 [ "$fail" -eq 0 ] && echo "ALL PASS" || echo "FAILURES"
 exit "$fail"

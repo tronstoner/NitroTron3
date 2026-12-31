@@ -1,0 +1,23 @@
+{
+  "nodeModulesDir": "auto",
+  "tasks": {
+    "dev": "deno run -A npm:vite",
+    "build": "deno run -A npm:vite build",
+    "check": "deno run -A npm:svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "deno test -A --no-check test",
+    "browser": "deno run -A test/browser.ts",
+    "serve": "deno run --allow-net=127.0.0.1:8791 --allow-read=../docs/editor serve.ts"
+  },
+  "fmt": {
+    "singleQuote": true,
+    "lineWidth": 150,
+    "include": [
+      "src/**/*.ts",
+      "test/**/*.ts",
+      "*.ts"
+    ]
+  },
+  "exclude": [
+    "node_modules"
+  ]
+}

@@ -1,0 +1,28 @@
+<!-- The three loaded modules, stacked like the positions of the module switch: the dot shows which one is on. -->
+<script lang="ts">
+  import ModuleIcon from './ModuleIcon.svelte';
+  import { nameOf, waits } from '../lib/model.ts';
+  import { MODULES } from '../modules/index.ts';
+  import { POSITIONS } from './positions.ts';
+  import { editor } from './state.svelte.ts';
+
+  let { pick }: { pick: () => void } = $props();
+  function choose(i: number) {
+    if (i !== editor.slot) editor.slot = i;
+    else if (editor.link !== 'restarting') pick();
+  }
+</script>
+
+<div class="slots" role="group" aria-label="Module switch">
+  <div class="track" aria-hidden="true"><i style:top="calc({editor.slot} * (100% - 20px) / 2)"></i></div>
+  <div class="rows">
+    {#each editor.setup.modules as id, i (i)}
+      <button class="mc" data-slot={i} aria-pressed={i === editor.slot} aria-label="{POSITIONS[i]}: {nameOf(editor, i)}{i === editor.slot ? ', change' : ''}"
+        style:--b={MODULES[id].colours.body} style:--i={MODULES[id].colours.ink} onclick={() => choose(i)}>
+        <ModuleIcon m={MODULES[id]} /><span class="nm">{nameOf(editor, i)}</span>
+        {#if waits(editor, i)}<small>after restart</small>{/if}
+        {#if i === editor.slot}<span class="chg">Change</span>{/if}
+      </button>
+    {/each}
+  </div>
+</div>

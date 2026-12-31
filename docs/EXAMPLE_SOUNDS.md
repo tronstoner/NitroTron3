@@ -10,6 +10,9 @@ has to be tuned by ear on the pedal before it ships; the builder decides on
 names, positions and which ones stay. Positions tuned on bass may need a second
 look on guitar.
 
+**The app plays what is in `examples` in `app/src/modules/*.ts`: tune there.** The
+table is the original draft.
+
 Knobs 0 to 1 (0.5 = noon), order K1 to K6. "Check" = compared with the controls
 as they are now (labels in `docs/mockups/editor.html`).
 
@@ -34,7 +37,7 @@ as they are now (labels in `docs/mockups/editor.html`).
 | Vestige | Frozen rhythm | .5 | .55 | .3 | .5 | .2 | .6 | DOWN Freeze | UP Rhythm | Frozen sound cut into patterns | K5 was "short fade"; it now limits the sustain time. Start from noon (endless) |
 | Vestige | Backwards room | .35 | .2 | .65 | .7 | .6 | .5 | UP One loop | MIDDLE Random | Reverse loop with errors | |
 
-## In the editor (proposal, not decided)
+## In the editor (built 2026-12-31)
 
 - Shown with the module, also without a pedal, where they explain the module.
 - Choosing one is heard at once and behaves like a loaded preset: temporary, it

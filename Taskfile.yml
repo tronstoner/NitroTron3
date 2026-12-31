@@ -38,6 +38,19 @@ tasks:
       - make PEDAL=chronotron3
       - make PEDAL=chronotron3 program-dfu
 
+  editor:
+    desc: Build the browser editor and show it at http://127.0.0.1:8791/editor.html (simulated pedal)
+    dir: app
+    cmds:
+      - deno task build
+      - deno task serve
+
+  editor-test:
+    desc: All tests of the browser editor (values against the module code, rules, types, operated in Chrome)
+    cmds:
+      - tools/app-facts.sh --check
+      - cd app && deno task test && deno task check && deno task build && deno task browser
+
   flash-unified-a:
     desc: Build + flash the unified pedal, fit proof A (SW3 = Vestige / Armitage / Sprawl); read with `task log`
     cmds:
