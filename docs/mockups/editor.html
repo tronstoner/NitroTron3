@@ -7,60 +7,58 @@
 :root{--ink:#161616;--paper:#fff;--card:#f7f5ef;--red:#d9201a;--type:"Courier New",Courier,monospace;--fat:Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:#161616;color:var(--ink);font:700 15px/1.45 var(--type)}
-.sheet{max-width:1080px;margin:0 auto;background:var(--paper);min-height:100vh;padding:0 28px 48px}
-header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 28px;padding:18px 0 14px}
-h1{font:400 56px/.95 var(--fat);margin:0;letter-spacing:.5px;text-shadow:2px 1px 0 var(--red)}
-nav{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.sheet{max-width:1080px;margin:0 auto;background:var(--paper);min-height:100vh;padding:0 28px 90px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:14px 0 12px}
+h1{font:400 40px/.95 var(--fat);margin:0;letter-spacing:.5px;text-shadow:2px 1px 0 var(--red)}
+nav{display:flex;gap:18px;margin-right:auto}
 button{font:inherit;color:inherit}
-.btn,nav button{background:#fff;border:0;box-shadow:inset 0 0 0 2px var(--ink);padding:8px 14px;cursor:pointer}
-nav button[aria-current=page],.btn.main,.btn:hover:not(:disabled),nav button:hover{background:var(--ink);color:#fff}
-.btn:disabled{background:#fff;color:#777;box-shadow:inset 0 0 0 2px #bbb;cursor:default}
+nav button{background:none;border:0;padding:6px 0;cursor:pointer;border-bottom:4px solid transparent}nav button[aria-current=page],nav button:hover{border-color:var(--ink)}
+.btn{background:#fff;border:0;box-shadow:inset 0 0 0 2px var(--ink);padding:7px 13px;cursor:pointer}
+.btn.main,.btn:hover:not(:disabled){background:var(--ink);color:#fff}
+.btn:disabled{color:#777;box-shadow:inset 0 0 0 2px #bbb;cursor:default}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.status{margin:0 0 22px;padding:7px 0;border-top:4px dotted var(--ink);border-bottom:4px dotted var(--ink);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 24px}
-.cols{display:grid;grid-template-columns:minmax(300px,440px) 1fr;gap:34px;align-items:start}
-.pedal svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
-.pedal [data-k],.pedal [data-sw]{cursor:pointer}
-h2{font:400 28px/1.05 var(--fat);margin:0 0 10px}
-h3{font:400 19px/1.1 var(--fat);letter-spacing:.3px;margin:24px 0 8px;border-bottom:4px dotted var(--ink);padding-bottom:5px}
-p{margin:0 0 12px;max-width:64ch}
-.mc{background:var(--b);color:var(--i);position:relative}
-.mc svg.ic{fill:var(--i);display:block}
-.slot{display:grid;grid-template-columns:74px 56px 1fr auto;gap:14px;align-items:center;padding:12px 14px;margin-bottom:10px;cursor:pointer}
-.slot[data-on="1"]{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ink)}
-.slot .pos{font:400 17px/1 var(--fat)}.slot .nm{font:400 25px/1 var(--fat);letter-spacing:.3px}.slot small{display:block;margin-top:4px;font-size:12px}
-.slot .ic{width:52px;height:46px}
-.slot button{box-shadow:inset 0 0 0 2px var(--ink);background:var(--card);color:var(--ink);border:0;padding:7px 11px;cursor:pointer;font-size:13px}.slot button:hover{background:var(--ink);color:#fff}
-.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:24px}
-.tabs button{border:0;padding:9px 2px 7px;cursor:pointer;font:400 16px/1.1 var(--fat);letter-spacing:.3px}
-.tabs .ic{width:42px;height:37px;margin:0 auto 5px}
-.tabs button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ink)}
-.seg{display:inline-flex;box-shadow:inset 0 0 0 2px var(--ink)}.seg button{background:none;border:0;padding:8px 18px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
-.ctl{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:9px 10px 9px 8px;border-bottom:2px dotted #999;cursor:pointer}
-.ctl svg{width:44px;height:44px}.ctl.on{background:var(--card);box-shadow:inset 5px 0 0 var(--ink)}
-.ctl b{font:400 17px/1.2 var(--fat);letter-spacing:.3px}.ctl b small{font:700 12px var(--type);color:#555;margin-left:6px}
-.ctl dl{margin:3px 0 0;display:grid;grid-template-columns:62px 1fr;gap:1px 8px;font-size:13.5px;line-height:1.35}.ctl dt{color:#555}.ctl dd{margin:0}
-.ctl dl .now{background:var(--ink);color:#fff;padding:0 4px;margin-left:-4px;justify-self:start}
-.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:12px;margin:2px 0 8px}.key span{display:flex;align-items:center;gap:5px}.key svg{width:26px;height:26px}
-.grid{display:grid;grid-template-columns:104px repeat(3,1fr);gap:8px;margin-bottom:6px;align-items:stretch}
-.grid .h{align-self:center;font:400 17px/1.15 var(--fat)}.grid .h small{display:block;font:700 12px var(--type)}
-.snd{border:0;padding:10px;text-align:left;cursor:pointer;min-width:0;min-height:58px}.snd[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ink)}
-.snd:disabled{background:#fff;color:#777;box-shadow:inset 0 0 0 2px #bbb;cursor:default}.snd small{display:block;font-size:12px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
-table{border-collapse:collapse;width:100%;font-size:14px}td{padding:5px 10px 5px 0;border-bottom:2px dotted #999;vertical-align:top}
-.bar{height:22px;box-shadow:inset 0 0 0 2px var(--ink);margin:14px 0;max-width:560px}.bar i{display:block;height:100%;width:0;background:var(--ink)}
+h2{font:400 28px/1.05 var(--fat);margin:0 0 4px}h3{font:400 19px/1.1 var(--fat);letter-spacing:.3px;margin:26px 0 8px;border-bottom:4px dotted var(--ink);padding-bottom:5px}
+p{margin:0 0 12px;max-width:66ch}
+.mc{background:var(--b);color:var(--i)}.mc .ic{fill:var(--i);display:block}
+.seg{display:inline-flex;box-shadow:inset 0 0 0 2px var(--ink)}.seg button{background:none;border:0;padding:7px 14px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.inst{display:flex;align-items:center;gap:9px;font-size:13px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:4px 0 24px}
+.slots button{border:0;text-align:left;padding:11px 13px;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;min-width:0}
+.slots .ic{width:46px;height:40px;grid-row:span 2}.slots .nm{font:400 25px/1 var(--fat);letter-spacing:.3px}.slots small{font-size:12px;grid-column:2}
+.slots .pos{font-size:12px}.slots .chg{grid-column:3;font-size:12px;background:var(--card);color:var(--ink);padding:3px 7px;visibility:hidden}
+.slots button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ink)}.slots button[aria-pressed=true] .chg{visibility:visible}
+.cols{display:grid;grid-template-columns:minmax(300px,min(440px,calc((100vh - 222px)*.598))) minmax(0,1fr);gap:36px;align-items:start}
+.pedal{position:sticky;top:12px}.pedal svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.pedal [data-k],.pedal [data-sw],.pedal [data-f]{cursor:pointer}
+.top{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:10px}.top h2{margin:0}
+.link{background:none;border:0;padding:0;cursor:pointer;border-bottom:2px dotted var(--ink)}.link:hover{background:var(--ink);color:#fff}
+.snds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.snds button{background:var(--card);border:0;padding:8px 10px;text-align:left;cursor:pointer;min-width:0}.snds button[aria-pressed=true]{background:var(--ink);color:#fff}.snds small{display:block;font-size:12px;font-weight:400}
+.acts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;min-height:24px;margin-bottom:14px}
+.ctl{border-bottom:2px dotted #999}.ctl.on{background:var(--card);box-shadow:inset 5px 0 0 var(--ink)}
+.ctl>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:30px 1fr auto;gap:11px;align-items:center;width:100%;padding:5px 10px 5px 12px;cursor:pointer}.ctl>button:hover{background:var(--card)}.ctl>button:focus-visible{outline:3px solid var(--red)}
+.ctl svg{width:30px;height:30px;display:block}.ctl b{font:400 17px/1.2 var(--fat);letter-spacing:.3px}.ctl .val{font-size:13px;text-align:right}
+.more{padding:0 12px 11px 53px;font-size:14px;line-height:1.4}.more dl{margin:0;display:grid;grid-template-columns:52px 1fr;gap:2px 8px}.more dt{color:#555}.more dd{margin:0}
+.now{background:var(--ink);color:#fff;padding:0 4px;margin-left:-4px;justify-self:start}
+.opts{display:grid;gap:4px}.opts button{background:none;border:0;padding:2px 5px;margin-left:-5px;text-align:left;cursor:pointer}.opts button[aria-pressed=true]{background:var(--ink);color:#fff}.opts button:hover{box-shadow:inset 0 0 0 2px var(--ink)}.opts i{font-style:normal;display:inline-block;width:64px;opacity:.75}
+.view{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px;margin:0 0 22px;background:var(--card);box-shadow:inset 0 0 0 2px var(--ink)}.view span{margin-right:auto}
+.bar2{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;z-index:5}.bar2>div{max-width:1080px;margin:0 auto;padding:10px 28px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px}.bar2 .what{flex:1;min-width:200px}
+.bar2 .btn{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}.bar2 .btn.main,.bar2 .btn:hover:not(:disabled){background:#fff;color:var(--ink)}
+.focus{display:none}
 .note{font-size:13px;color:#333}
-dialog{border:0;padding:0;background:#fff;color:var(--ink);width:min(940px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 0 0 6px var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.72)}
-.dh{display:flex;align-items:center;gap:12px;padding:16px 18px 6px}.dh h2{margin:0;flex:1}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:12px 18px 20px}
-.cards button{border:0;text-align:left;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.4}
-.cards button:hover,.cards button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ink)}
-.cards .t{display:flex;align-items:center;gap:12px;font:400 27px/1 var(--fat);letter-spacing:.3px}.cards .ic{width:54px;height:48px}
-.cards em{font-style:normal;font-size:12px;margin-top:auto;padding-top:6px}
-@media(max-width:760px){.sheet{padding:0 14px 40px}h1{font-size:44px}nav{margin-left:0}.cols{grid-template-columns:1fr;gap:24px}.pedal{max-width:440px;margin:0 auto;width:100%}.tabs{grid-template-columns:repeat(3,1fr)}.cards{grid-template-columns:1fr}.slot{grid-template-columns:62px 44px 1fr;gap:10px}.slot .ic{width:42px;height:37px}.slot button{grid-column:2/-1;justify-self:start}.grid{grid-template-columns:repeat(3,1fr)}.grid .h{grid-column:1/-1;margin-top:8px}}
-</style></head><body><div class="sheet">
-<header><h1>NITROTRON3</h1><nav id="nav"></nav></header>
-<div class="status" id="status"></div><main id="main"></main></div><dialog id="dlg" aria-label="Choose a module"></dialog>
+table{border-collapse:collapse;font-size:14px;width:100%;max-width:560px}td{padding:5px 10px 5px 0;border-bottom:2px dotted #999}
+.prog{height:22px;box-shadow:inset 0 0 0 2px var(--ink);margin:14px 0;max-width:560px}.prog i{display:block;height:100%;width:0;background:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+dialog{border:0;padding:0;background:#fff;color:var(--ink);width:min(960px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 0 0 6px var(--ink)}dialog::backdrop{background:rgba(0,0,0,.72)}
+.dh{display:flex;align-items:center;gap:12px;padding:16px 18px 4px}.dh h2{margin:0;flex:1}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:14px 20px 22px}
+.card{padding:14px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.4}.card[data-cur="1"]{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ink)}
+.card .t{display:flex;align-items:center;gap:12px;font:400 27px/1 var(--fat);letter-spacing:.3px}.card .ic{width:50px;height:44px}
+.card .b{margin-top:auto;padding-top:8px;display:flex;gap:7px}.card .b button{background:var(--card);color:var(--ink);border:0;box-shadow:inset 0 0 0 2px var(--ink);padding:6px 10px;cursor:pointer}.card .b button:hover:not(:disabled){background:var(--ink);color:#fff}.card .b button:disabled{opacity:.75;cursor:default}
+@media(max-width:760px){.sheet{padding:0 12px 210px}h1{font-size:32px}.slots{gap:8px;margin-bottom:16px}.slots button{grid-template-columns:1fr;padding:8px}.slots .ic{width:34px;height:29px;grid-row:auto}.slots .nm{font-size:18px}.slots small{display:none}.slots .chg{grid-column:1;justify-self:start}
+ .cols{grid-template-columns:minmax(0,1fr);gap:18px}.pedal{position:static;max-width:430px;margin:0 auto;width:100%}.cards{grid-template-columns:1fr}.bar2>div{padding:9px 12px}.ctl .more,.bar2 [data-act=discard]{display:none}
+ .focus{display:block;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:4px solid var(--ink);padding:9px 12px;z-index:4;max-height:44vh;overflow:auto}.focus .more{padding:4px 0 0}.focus b{font:400 17px/1.2 var(--fat)}.withbar .focus{bottom:var(--bar,92px)}}
+</style></head><body><div class="sheet"><header id="head"></header><main id="main"></main></div><div id="foot"></div><dialog id="dlg" aria-label="Choose a module"></dialog>
 <script>
 'use strict';
 // ------------------------------------------------------------------ module descriptions
@@ -138,13 +136,6 @@ const ORDER=Object.keys(M),POS=['UP','MIDDLE','DOWN'],S1D={bordun:['','',''],spr
 const FMT={knob(v){const h=7+Math.round(v*20)/2;return `${((Math.floor(h)-1)%12)+1}:${h%1?'30':'00'}`},
  date:(d,loc='en-GB')=>new Intl.DateTimeFormat(loc,{day:'numeric',month:'short',year:'numeric'}).format(d),pct:v=>`${Math.round(v*100)}%`};
 const side=v=>v<.46?-1:v>.54?1:0;
-// ------------------------------------------------------------------ state
-const DEF={bordun:[.5,.5,.5,.35,.5,.5],sprawl:[.5,.75,.5,.5,.5,.5],schism:[.6,.3,.65,.7,.5,.6],armitage:[.5,.4,.7,.35,.5,.6],mnemonic:[.5,.5,.5,.6,.65,.45],vestige:[.5,.7,.5,.5,.5,.5]};
-const snd=(k,sw=[0,0])=>({k:[...k],sw:[...sw]});
-const newSlot=m=>({m,cur:0,s:[snd(DEF[m]),snd(DEF[m].map((v,i)=>i==3?1-v:v),[1,1]),null]});
-const S={view:'pedal',slot:0,slots:['bordun','sprawl','schism'].map(newSlot),inst:'bass',sent:'',busy:0,mod:'sprawl',demo:{},sel:0,flash:-1,pick:-1};
-ORDER.forEach(m=>S.demo[m]=snd(DEF[m]));
-const sig=()=>S.slots.map(s=>s.m).join()+S.inst;S.sent=sig();
 // ------------------------------------------------------------------ drawing
 let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 function torn(x,y,w,h,j=2.2,sd=7){seed=sd*7919+1;let p=[];const nx=Math.max(3,Math.round(w/13)),ny=Math.max(1,Math.round(h/15));
@@ -193,7 +184,7 @@ function pedal(m,v,o={}){const d=M[m],K=d.k(...v.sw,v.k),X=[90,226,362],Y=[94,25
  <filter id="ro" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="4" seed="8"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
  <filter id="xe" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55 .5" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 ${g} 0 0 0 0 ${g} 0 0 0 0 ${g} 0 0 0 -19 5.7"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
  ${box(C.b,dark)}`;
- K.forEach((k,i)=>{const x=X[i%3],y=Y[i/3|0],val=v.k[i],a=-135+270*val,rot=[-1.6,1.1,-.7,1.3,-1.2,.8][i],on=o.sel===i,sd=k.t=='bi'?side(val):null;
+ K.forEach((k,i)=>{const x=X[i%3],y=Y[i/3|0],val=v.k[i],a=-135+270*val,rot=[-1.6,1.1,-.7,1.3,-1.2,.8][i],on=o.sel==='k'+i,sd=k.t=='bi'?side(val):null;
   const nm=k.n.toUpperCase(),ns=Math.min(16,120/(nm.length*W));
   s+=`<g data-k="${i}" tabindex="0" role="button" aria-label="Knob ${i+1}: ${k.n}"><g transform="translate(${x} ${y})"><rect x="-66" y="-58" width="132" height="152" fill="transparent"/>
   ${range(k,46,C.i)}<g filter="url(#ro)"><circle r="32" fill="${C.knob}" ${dark?`stroke="${C.i}" stroke-width="2.5"`:''}/></g><g transform="rotate(${a.toFixed(1)})"><path d="M0-9V-31" stroke="${C.pt||(dark?C.i:'#fff')}" stroke-width="7"/></g></g>
@@ -205,64 +196,102 @@ function pedal(m,v,o={}){const d=M[m],K=d.k(...v.sw,v.k),X=[90,226,362],Y=[94,25
   else s+=T(x,y2,k.w,Math.min(11.5,120/(k.w.length*W)));
   s+='</g></g>'});
  [d.s1,d.s2,['Module',o.slots?o.slots.map(q=>M[q].n):['','','']]].forEach((w,i)=>{const x=X[i],y=410,p=i<2?v.sw[i]:(o.slots?o.slot:-1),lv=p<0?1:p;
-  s+=`<g data-sw="${i}" tabindex="0" role="button" aria-label="Switch ${i+1}: ${w[0]}, ${w[1][lv]}"><rect x="${x-66}" y="${y-44}" width="132" height="92" fill="transparent"/><g transform="rotate(${[1,-1.2,.9][i]} ${x} ${y})"><path d="${torn(x-64,y-40,128,85,3,40+i)}" fill="${CARD}" ${edge}/>${T(x+17,y-25,w[0].toUpperCase(),Math.min(13,86/(w[0].length*W)))}
+  s+=`<g data-sw="${i}" tabindex="0" role="button" aria-label="Switch ${i+1}: ${w[0]}, ${w[1][lv]}"><rect x="${x-66}" y="${y-44}" width="132" height="92" fill="transparent"/><g transform="rotate(${[1,-1.2,.9][i]} ${x} ${y})"><path d="${torn(x-64,y-40,128,85,3,40+i)}" fill="${CARD}" ${o.sel==='s'+i?`stroke="${C.i==CARD?INK:C.i}" stroke-width="4"`:edge}/>${T(x+17,y-25,w[0].toUpperCase(),Math.min(13,86/(w[0].length*W)))}
   <g filter="url(#ro)"><path d="M${x-58} ${y+8}l7-12h15l7 12-7 12h-15z" fill="${INK}"/><path d="M${x-43} ${y+8}V${y+[-18,8,34][lv]}" stroke="${INK}" stroke-width="13"/><path d="M${x-43} ${y+8}V${y+[-17,8,33][lv]}" stroke="${CARD}" stroke-width="5"/><circle cx="${x-43}" cy="${y+[-19,8,35][lv]}" r="8" fill="${CARD}" stroke="${INK}" stroke-width="4"/></g>`;
   w[1].forEach((t,j)=>{if(!t)return;const yy=y-5+j*18;if(j==p)s+=`<rect x="${x-25}" y="${yy-11}" width="87" height="15.5" fill="${INK}"/>`;s+=T(x-21,yy,t,Math.min(12,81/(t.length*W)),{a:'start',c:j==p?CARD:INK})});
   s+='</g></g>'});
  s+=`<g clip-path="url(#fc)"><g filter="url(#ro)"><path d="${torn(0,472,446,80,6,60)}" fill="${INK}"/><path d="${torn(0,475,446,74,5,61)}" fill="${C.band}"/></g></g><g transform="translate(28 484) scale(.74)" fill="${C.bt}">${icons[m]}</g>
  <text x="106" y="533" font-size="57" font-family="${FAT}" fill="${C.bt}" textLength="${Math.min(312,d.n.length*36)}" lengthAdjust="spacingAndGlyphs">${d.n.toUpperCase()}</text>`;
  [[84,d.f1],[368,d.f2]].forEach(([x,f],i)=>{const L=f.length?f.map((t,j)=>j?'hold: '+t.toLowerCase().replace('sw1','SW1'):t):['no function'];
-  s+=`<g filter="url(#ro)"><circle cx="${x}" cy="626" r="40" fill="${C.knob}" ${dark?`stroke="${C.i}" stroke-width="2.5"`:''}/><circle cx="${x}" cy="626" r="25" fill="${CARD}"/><circle cx="${x}" cy="626" r="19" fill="none" stroke="${INK}" stroke-width="2.5"/><circle cx="${i?x-72:x+72}" cy="600" r="9" fill="${CARD}" stroke="${dark?C.i:INK}" stroke-width="4"/></g>
-  <g transform="rotate(${i?-1.3:1.1} ${x} 698)"><path d="${torn(x-(i?70:60),676,130,12+15*L.length,3,70+i)}" fill="${CARD}" ${edge}/>`+L.map((t,j)=>T(x+(i?-5:5),690+j*15,t,Math.min(12,122/(t.length*W)))).join('')+'</g>'});
+  s+=`<g data-f="${i}" tabindex="0" role="button" aria-label="Footswitch ${i+1}"><g filter="url(#ro)"><circle cx="${x}" cy="626" r="40" fill="${C.knob}" ${dark?`stroke="${C.i}" stroke-width="2.5"`:''}/><circle cx="${x}" cy="626" r="25" fill="${CARD}"/><circle cx="${x}" cy="626" r="19" fill="none" stroke="${INK}" stroke-width="2.5"/><circle cx="${i?x-72:x+72}" cy="600" r="9" fill="${CARD}" stroke="${dark?C.i:INK}" stroke-width="4"/></g>
+  <g transform="rotate(${i?-1.3:1.1} ${x} 698)"><path d="${torn(x-(i?70:60),676,130,12+15*L.length,3,70+i)}" fill="${CARD}" ${o.sel==='f'+i?`stroke="${C.i==CARD?INK:C.i}" stroke-width="4"`:edge}/>`+L.map((t,j)=>T(x+(i?-5:5),690+j*15,t,Math.min(12,122/(t.length*W)))).join('')+'</g></g>'});
  s+=T(226,640,'FS1 + FS2',13,{c:C.i})+T(226,656,'presets',13,{c:C.i});
  return s+'</svg>'}
+// ------------------------------------------------------------------ state
+const DEF={bordun:[.5,.5,.5,.35,.5,.5],sprawl:[.5,.75,.5,.5,.5,.5],schism:[.6,.3,.65,.7,.5,.6],armitage:[.5,.4,.7,.35,.5,.6],mnemonic:[.5,.5,.5,.6,.65,.45],vestige:[.5,.7,.5,.5,.5,.5]};
+const snd=(k,sw=[0,0])=>({k:[...k],sw:[...sw]}),copy=x=>JSON.parse(JSON.stringify(x)),SN=['Current','Preset 1','Preset 2'];
+const newSlot=(m,v)=>({m,s:[v?copy(v):snd(DEF[m]),null,null]});
+// D = the setup being edited, P = what the pedal has; H = undo steps
+let D={inst:'bass',slots:['bordun','sprawl','schism'].map(m=>{const q=newSlot(m);q.s[1]=snd(DEF[m].map((v,i)=>i==3?1-v:v),[1,1]);return q})},P=copy(D),H=[];
+const S={page:'editor',slot:0,cur:[0,0,0],explore:null,demo:{},sel:'k0',about:0,busy:0,flash:-1,msg:''};
+ORDER.forEach(m=>S.demo[m]=snd(DEF[m]));
+const step=()=>{H.push(copy({D,cur:S.cur}));if(H.length>60)H.shift()};
+const mod=()=>S.explore||D.slots[S.slot].m,sound=()=>S.explore?S.demo[S.explore]:D.slots[S.slot].s[S.cur[S.slot]];
+const nameOf=(X,i)=>{const m=X.slots[i].m,n=X.slots.slice(0,i).filter(s=>s.m==m).length;return M[m].n+(n?' '+(n+1):'')};
+const same=(a,b)=>JSON.stringify(a)==JSON.stringify(b);
+function changes(){const o=[];if(D.inst!=P.inst)o.push('instrument: '+D.inst);
+ D.slots.forEach((q,i)=>{if(q.m!=P.slots[i].m)o.push(`${POS[i]}: ${M[q.m].n}`);else q.s.forEach((v,j)=>{if(!same(v,P.slots[i].s[j]))o.push(`${nameOf(D,i)}, ${j?SN[j].toLowerCase():'current sound'}`)})});return o}
+const restart=()=>D.inst!=P.inst||D.slots.some((q,i)=>q.m!=P.slots[i].m);
 // ------------------------------------------------------------------ views
-const $=q=>document.querySelector(q),nameOf=i=>{const m=S.slots[i].m,n=S.slots.slice(0,i).filter(s=>s.m==m).length;return M[m].n+(n?' '+(n+1):'')};
-const target=()=>S.view=='modules'?{m:S.mod,v:S.demo[S.mod]}:{m:S.slots[S.slot].m,v:S.slots[S.slot].s[S.slots[S.slot].cur]};
-const mini=k=>`<svg viewBox="-60 -60 120 120" aria-hidden="true">${range(k,44)}<circle r="19" fill="#aaa"/></svg>`;
-const key=`<div class="key">${[['uni','one direction'],['bi','two sides, noon in the centre'],['step','steps']].map(([t,l])=>`<span>${mini({t,z:t=='step'?7:0})}${l}</span>`).join('')}</div>`;
-function controls(m,v){const d=M[m],K=d.k(...v.sw,v.k);
- const sw=(i,w,D)=>`<div class="ctl" data-sw="${i}"><svg viewBox="-60 -60 120 120" aria-hidden="true"><rect x="-16" y="-44" width="32" height="88" rx="16" fill="#aaa"/><circle cy="${[-28,0,28][v.sw[i]]}" r="16" fill="${INK}"/></svg><div><b>${w[0]}<small>Switch ${i+1}</small></b><dl>${w[1].map((t,j)=>`<dt>${POS[j]}</dt><dd ${v.sw[i]==j?'class="now"':''}>${t}</dd>`).join('')}</dl>${D&&D[v.sw[i]]?`<div style="font-size:13.5px;margin-top:3px">${D[v.sw[i]]}</div>`:''}</div></div>`;
- return key+K.map((k,i)=>`<div class="ctl ${S.sel==i?'on':''}" data-row="${i}">${mini(k)}<div><b>${k.n}<small>Knob ${i+1}, at ${FMT.knob(v.k[i])}${k.now?' = '+k.now:''}</small></b><dl>${k.t=='bi'?[['Left',k.L,-1],['Noon',k.C,0],['Right',k.R,1]].map(([a,t,q])=>`<dt>${a}</dt><dd ${side(v.k[i])==q?'class="now"':''}>${t}</dd>`).join(''):`<dd style="grid-column:1/-1">${k.d}</dd>`}</dl></div></div>`).join('')+sw(0,d.s1,d.s1d||S1D[m])+sw(1,d.s2,d.s2d)}
-const fsText=d=>`<table><tr><td>FS1</td><td>${d.f1.length?d.f1.map((t,j)=>(j?'Hold: ':'Tap: ')+t).join('<br>'):'No function'}</td></tr><tr><td>FS2</td><td>${d.f2.map((t,j)=>(j?'Hold: ':'Tap: ')+t).join('<br>')}</td></tr><tr><td>FS1 + FS2</td><td>Tap: preset mode<br>Hold 2 s: update mode</td></tr></table>`;
-const drawn=t=>`<div class="pedal" id="ped">${pedal(t.m,t.v,{sel:S.sel,slots:S.slots.map(s=>s.m),slot:S.view=='modules'?S.slots.findIndex(s=>s.m==t.m):S.slot})}</div>`;
-const V={
- pedal(){const t=target(),dirty=sig()!=S.sent;return `<div class="cols">${drawn(t)}<div><h2>Modules on SW3</h2>
-  ${S.slots.map((s,i)=>`<div class="slot mc" data-slot="${i}" data-on="${i==S.slot?1:0}" style="${vars(s.m)}"><span class="pos">${POS[i]}</span>${icon(s.m)}<div><span class="nm">${nameOf(i)}</span><small>${M[s.m].type}</small></div><button data-pick="${i}" aria-label="Change module on SW3 ${POS[i]}">Change</button></div>`).join('')}
-  ${new Set(S.slots.map(s=>s.m)).size<3?'<p class="note">The same module on two positions: each has its own presets. Loops and delay tails are shared.</p>':''}
-  <h3>Instrument</h3><div class="seg">${[['bass','Bass'],['guitar','Guitar']].map(([i,l])=>`<button data-inst="${i}" aria-pressed="${S.inst==i}">${l}</button>`).join('')}</div>
-  <p class="note" style="margin-top:8px">Sets pitch tracking, envelope and filter ranges of Bordun and Schism.</p>
-  <div class="row"><button class="btn main" data-act="send" ${dirty&&!S.busy?'':'disabled'}>${S.busy?'Restarting':'Write to pedal'}</button><span class="note">${S.busy?'':dirty?'The pedal restarts. Presets are kept.':'No changes.'}</span></div></div></div>`},
- modules(){const d=M[S.mod],v=S.demo[S.mod];return `<div class="tabs">${ORDER.map(m=>`<button class="mc" data-mod="${m}" aria-pressed="${m==S.mod}" style="${vars(m)}">${icon(m)}${M[m].n}</button>`).join('')}</div><div class="cols">${drawn({m:S.mod,v})}<div><h2>${d.n}</h2><p>${d.about}</p><h3>Controls</h3>${controls(S.mod,v)}<h3>Footswitches</h3>${fsText(d)}</div></div>`},
- presets(){const t=target(),s=S.slots[S.slot],K=M[t.m].k(...t.v.sw,t.v.k);return `<div class="cols">${drawn(t)}<div><h2>Presets</h2>
-  <div class="grid">${S.slots.map((q,i)=>`<div class="h">${nameOf(i)}<small>SW3 ${POS[i]}</small></div>`+q.s.map((p,j)=>`<button class="snd mc" data-snd="${i},${j}" style="${vars(q.m)}" aria-pressed="${i==S.slot&&j==q.cur}" ${p?'':'disabled'}>${j?'Preset '+j:'Current'}<small>${p?(j?'saved':'saved automatically'):'empty'}</small></button>`).join('')).join('')}</div>
-  <h3>${nameOf(S.slot)}, ${s.cur?'preset '+s.cur:'current sound'}</h3><table>${K.map((k,i)=>`<tr><td>Knob ${i+1}</td><td>${k.n}</td><td>${FMT.knob(t.v.k[i])}</td><td>${k.now||(k.t=='bi'?[k.l,'noon',k.r][side(t.v.k[i])+1]:'')}</td></tr>`).join('')}${[0,1].map(i=>`<tr><td>Switch ${i+1}</td><td>${M[t.m]['s'+(i+1)][0]}</td><td>${POS[t.v.sw[i]]}</td><td>${M[t.m]['s'+(i+1)][1][t.v.sw[i]]}</td></tr>`).join('')}</table>
-  <div class="row"><button class="btn" data-act="file">Back up all presets</button><button class="btn" data-act="file">Restore from file</button></div><p class="note" id="msg"></p></div></div>`},
- update(){const f=S.flash,run=f>=0&&f<1;return `<h2>Firmware</h2><table style="max-width:560px"><tr><td>Installed</td><td>1.0 beta 2 (example)</td></tr><tr><td>Available</td><td>1.0 beta 3 (example), ${FMT.date(new Date(2027,1,14))}</td></tr></table>
-  <h3>Update</h3><p>The app first backs up modules, settings and presets to a file. The pedal then restarts in update mode; both LEDs alternate. Keep the USB cable connected until the pedal restarts.</p>
-  <div class="bar" role="progressbar" aria-valuenow="${Math.max(0,Math.round(f*100))}"><i style="width:${FMT.pct(Math.max(0,f))}"></i></div>
+const $=q=>document.querySelector(q);
+const mini=k=>`<svg viewBox="-60 -60 120 120" aria-hidden="true">${range(k,44)}<circle r="19" fill="${k.t=='off'?'#ddd':'#aaa'}"/></svg>`;
+const miniSw=p=>`<svg viewBox="-60 -60 120 120" aria-hidden="true"><rect x="-18" y="-48" width="36" height="96" rx="18" fill="#aaa"/><circle cy="${[-30,0,30][p]}" r="18" fill="${INK}"/></svg>`;
+const miniFs='<svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r="44" fill="#aaa"/><circle r="25" fill="#fff" stroke="#161616" stroke-width="7"/></svg>';
+// every control once: name, value in short, full text
+function rows(){const m=mod(),v=sound(),d=M[m],K=d.k(...v.sw,v.k),o=[];
+ K.forEach((k,i)=>{const q=side(v.k[i]);o.push({id:'k'+i,ic:mini(k),n:k.n,val:k.t=='off'?'no function':k.t=='bi'?(k.now||(q?[k.l,'',k.r][q+1]:k.C.length<14?k.C.replace('.',''):'noon')):k.t=='step'&&k.w.length<12&&!/types|octaves/.test(k.w)?k.w:FMT.knob(v.k[i]),
+  h:(k.t=='bi'?`<dl>${[['Left',k.L,-1],['Noon',k.C,0],['Right',k.R,1]].map(([a,t,z])=>`<dt>${a}</dt><dd ${q==z?'class="now"':''}>${t}</dd>`).join('')}</dl>`:k.d)+(k.t=='off'?'':`<div class="note" style="margin-top:4px">Knob ${i+1} at ${FMT.knob(v.k[i])}</div>`)})});
+ [[d.s1,d.s1d||S1D[m]],[d.s2,d.s2d]].forEach(([w,x],i)=>o.push({id:'s'+i,ic:miniSw(v.sw[i]),n:w[0],val:w[1][v.sw[i]],h:`<div class="opts">${w[1].map((t,j)=>`<button data-set="${i},${j}" aria-pressed="${v.sw[i]==j}"><i>${POS[j]}</i>${t}</button>`).join('')}</div>${x&&x[v.sw[i]]?`<div style="margin-top:5px">${x[v.sw[i]]}</div>`:''}<div class="note" style="margin-top:4px">Switch ${i+1}</div>`}));
+ [d.f1,d.f2].forEach((f,i)=>o.push({id:'f'+i,ic:miniFs,n:'Footswitch '+(i+1),val:f[0]?f[0].toLowerCase():'no function',h:`<dl>${f.length?f.map((t,j)=>`<dt>${j?'Hold':'Tap'}</dt><dd>${t=='see SW1'?'Set with Switch 1: '+d.s1[1][v.sw[0]].toLowerCase():t}</dd>`).join(''):'<dd style="grid-column:1/-1">No function in this module.</dd>'}</dl><div class="note" style="margin-top:4px">FS1 + FS2, tap: preset mode. Hold 2 s: update mode.</div>`}));
+ return o}
+const pedalOpts=()=>({sel:S.sel,slots:D.slots.map(s=>s.m),slot:S.explore?-1:S.slot});
+function editor(){const m=mod(),d=M[m],q=D.slots[S.slot],c=S.cur[S.slot],R=rows();
+ const tabs=`<div class="slots" role="group" aria-label="Modules on SW3">${D.slots.map((s,i)=>{const on=!S.explore&&i==S.slot;return `<button class="mc" data-slot="${i}" aria-pressed="${on}" style="${vars(s.m)}">${icon(s.m)}<span class="nm">${nameOf(D,i)}</span><span class="chg">Change</span><small>SW3 ${POS[i]}</small></button>`}).join('')}</div>`;
+ const view=S.explore?`<div class="view"><span>Trying out ${d.n}. Changes here do not affect the pedal.</span><button class="btn main" data-use="${m}">Use on SW3 ${POS[S.slot]}</button><button class="btn" data-act="pick">Other modules</button><button class="btn" data-act="back">Back</button></div>`:'';
+ const other=[0,1,2].filter(j=>j!=c),snds=S.explore?'':`<div class="snds" role="group" aria-label="Sounds">${q.s.map((v,j)=>{const ch=P.slots[S.slot].m!=q.m||!same(v,P.slots[S.slot].s[j]);return `<button data-snd="${j}" aria-pressed="${j==c}">${SN[j]}<small>${v?(ch?'changed':j?'saved':'as on the pedal'):'empty'}</small></button>`}).join('')}</div>
+  <div class="acts">${other.map(j=>`<button class="link" data-copy="${j}">Copy to ${SN[j].toLowerCase()}</button>`).join('')}</div>`;
+ return tabs+view+`<div class="cols"><div class="pedal" id="ped">${pedal(m,sound(),pedalOpts())}</div><div>
+  <div class="top"><h2>${S.explore?d.n:nameOf(D,S.slot)}</h2>${S.explore?'':`<button class="link" data-act="about" aria-expanded="${!!S.about}">${S.about?'Hide description':'Description'}</button>`}</div>${S.about||S.explore?`<p>${d.about}</p>`:''}
+  ${!S.explore&&D.slots.filter(s=>s.m==m).length>1?`<p class="note">${d.n} is on more than one position. Each has its own sounds; loops and delay tails are shared.</p>`:''}${snds}
+  <div id="list">${list(R)}</div></div></div><div class="focus" id="focus">${focus(R)}</div>`}
+const list=R=>R.map(x=>`<div class="ctl ${S.sel==x.id?'on':''}"><button data-row="${x.id}" aria-expanded="${S.sel==x.id}">${x.ic}<b>${x.n}</b><span class="val">${x.val}</span></button>${S.sel==x.id?`<div class="more">${x.h}</div>`:''}</div>`).join('');
+const focus=R=>{const x=R.find(r=>r.id==S.sel);return x?`<b>${x.n}</b><div class="more">${x.h}</div>`:''};
+function firmware(){const f=S.flash,run=f>=0&&f<1;return `<h2>Firmware</h2><table><tr><td>Installed</td><td>1.0 beta 2 (example)</td></tr><tr><td>Available</td><td>1.0 beta 3 (example), ${FMT.date(new Date(2027,1,14))}</td></tr></table>
+  <p style="margin-top:14px">The app first saves a backup file. The pedal then restarts in update mode; both LEDs alternate. Keep the USB cable connected until the pedal restarts.</p>
+  <div class="prog" role="progressbar" aria-valuenow="${Math.max(0,Math.round(f*100))}"><i style="width:${FMT.pct(Math.max(0,f))}"></i></div>
   <div class="row"><button class="btn main" data-act="flash" ${run?'disabled':''}>${f<0?'Back up and update':run?'Updating, '+FMT.pct(f):'Update again'}</button><span class="note">${f>=1?'Update complete.':''}</span></div>
-  <p class="note">If an update fails, hold FS1 and FS2 for 2 seconds and start it again. Updates require Chrome, Edge or Opera on a computer.</p>`}};
-function draw(){
- $('#nav').innerHTML=[['pedal','Pedal'],['modules','Modules'],['presets','Presets'],['update','Firmware']].map(([k,l])=>`<button data-view="${k}" ${S.view==k?'aria-current="page"':''}>${l}</button>`).join('');
- $('#status').innerHTML='<span>Mockup, no pedal connected</span>';$('#main').innerHTML=V[S.view]()}
-function openPick(i){S.pick=i;const cur=S.slots[i].m;$('#dlg').innerHTML=`<div class="dh"><h2>Module for SW3 ${POS[i]}</h2><button class="btn" data-act="close">Cancel</button></div><div class="cards">${ORDER.map(m=>{const d=M[m],on=S.slots.map((s,j)=>s.m==m?POS[j]:0).filter(Boolean);return `<button class="mc" data-choose="${m}" aria-pressed="${m==cur}" style="${vars(m)}"><span class="t">${icon(m)}${d.n}</span><span>${d.type}</span><span>${d.about.split('. ').slice(0,2).join('. ').replace(/\.?$/,'.')}</span><em>FS1: ${d.f1.length?d.f1[0].toLowerCase():'no function'}${on.length?'<br>On SW3 '+on.join(', '):''}</em></button>`}).join('')}</div>`;$('#dlg').showModal()}
-document.addEventListener('click',e=>{const q=a=>e.target.closest(`[data-${a}]`);let t;if(e.target.id=='dlg')return $('#dlg').close();
- if(t=q('view'))S.view=t.dataset.view;else if(t=q('mod'))S.mod=t.dataset.mod;else if(t=q('pick'))return openPick(+t.dataset.pick);
- else if(t=q('choose')){if(S.slots[S.pick].m!=t.dataset.choose)S.slots[S.pick]=newSlot(t.dataset.choose);S.slot=S.pick;$('#dlg').close()}
- else if(t=q('slot'))S.slot=+t.dataset.slot;else if(t=q('inst'))S.inst=t.dataset.inst;else if(t=q('row'))S.sel=+t.dataset.row;
- else if(t=q('snd')){const [i,j]=t.dataset.snd.split(',').map(Number);S.slot=i;S.slots[i].cur=j}
- else if(t=q('sw'))flip(+t.dataset.sw);else if(t=q('act'))return act(t.dataset.act);else return;draw()});
-function flip(i){if(i<2){const v=target().v;v.sw[i]=(v.sw[i]+1)%3}else if(S.view!='modules')S.slot=(S.slot+1)%3}
-function act(a){if(a=='close')$('#dlg').close();else if(a=='send'){S.busy=1;draw();setTimeout(()=>{S.busy=0;S.sent=sig();draw()},1500)}
- else if(a=='file')$('#msg').textContent='Not available in the mockup.';
- else if(a=='flash'){S.flash=0;const go=()=>{S.flash=Math.min(1,S.flash+.05);if(S.view=='update')draw();if(S.flash<1)setTimeout(go,120)};go()}}
-document.addEventListener('keydown',e=>{const k=e.target.closest&&e.target.closest('.pedal [data-k]'),w=e.target.closest&&e.target.closest('.pedal [data-sw]');let re=null;
- if(k){const i=+k.dataset.k,d={ArrowUp:.025,ArrowRight:.025,ArrowDown:-.025,ArrowLeft:-.025}[e.key];if(d){const v=target().v;v.k[i]=Math.min(1,Math.max(0,v.k[i]+d))}else if(e.key!='Enter'&&e.key!=' ')return;S.sel=i;re=`.pedal [data-k="${i}"]`}
- else if(w&&(e.key=='Enter'||e.key==' ')){flip(+w.dataset.sw);re=`.pedal [data-sw="${w.dataset.sw}"]`}else return;e.preventDefault();draw();const f=$(re);f&&f.focus()});
+  <p class="note">If an update fails, hold FS1 and FS2 for 2 seconds and start it again. Updates require Chrome, Edge or Opera on a computer.</p>
+  <h3>Backup</h3><p>One file with the modules on SW3, the instrument setting and all sounds.</p><div class="row"><button class="btn" data-act="file">Save backup</button><button class="btn" data-act="file">Restore from file</button><span class="note">${S.msg}</span></div>`}
+function head(){$('#head').innerHTML=`<h1>NITROTRON3</h1><nav>${[['editor','Editor'],['firmware','Firmware and backup']].map(([k,l])=>`<button data-page="${k}" ${S.page==k?'aria-current="page"':''}>${l}</button>`).join('')}</nav><span class="note">Mockup, no pedal connected</span>${S.page=='editor'?`<div class="inst"><span>Instrument</span><div class="seg">${[['bass','Bass'],['guitar','Guitar']].map(([i,l])=>`<button data-inst="${i}" aria-pressed="${D.inst==i}">${l}</button>`).join('')}</div></div>`:''}`}
+function foot(){const c=changes();document.body.classList.toggle('withbar',!!(c.length||S.busy));
+ $('#foot').innerHTML=S.busy?'<div class="bar2"><div>Writing to the pedal</div></div>':c.length?`<div class="bar2"><div><span class="what">Not on the pedal yet: ${c.slice(0,3).join('; ')}${c.length>3?`; ${c.length-3} more`:''}.${restart()?' The pedal restarts.':''}</span><button class="btn" data-act="undo" ${H.length?'':'disabled'}>Undo</button><button class="btn" data-act="discard">Discard all</button><button class="btn main" data-act="write">Write to pedal</button></div></div>`:'';
+ const b=$('.bar2');if(b)document.body.style.setProperty('--bar',b.offsetHeight+'px')}
+function draw(){head();$('#main').innerHTML=S.page=='editor'?editor():firmware();foot()}
+// while turning a knob only the parts that change
+function live(){$('#ped').innerHTML=pedal(mod(),sound(),pedalOpts());const R=rows();$('#list').innerHTML=list(R);$('#focus').innerHTML=focus(R);foot()}
+function pick(){$('#dlg').innerHTML=`<div class="dh"><h2>Module for SW3 ${POS[S.slot]}</h2><button class="btn" data-act="close">Cancel</button></div><div class="cards">${ORDER.map(m=>{const d=M[m],on=D.slots.map((s,j)=>s.m==m?POS[j]:0).filter(Boolean),cur=D.slots[S.slot].m==m;return `<div class="card mc" data-cur="${cur?1:0}" style="${vars(m)}"><span class="t">${icon(m)}${d.n}</span><span>${d.type}${on.length?', on SW3 '+on.join(' and '):''}</span><span>${d.about.split('. ').slice(0,2).join('. ').replace(/\.?$/,'.')}</span><span>FS1: ${d.f1.length?d.f1[0].toLowerCase():'no function'}</span><span class="b"><button data-use="${m}" ${cur?'disabled':''}>${cur?'In use':'Use'}</button><button data-try="${m}">Try out</button></span></div>`}).join('')}</div>`;if(!$('#dlg').open)$('#dlg').showModal()}
+// ------------------------------------------------------------------ actions
+function use(m){step();D.slots[S.slot]=newSlot(m,S.explore==m?S.demo[m]:null);S.cur[S.slot]=0;S.explore=null}
+function setSw(i,j){if(!S.explore)step();sound().sw[i]=j;S.sel='s'+i}
+const close=()=>$('#dlg').open&&$('#dlg').close();
+document.addEventListener('click',e=>{const q=a=>e.target.closest(`[data-${a}]`);let t;if(e.target.id=='dlg')return close();
+ if(t=q('page'))S.page=t.dataset.page;
+ else if(t=q('use')){use(t.dataset.use);close()}
+ else if(t=q('try')){S.explore=t.dataset.try;close()}
+ else if(t=q('slot')){const i=+t.dataset.slot;if(!S.explore&&i==S.slot)return pick();S.slot=i;S.explore=null}
+ else if(t=q('inst')){if(D.inst==t.dataset.inst)return;step();D.inst=t.dataset.inst}
+ else if(t=q('snd')){const j=+t.dataset.snd,s=D.slots[S.slot].s;if(!s[j]){step();s[j]=copy(sound())}S.cur[S.slot]=j}
+ else if(t=q('copy')){step();const j=+t.dataset.copy;D.slots[S.slot].s[j]=copy(sound());S.cur[S.slot]=j}
+ else if(t=q('set')){const [i,j]=t.dataset.set.split(',').map(Number);setSw(i,j)}
+ else if(t=q('row'))S.sel=S.sel==t.dataset.row?'':t.dataset.row;
+ else if(t=q('sw')){const i=+t.dataset.sw;if(i<2)setSw(i,(sound().sw[i]+1)%3);else if(!S.explore)S.slot=(S.slot+1)%3}
+ else if(t=q('f'))S.sel='f'+t.dataset.f;
+ else if(t=q('act')){const a=t.dataset.act;
+  if(a=='close')return close();if(a=='pick')return pick();if(a=='back')S.explore=null;if(a=='about')S.about=!S.about;
+  if(a=='undo'){const h=H.pop();D=h.D;S.cur=h.cur;S.explore=null}
+  if(a=='discard'){step();D=copy(P);S.cur=S.cur.map((c,i)=>D.slots[i].s[c]?c:0)}
+  if(a=='write'){S.busy=1;setTimeout(()=>{P=copy(D);H=[];S.busy=0;draw()},1200)}
+  if(a=='file')S.msg='Not available in the mockup.';
+  if(a=='flash'){S.flash=0;const go=()=>{S.flash=Math.min(1,S.flash+.05);if(S.page=='firmware')draw();if(S.flash<1)setTimeout(go,120)};go();return}}
+ else return;draw()});
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.pedal [data-k],.pedal [data-sw],.pedal [data-f]');if(!g)return;const k=g.dataset.k,go=e.key=='Enter'||e.key==' ',d={ArrowUp:.025,ArrowRight:.025,ArrowDown:-.025,ArrowLeft:-.025}[e.key];let re;
+ if(k!==undefined&&(d||go)){S.sel='k'+k;if(d){if(!S.explore)step();const v=sound();v.k[k]=Math.min(1,Math.max(0,v.k[k]+d))}re=`[data-k="${k}"]`}
+ else if(g.dataset.sw&&go){const i=+g.dataset.sw;if(i<2)setSw(i,(sound().sw[i]+1)%3);else if(!S.explore)S.slot=(S.slot+1)%3;re=`[data-sw="${i}"]`}
+ else if(g.dataset.f&&go){S.sel='f'+g.dataset.f;re=`[data-f="${g.dataset.f}"]`}else return;
+ e.preventDefault();draw();const f=$('.pedal '+re);f&&f.focus()});
 let drag=null;
-document.addEventListener('pointerdown',e=>{const k=e.target.closest('.pedal [data-k]');if(!k)return;const i=+k.dataset.k;S.sel=i;drag={i,y:e.clientY,v:target().v.k[i]};draw();e.preventDefault()});
-document.addEventListener('pointermove',e=>{if(!drag)return;target().v.k[drag.i]=Math.min(1,Math.max(0,drag.v+(drag.y-e.clientY)/160));draw()});
-addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
+document.addEventListener('pointerdown',e=>{const k=e.target.closest('.pedal [data-k]');if(!k)return;const i=+k.dataset.k;S.sel='k'+i;drag={i,y:e.clientY,v:sound().k[i],moved:0};live();e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!drag)return;const v=Math.min(1,Math.max(0,drag.v+(drag.y-e.clientY)/160));if(!drag.moved&&Math.abs(drag.y-e.clientY)<3)return;if(!drag.moved){drag.moved=1;if(!S.explore)step()}sound().k[drag.i]=v;live()});
+addEventListener('pointerup',()=>{if(drag){drag=null;draw()}});addEventListener('pointercancel',()=>drag=null);
 draw();
 </script></body></html>

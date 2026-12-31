@@ -127,17 +127,23 @@ for permission a second time on the first update.
 
 One page, no account, no server. Works without a pedal as a showcase.
 
-| View | Content |
+**One workspace** (builder, 2026-12-31; replaces separate Pedal / Modules /
+Presets pages):
+
+| Part | Content |
 |-|-|
-| **Pedal** | The drawing with three slots; choose a module per slot; bass / guitar; "send to pedal" (restarts it) |
-| **Modules** | One page per module: what it does, first sounds to try, every control. Flipping a drawn switch changes the knob labels |
-| **Presets** | Zero, 1, 2 per slot shown on the drawing; name, backup to file, restore, copy |
-| **Update** | Installed and available version, what changed, backup offered first, flash |
+| Top | The three SW3 positions as module tabs; a second click opens the picker (all six modules: use, or try out without touching the setup). Bass / guitar |
+| Left | The pedal, always visible; every knob, switch and footswitch can be operated |
+| Right | Current sound / preset 1 / preset 2, then one line per control. The control being touched opens with its full explanation (phone: panel at the bottom) |
+| Bottom bar | Only when something differs from the pedal: what, Undo, Discard all, Write to pedal, and whether the pedal restarts |
+| Firmware and backup | Second page: update (backup first), save and restore a backup file |
+
+Edits stay in the app until they are written; nothing on the pedal changes
+silently.
 
 - **One description file per module** (controls, labels per switch position,
   texts, colours, control revision) feeds the app, the manual drawings and the
   README tables. Today these are three separate sources.
-- Preset names live in the app's backup, not on the pedal.
 - Presets show knob positions and the active function, not computed values such
   as Hz: that would copy the DSP mapping into the app.
 - **Look:** the ink drawing of the pedal (black, white, red offset hatching) and
@@ -175,7 +181,7 @@ Each slice ends in something to try. **R** = builder review before going on.
    clickable mockup. Independent of slice 1. **R: direction, then details.**
 3. **Harness.** Setup storage, presets per module copy, bass / guitar at start,
    FS2 bypass for all, migration. **R: play it.**
-4. **Showcase app.** Pedal and Modules views without a pedal, six description
+4. **Showcase app.** The workspace without a pedal, six description
    files. **R: texts and labels.**
 5. **Connect.** USB link; configure, restart, live control positions on the
    drawing. **R: whole flow.**
