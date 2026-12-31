@@ -149,8 +149,9 @@ One page, no account, no server. Works without a pedal as a showcase.
   Around each knob the manual's icon language: arrow = one direction, noon tick +
   two arrows = bipolar, separate ticks = steps; the active side is inverted.
   Mockup: `docs/mockups/editor.html`.
-- **Muted colour pairs, not primaries:** Bordun black / yellow, Sprawl grey /
-  cyan, Schism white / red, Armitage blue / white, Mnemonic green, Vestige pink.
+- **Colour pairs, no pastels and no all-primary set:** Bordun black / yellow, Sprawl grey /
+  cyan, Schism white / red, Armitage blue / white, Mnemonic bottle green /
+  acid green, Vestige strong pink / black.
   A module always shows its colours, also when it is not selected (outline =
   selected). The app itself stays black and white with a red misprint edge.
 - **Modules are chosen in a picker** with an overview of all six, not a drop-down.

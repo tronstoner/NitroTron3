@@ -112,7 +112,7 @@ armitage:{n:'Armitage',type:'Polyphonic synth',col:{b:'#2a4a73',i:'#f4f3ee',knob
   :[st('Model',3,['Harmonics','Freq. shift','Interval'][m],'Harmonics, frequency shift, interval. Now: '+['harmonics','frequency shift','interval'][m]+'.'),
    [uni('Harmonic','1 → 6','Harmonic number, 1 to 6, crossfaded.'),bi('Shift','−800 Hz','+800 Hz','Shifts down, up to 800 Hz.','No shift.','Shifts up, up to 800 Hz.'),bi('Interval','−12','+12','Down to −12 semitones, stepped.','Unison.','Up to +12 semitones, stepped.',{z:25})][m],
    [uni('Fundamental','harm. → fund.','Crossfade from the harmonic to the fundamental.'),uni('Tracking','equal → prop.','Same shift for every band, to a shift proportional to its frequency.'),bi('Detune','−50 ct','+50 ct','Down to −50 cents.','No detuning.','Up to +50 cents.')][m],off('Touch'),off('LFO'),MIX]}},
-mnemonic:{n:'Mnemonic',type:'Tap-tempo delay',col:{b:'#93a78d',i:'#15241a',knob:'#15241a',band:'#15241a',bt:'#c3d6b4'},
+mnemonic:{n:'Mnemonic',type:'Tap-tempo delay',col:{b:'#24502f',i:'#a9d534',knob:'#0d2113',band:'#a9d534',bt:'#12301a'},
  about:'A tap-tempo tape and bucket-brigade delay. When the delay time changes, the pitch of the repeats bends with it. Tone, colour and tape saturation sit inside the feedback loop, so every repeat is processed again.',
  s1:['FS1 hold',['Spin up','Loop','Freeze']],s2:['Mode',['Delay','Two delays','PLL']],
  s1d:['Spin up: while FS1 is held, delay time falls and feedback rises. Release to return.','Loop: hold FS1 to record up to 16 s, release to play the loop into the delay.','Freeze: hold FS1, release to sustain the last 0.4 s. FS2 hold clears it.'],
@@ -122,7 +122,7 @@ mnemonic:{n:'Mnemonic',type:'Tap-tempo delay',col:{b:'#93a78d',i:'#15241a',knob:
   return [bi('Tone','dark','thin','Low-pass: repeats get darker.','Full range.','High-pass: repeats get thinner.'),bi('Division','1/4','4/1','Shorter than the tapped beat: 3/4, 2/3, 1/2, 1/3, 1/4.','1/1, the tapped beat.','Longer than the tapped beat: 4/3, 3/2, 2/1, 3/1, 4/1.',{z:11,now:d}),
   [bi('Modulation','phaser','flanger','Phaser before dry and delay signal, faster towards the left.','Off.','Flanger before dry and delay signal, faster towards the right.'),bi('Shift','down','up','Shifts the second line down, 13 semitone steps, E2 to E3.','No shift.','Shifts the second line up, 13 semitone steps, E3 to E4.',{z:27}),st('PLL type',15,'15 types','Fifteen PLL settings: unstable tracking, octaves, fifths, higher multiples. The outer two on each side add tremolo.')][b],
   BT(),bi('Reverb / feedback','reverb','feedbk','More reverb, with decaying repeats.','Single repeat.','More feedback, up to self-oscillation.'),MIX]}},
-vestige:{n:'Vestige',type:'Looper / freeze',col:{b:'#d6a6ad',i:'#3a1524',knob:'#3a1524',band:'#3a1524',bt:'#efc6cc'},
+vestige:{n:'Vestige',type:'Looper / freeze',col:{b:'#e8428a',i:'#161616',knob:'#161616',pt:'#ff5d9e',band:'#161616',bt:'#ff4d94'},
  about:'An automatic looper and freeze. It records each phrase as it is played and repeats it, as one loop, two loops or a frozen sound. Knob 3 adds rhythms, errors or a shutter.',
  s1:['Loops',['One loop','Two loops','Freeze']],s2:['Knob 3 mode',['Rhythm','Random','Shutter']],
  s1d:['One loop. A new phrase replaces it.','Two loops at a time.','Freeze: sustains a 0.4 s fragment.'],
@@ -188,7 +188,7 @@ function box(c,dark){const {x,y,w,h,r,dx,dy}=F,R=x+w,B=y+h,L=Math.hypot(dx,dy),n
  ${face(0,`fill="${c}" stroke="${edge}" stroke-width="3.5"`)}
  <path d="M${P(x+6,B-r-20)}V${y+r}A${r-6} ${r-6} 0 0 1 ${P(x+r,y+6)}H${R-r-20}" fill="none" stroke="${tone(c,dark?.3:.6)}" stroke-width="3" stroke-linecap="round"/></g>
  <clipPath id="fc">${face(2,'')}</clipPath>${face(3,'filter="url(#xe)" opacity=".7" style="pointer-events:none"')}`}
-function pedal(m,v,o={}){const d=M[m],K=d.k(...v.sw,v.k),X=[90,226,362],Y=[94,258],C=d.col,dark=lum(C.b)<.4,edge=lum(C.b)>.85?`stroke="${INK}" stroke-width="1.6"`:'',g=dark?'.62':'.08';
+function pedal(m,v,o={}){const d=M[m],K=d.k(...v.sw,v.k),X=[90,226,362],Y=[94,258],C=d.col,dark=lum(C.b)<.3,edge=lum(C.b)>.85?`stroke="${INK}" stroke-width="1.6"`:'',g=dark?'.62':'.08';
  let s=`<svg viewBox="0 0 462 772" role="group" aria-label="Pedal, ${d.n}"><defs>
  <filter id="ro" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="4" seed="8"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
  <filter id="xe" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55 .5" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 ${g} 0 0 0 0 ${g} 0 0 0 0 ${g} 0 0 0 -19 5.7"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
