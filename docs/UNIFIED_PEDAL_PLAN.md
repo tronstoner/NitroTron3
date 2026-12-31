@@ -1,7 +1,7 @@
 # Unified pedal + editor — plan
 
-Status: **go for slices 1 and 2 (2026-12-31). Slice 1 built, not yet run on
-the pedal.** Builds on `HARNESS_CONCEPT.md`
+Status: **go for slices 1 and 2 (2026-12-31). Slice 1 built and checked on
+the host, not yet run on the pedal.** Builds on `HARNESS_CONCEPT.md`
 (footswitches, presets, LEDs) and `ARCHITECTURE.md` (Module interface).
 
 **Goal:** one firmware with all six modules. The player picks which module sits
@@ -43,6 +43,14 @@ for the stack (ChronoTron3 today: 29 KB), program 349 KB = 71 %.
 No pedal is at hand for now, so confidence comes from the host:
 `tools/host/run.sh` (audio bit-exact) and `tools/emu/compare.py` (the real ARM
 code of both firmwares in an emulator: instruction counts, stack, audio).
+
+**Result (2026-12-31): go on without the pedal.** Vestige, Mnemonic and Sprawl
+against ChronoTron3, 14 scenarios with sound: identical audio, instruction count
+-0.4 % .. +0.0 % (heaviest: Vestige degrade, peak 289,000 per 1 ms block in both).
+Deepest stack in one call 2.1 KB of 26 KB. Bordun, Schism and Armitage: their
+audio functions are the same machine code as in nitrotron3m (disassembly
+compared). **Still open, needs the pedal before a release:** memory timing
+(caches, SDRAM waits, interrupts are not in the emulator) and USB.
 
 Consequences:
 

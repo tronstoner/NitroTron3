@@ -22,6 +22,7 @@ from unicorn.arm_const import *
 
 RET, STACK = 0x24078000, 0x20020000
 IN, WET = 0x24079000, 0x24079200
+CS, FOOT = 0x2407A000, 0x2407A100      # our own ControlSurface: vtable Knob / Switch / Foot -> stubs below
 SR = 48000
 
 class Fw:
@@ -41,10 +42,12 @@ class Fw:
             if len(p) == 3: s.sym.setdefault(p[2], int(p[0], 16))
         uc.reg_write(UC_ARM_REG_C1_C0_2, 0xF << 20); uc.reg_write(UC_ARM_REG_FPEXC, 0x40000000)
         uc.reg_write(UC_ARM_REG_FPSCR, 1 << 24)                 # flush to zero, as the shells set it
-        s.count = 0; s.size = {}; s.knob = [.5] * 6; s.sw = [0, 0, 0]
+        s.count = 0; s.size = {}; s.knob = [.5] * 6; s.sw = [0, 0, 0]; s.fs = [(False, 0, 0)] * 2
         uc.hook_add(UC_HOOK_BLOCK, s._block)
-        for name, h in (("GetKnobValue", s._knob), ("GetToggleswitchPosition", s._sw)):
-            a = next(v for k, v in s.sym.items() if k.startswith("clevelandmusicco::Hothouse::" + name))
+        stub = CS + 0x40
+        uc.mem_write(CS, struct.pack("<4I", CS + 4, stub | 1, stub + 16 | 1, stub + 32 | 1))
+        uc.mem_write(stub, b"\x70\x47" * 24)                    # bx lr
+        for a, h in ((stub, s._knob), (stub + 16, s._sw), (stub + 32, s._foot)):
             uc.hook_add(UC_HOOK_CODE, h, begin=a, end=a + 1)
     def _block(s, uc, a, size, _):
         n = s.size.get((a, size))
@@ -55,10 +58,13 @@ class Fw:
         s.count += n
     def _knob(s, uc, *_):
         uc.reg_write(UC_ARM_REG_S0, struct.unpack("<I", struct.pack("<f", s.knob[uc.reg_read(UC_ARM_REG_R1)]))[0])
-        uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR))
-    def _sw(s, uc, *_):
-        uc.reg_write(UC_ARM_REG_R0, s.pos[s.sw[uc.reg_read(UC_ARM_REG_R1)]]); uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR))
-    pos = [0, 1, 2]                                             # enum order: checked in main
+    def _sw(s, uc, *_): uc.reg_write(UC_ARM_REG_R0, s.sw[uc.reg_read(UC_ARM_REG_R1)])
+    def _foot(s, uc, *_): uc.reg_write(UC_ARM_REG_R0, FOOT + 16 * uc.reg_read(UC_ARM_REG_R1))
+    def foot(s, n, down, now):                                  # FootswitchEvent, once per 10 ms tick
+        was, held, edge = s.fs[n]
+        if down != was: edge = now
+        s.fs[n] = (down, held, edge)
+        s.uc.mem_write(FOOT + 16 * n, struct.pack("<4B2I", down, down and not was, was and not down, 0, now - edge if down else 0, edge))
     def call(s, addr, *r, f0=None):
         uc = s.uc
         for reg, v in zip((UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3), r): uc.reg_write(reg, v)
@@ -102,6 +108,7 @@ def strings(seconds, busy):                                     # plucked string
         for i in range(len(y)):
             v = d[i % p]; last += .5 * (v - last); d[i % p] = last * .997; y[i] = v
         a = int(t * SR); out[a:a + len(y)] += y * r.choice([.04, .1, .15]); t += busy * r.choice([.5, 1, 1.5])
+    out[:n] *= (np.arange(n) % int(SR * 2.6)) < SR * 1.7              # phrases with rests (vestige captures them)
     return out[:n].astype("<f4")
 
 def run(job):
@@ -118,7 +125,8 @@ def run(job):
             if b % 10 == 0:
                 uc.mem_write(f.sym["uwTick"], struct.pack("<I", 1000 + b))
                 deepest(1)
-                f.call(f.ctl, f.this, f.sym["cs"], f.sym["led1"], f.sym["led1"]); ctl.append(f.count); deepest(0)
+                f.foot(0, False, 1000 + b); f.foot(1, mod == "vestige" and 100 <= b < 160, 1000 + b)   # vestige starts off: FS2 tap
+                f.call(f.ctl, f.this, CS, f.sym["led1"], f.sym["led1"]); ctl.append(f.count); deepest(0)
             uc.mem_write(IN, x[b * 48:b * 48 + 48].tobytes()); n = 0
             if f.pre: f.call(f.pre, f.this, IN, 48); n += f.count
             f.call(f.proc, f.this, IN, WET, 48); n += f.count; cnt.append(n)
@@ -145,7 +153,7 @@ if __name__ == "__main__":
         for name, ((a, ca, sa), (b, cb, sb)), same, rms in ex.map(run, [(ref, uni, mod, *s, sec) for s in SCEN[mod]]):
             q = lambda v: (int(v.mean()), int(np.percentile(v, 99.9)), int(v.max()))
             A, B = q(a), q(b); d = [f"{100 * (y / x - 1):+.1f} %" for x, y in zip(A, B)]
-            bad += not same
+            bad += not same or rms < 1e-4                       # silent = nothing was compared
             print(f"  {name:28s} mean {A[0]} -> {B[0]} ({d[0]})  99.9% {A[1]} -> {B[1]} ({d[1]})  peak {A[2]} -> {B[2]} ({d[2]})")
-            print(f"  {'':28s} controls {ca} -> {cb}  stack controls/audio {sa} -> {sb}  output {'identical' if same else 'DIFFERS'}, rms {rms:.4f}")
+            print(f"  {'':28s} controls {ca} -> {cb}  stack controls/audio {sa} -> {sb}  output {'SILENT, invalid' if rms < 1e-4 else 'identical' if same else 'DIFFERS'}, rms {rms:.4f}")
     sys.exit(bad > 0)
