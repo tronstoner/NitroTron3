@@ -194,8 +194,11 @@ Two typefaces only: Impact for names, Arial for everything else. No dotted lines
   selected). The app itself stays black and white with a red misprint edge.
 - **Modules are chosen in a picker** with an overview of all six, not a drop-down.
 - **Wording = the user manual's style:** what a control does, range, noon. No
-  slogans, no invented sound names. Texts are written from the module code, not
+  slogans. (Example sounds do have names, see below.) Texts are written from the module code, not
   from comments or older docs (several were outdated).
+- **Example sounds (builder, 2026-12-31: must not get lost):** named ready-made
+  sounds per module to choose from, 18 drafts in `docs/EXAMPLE_SOUNDS.md`. To be
+  tuned by ear before release.
 - **Per module:** its colour pair and one icon in the same hand.
 - Built with TypeScript + Svelte, published by the existing Pages workflow.
   Replaces `docs/updater/`; its flashing code is reused.
@@ -219,7 +222,7 @@ Each slice ends in something to try. **R** = builder review before going on.
    sensitivity can be changed only through the live input until slice 5;
    `make PEDAL=unified SLOTS=... INSTRUMENT=...` forces them for a build.
 4. **Showcase app.** The workspace without a pedal, six description
-   files. **R: texts and labels.**
+   files, example sounds. **R: texts and labels.**
 5. **Connect.** USB link; configure, live editing in both directions. **R: whole flow.**
 6. **Update.** Flashing in the app, versions, backup first.
 7. **Presets.** Inspect, backup, restore, copy.

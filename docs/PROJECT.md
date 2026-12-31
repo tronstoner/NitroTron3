@@ -345,7 +345,8 @@ nobody will find.
 
 ### Architecture & platform
 
-- `UNIFIED_PEDAL_PLAN.md` — **current (plan; slice 1 = `pedals/unified/` built, not yet run on the pedal).** One firmware with all six modules, chosen per SW3 slot in a browser app that also explains the modules, updates the firmware and manages presets: feasibility numbers, storage, app views, slices.
+- `UNIFIED_PEDAL_PLAN.md` — **current (plan; slices 1 and 3 = `pedals/unified/` built, not yet run on the pedal).** One firmware with all six modules, chosen per SW3 slot in a browser app that also explains the modules, updates the firmware and manages presets: feasibility numbers, storage, app views, slices.
+- `EXAMPLE_SOUNDS.md` — **current (drafts, not tuned by ear).** 18 named example sounds, three per module, to choose from in the browser editor.
 - `mockups/editor.html` — **current (mockup).** Clickable mockup of the browser editor (step 2 of `UNIFIED_PEDAL_PLAN.md`); nothing in it talks to a pedal, texts are drafts.
 - `NITROLAB.md` — **current.** The NitroLab test-bench pedal: working method (one main module on SW3 UP, variation / breakout discovery slots with sweepable controls, overload switch-off) and the current slot assignment.
 - `ARMITAGE_ROADMAP.md` — **current.** Roadmap to Armitage milestone 1: benches (SW3), FM done, wavetable control simplification, Bench 3 decisions, port to Bench 1, catalogue of parked ideas.
