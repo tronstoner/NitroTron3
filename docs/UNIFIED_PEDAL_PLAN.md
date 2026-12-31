@@ -150,7 +150,11 @@ transferred later: no write button, undo or discard.
   pedal moves it in the app. The last one touched counts.
 - Same rules as the footswitches: "current" saves itself, changes to a loaded
   preset are temporary, Save stores to preset 1 / 2 (asks before overwriting).
-- Only changing a module or bass / guitar restarts the pedal.
+- **Nothing ever restarts the pedal by itself (builder).** A module or bass /
+  guitar choice is stored and waits; the app marks it "after restart" and the
+  pedal keeps playing what is loaded until the player presses Restart pedal
+  (always in the same place) or power-cycles it. Choosing the old one again
+  clears it. The firmware must not restart on a stored setup change either.
 - Without a pedal everything can be explored; connecting shows what the pedal has.
 
 **Input sensitivity:** one value for all modules plus one per module, in dB,
