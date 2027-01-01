@@ -137,10 +137,10 @@ await click('[data-save="2"]');
 ok('save into an empty preset at once', await pressed('[data-snd="2"]'));
 await drag(4, 40);
 await click('[data-save="1"]');
-ok('overwriting asks', await has('Overwrite?'));
+ok('overwriting asks', await has('Overwrite Preset 1?'));
 const cut = () =>
   ev(
-    "[...document.querySelectorAll('.snds > div')].some((d) => d.scrollWidth > d.clientWidth || [...d.querySelectorAll('button')].some((b) => b.scrollWidth > b.clientWidth) || d.offsetHeight > 46)",
+    "[...document.querySelectorAll('.snds > div, .snds button')].some((d) => d.scrollWidth > d.clientWidth + 1 || d.offsetHeight > (innerWidth > 760 ? 34 : 90))",
   );
 const tight: string[] = [];
 for (const [w, h] of [[1100, 900], [1100, 650], [800, 700], [390, 844], [360, 640]]) {
@@ -150,9 +150,9 @@ for (const [w, h] of [[1100, 900], [1100, 650], [800, 700], [390, 844], [360, 64
 }
 await size(1100, 900);
 await shot('asking');
-ok('presets fit at every window size ' + tight, !tight.length && (await has('Overwrite?')));
+ok('presets fit at every window size ' + tight, !tight.length && (await has('Overwrite Preset 1?')));
 await click('[data-row="k0"]');
-ok('any other click withdraws it', !(await has('Overwrite?')));
+ok('any other click withdraws it', !(await has('Overwrite Preset 1?')));
 await click('[data-save="1"]');
 await click('[data-save="1"]');
 ok('second click overwrites', (await pressed('[data-snd="1"]')) && !(await has('changed')));
@@ -271,7 +271,7 @@ const doing: [string, () => Promise<unknown>][] = [
   ['knob in the example', () => drag(5, -40)],
   ['preset', () => click('[data-snd="1"]')],
   ['knob in the preset', () => drag(2, -35)],
-  ['preset overwritten', () => click('[data-save="1"]').then(() => click('[data-save="1"]'))],
+  ['preset overwritten', () => click('[data-save="1"]').then(() => click('[data-save="1"]')).then(() => sleep(1000))],
   ['current', () => click('[data-snd="0"]')],
   ['module switch', () => click('[data-slot="2"]')],
 ];

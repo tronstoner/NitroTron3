@@ -1,1 +1,16 @@
-{ "firmware": [] }
+{
+  "firmware": [
+    {
+      "version": "v1.0-beta1",
+      "file": "nitrotron3-v1.0-beta1.bin",
+      "sha256": "e33851b401f6b569cffbfa9898a3c758c29a435ab87aefe3c97a52a7a7006ae6",
+      "date": "2027-01-01",
+      "changes": [
+        "Six modules: BORDUN, SPRAWL, SCHISM, ARMITAGE, MNEMONIC, VESTIGE",
+        "Choose three modules and edit sounds in this editor",
+        "Bass and guitar in one firmware",
+        "Two presets per module; the 24 presets of firmware 0.5 are not carried over"
+      ]
+    }
+  ]
+}

@@ -365,12 +365,14 @@ pedal moves in the editor. Click a control to read what it does. To change a
 switch, click it once to select it, then click the position. On a phone, each tap on a
 switch moves it to the next position.
 
-_Save_ stores the sound as preset 1 or 2. Each module has three examples. An
-example overwrites nothing until it is saved.
+Below the pedal:
 
-The arrow next to the presets is _Undo_ (also Ctrl+Z, on a Mac Cmd+Z). Each click
-takes back one step made in the editor: a turn of a knob, a switch, a loaded sound,
-an overwritten preset, or a chosen module.
+- **Play:** _No preset_ plays the current sound. _Preset 1_ and _Preset 2_ load a preset.
+  _changed_ means: the preset was changed and not saved.
+- **Save as:** stores what is playing as preset 1 or 2.
+- **Examples:** three sounds per module. An example overwrites nothing until it is saved.
+- **Undo** (also Ctrl+Z, on a Mac Cmd+Z): takes back one step made in the editor, which is a
+  turn of a knob, a switch, a loaded sound, an overwritten preset, or a chosen module.
 
 ## Choosing modules
 
