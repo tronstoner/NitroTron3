@@ -118,7 +118,7 @@
       {#if saved}<p>Backup saved as {saved}.</p>{/if}
       <p>Click "Choose pedal". The browser opens a small window: click the entry in it, then "Connect".</p>
       <div class="row">
-        <button class="btn main" data-act="choose" disabled={!ready} onclick={choose}>{ready ? 'Choose pedal' : 'Pedal is getting ready'}</button>
+        <button class="btn main" data-act="choose" disabled={!ready} onclick={choose}>{ready ? 'Choose pedal' : 'Please wait'}</button>
         <button class="btn" data-act="cancel" onclick={cancel}>Cancel</button>
       </div>
       {#if problem}<p class="wait"><Warning /><span>{problem}</span></p>{/if}
@@ -132,10 +132,10 @@
       {#if saved}<p>Backup saved as {saved}.</p>{/if}
       <p>Do not unplug the USB cable.</p>
       <div class="prog" role="progressbar" aria-label="Update" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(progress * 100)}><i style:width="{progress * 100}%"></i></div>
-      <p>{restarting ? 'The pedal restarts.' : progress ? `${num(progress * 100)} %` : 'The pedal is getting ready.'}</p>
+      <p>{restarting ? 'The pedal restarts.' : progress ? `${num(progress * 100)} %` : 'Starting update mode.'}</p>
     {:else}
       <h3>{image.name} is installed</h3>
-      <p>{connected ? 'The pedal is connected and ready to play.' : 'The pedal is ready to play. To use it with the editor, click "Connect" at the top.'}</p>
+      <p>{connected ? 'The pedal is connected.' : 'Click "Connect" at the top to use the editor.'}</p>
       <div class="row"><button class="btn main" data-act="close" onclick={onclose}>Finish</button></div>
     {/if}
   </section>

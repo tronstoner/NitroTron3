@@ -7,7 +7,7 @@
 | **New Hothouse, or one with another firmware** | [Install the bootloader](#2-install-the-daisy-bootloader-once), then install with the editor |
 | **Only the Daisy bootloader on it** | [Install with the editor](#1-install-with-the-editor). The pedal is in update mode as soon as it is switched on. |
 
-An interrupted installation does not damage the pedal. It can always be repeated.
+If an installation is interrupted, repeat it.
 
 ## 1. Install with the editor
 

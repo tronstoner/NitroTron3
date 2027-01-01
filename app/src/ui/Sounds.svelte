@@ -35,7 +35,6 @@
       </button>
     {/each}
   </div>
-  <p>{b.loaded.from === 'current' ? 'Keeps every change.' : 'Changes are lost unless they are saved.'}</p>
   <b>{asking ? '' : 'Save as'}</b>
   <div class="save" role="group" aria-label="Save as">
     {#if asking}

@@ -362,8 +362,8 @@ If Vestige records too easily or not at all, set the input sensitivity in the ed
 
 # Presets
 
-Every module has preset 0, preset 1, and preset 2. Preset 0 is the starting point: it
-keeps every change automatically. Presets 1 and 2 change only when they are saved. A preset contains all knobs, Switch 1, Switch
+Every module has three presets. Changes to preset 0 are stored automatically. Presets 1
+and 2 are saved by hand. A preset contains all knobs, Switch 1, Switch
 2, and the tapped tempo. Recorded loops, frozen sounds, and bypass are not stored.
 
 The pedal always starts with preset 0, switched on. On / off applies to the
@@ -433,7 +433,7 @@ Below the pedal:
 - **Play:** loads preset 0, 1, or 2. _changed_ means: the preset was changed and not
   saved.
 - **Save as:** stores what is playing as preset 1 or 2.
-- **Examples:** three sounds per module. An example overwrites nothing until it is saved.
+- **Examples:** three sounds per module. To keep one, save it as preset 1 or 2.
 - **Undo** (also Ctrl+Z, on a Mac Cmd+Z): takes back one step made in the editor, which is a
   turn of a knob, a switch, a loaded sound, an overwritten preset, or a chosen module.
 

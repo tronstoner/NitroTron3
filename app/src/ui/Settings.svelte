@@ -28,7 +28,7 @@
   {#if instrumentWaits(editor)}
     <p class="wait" style="margin-top:12px"><Warning /><span>Restart the pedal to switch to {setup.instrument}.</span><button class="btn" data-act="undo" onclick={undo}>Undo changes</button></p>
   {:else if restartWaits(editor)}
-    <p class="wait" style="margin-top:12px"><Warning /><span>Changed modules wait for a restart of the pedal.</span><button class="btn" data-act="undo" onclick={undo}>Undo changes</button></p>
+    <p class="wait" style="margin-top:12px"><Warning /><span>Restart the pedal to use the new modules.</span><button class="btn" data-act="undo" onclick={undo}>Undo changes</button></p>
   {/if}
   <h3>Input sensitivity</h3>
   <p>Higher: reacts to softer playing. Lower: ignores more noise. The volume does not change.</p>

@@ -30,7 +30,7 @@
     {#if waits(editor, editor.slot)}
       <p class="wait"><Warning /><span>Restart the pedal to use {nameOf(editor, editor.slot)}. Until then, {MODULES[editor.running.modules[editor.slot]].name} plays in this position.</span><button class="btn" data-act="undo" onclick={undo}>Undo changes</button></p>
     {:else if restartWaits(editor)}
-      <p class="wait"><Warning /><span>Other changes wait for a restart of the pedal.</span><button class="btn" data-act="undo" onclick={undo}>Undo changes</button></p>
+      <p class="wait"><Warning /><span>Restart the pedal to use the other changes.</span><button class="btn" data-act="undo" onclick={undo}>Undo changes</button></p>
     {/if}
     <Controls />
   </div>
