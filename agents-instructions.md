@@ -11,9 +11,9 @@ Hard rules for all AI agents working on this project. These override default beh
 
 ## Documentation is source of truth
 
-The README and PROJECT.md are the user-facing references for NitroTron3 v0.5; for the unified pedal they are `docs/manual/manual.md` and the editor texts (`app/src/modules/*.ts`). They must reflect the **implemented** state of the code — never specced, planned, or future behavior.
+The README describes the unified pedal (module texts as in the manual); its controls are in `docs/manual/manual.md` and the editor texts (`app/src/modules/*.ts`). They must reflect the **implemented** state of the code — never specced, planned, or future behavior.
 
-- **README controls and LEDs tables** must match what the firmware actually does right now. If a control is not wired in the code, list it as "Unused" or "Reserved for X (not yet implemented)".
+- **Controls and LEDs tables** (manual) must match what the firmware actually does right now. If a control is not wired in the code, list it as "Unused" or "Reserved for X (not yet implemented)".
 - **PROJECT.md Current Status** must list every completed milestone accurately. The **Next** line must reflect only the actual next steps, not already-completed work.
 - **When to update docs (2027-01-01):** when the builder says so, and always for what a change makes wrong: a control, LED or behaviour described in the README, a manual or the editor is corrected together with the change. No routine documentation passes after every session.
 - Use the full controls template (all 6 knobs, 3 switches with UP/MIDDLE/DOWN, 2 footswitches) even if some are unused. See AGENTS.md for the template.

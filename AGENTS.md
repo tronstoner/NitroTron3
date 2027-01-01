@@ -18,7 +18,7 @@ Do not jump into code or propose changes without first understanding the project
 
 ## Read for specific tasks
 
-**Working on the unified pedal** (`pedals/unified/`, editor `app/`, manual `docs/manual/`) — **the current work**; NitroTron3 v0.5 (24 presets, `README.md`, `docs/USER_MANUAL.md`) stays valid until the release:
+**Working on the unified pedal** (`pedals/unified/`, editor `app/`, manual `docs/manual/`) — **the current work**; NitroTron3 v0.5 (24 presets, `docs/USER_MANUAL.md`, README at tag `v0.5.1`) stays valid until the release:
 - `docs/UNIFIED_PEDAL_PLAN.md` — modules, storage, editor, slices, first test on the pedal.
 - `docs/HARNESS_CONCEPT.md` — footswitches, presets, LEDs (`pedals/unified/harness.h`).
 
@@ -97,7 +97,7 @@ NitroTron3/
 ├── lib/HothouseExamples/       # submodule (libDaisy + DaisySP)
 ├── build/                      # compiled output (gitignored)
 ├── Makefile                    # build system (root); `make PEDAL=<name>`
-├── README.md                   # user-facing docs + control tables
+├── README.md                   # 1.0: modules, editor, installing (controls: docs/manual/)
 ├── agents-instructions.md      # hard rules for agent behavior
 ├── AGENTS.md                   # this file
 ├── CLAUDE.md                   # Claude Code config (references this file)
@@ -121,7 +121,7 @@ NitroTron3/
 
 ## Controls documentation format
 
-When documenting controls in the README, always use the full template listing every physical control, even if unused. This ensures the current state of the pedal is always clear at a glance. Template:
+The README describes 1.0 and links to the manual; it has no control tables (2027-01-01). Where controls of a pedal are documented in a table, always use the full template listing every physical control, even if unused. This ensures the current state of the pedal is always clear at a glance. Template:
 
 ```
 ### Controls
