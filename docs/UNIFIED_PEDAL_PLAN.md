@@ -1,7 +1,8 @@
 # Unified pedal + editor — plan
 
-Status: **go for slices 1 and 2 (2026-12-31). Slice 1 built and checked on
-the host, not yet run on the pedal.** Builds on `HARNESS_CONCEPT.md`
+Status: **slices 1 and 3 to 7 built and tested on the computer; first hardware
+test running (2027-01-01).** One bypass state for the whole pedal is decided and
+being built. Builds on `HARNESS_CONCEPT.md`
 (footswitches, presets, LEDs) and `ARCHITECTURE.md` (Module interface).
 
 **Goal:** one firmware with all six modules. The player picks which module sits

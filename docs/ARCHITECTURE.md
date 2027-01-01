@@ -6,6 +6,9 @@
 > this is the stable point the branch merges to `main`. The Module interface is
 > then validated by building the **ChronoTron3** bundle; **NitroTron3 is left
 > untouched** to avoid regression risk (its module carve is deferred).
+>
+> **Current work:** the unified pedal (`pedals/unified/`), one firmware with all
+> six modules; the player chooses them in the editor. See `UNIFIED_PEDAL_PLAN.md`.
 
 ## Why restructure
 
@@ -277,7 +280,8 @@ work; step 6 is deferred.
   bundle* of modules that compiles to one firmware via `PEDAL=`. We ship a fixed
   set of bundles; there is no dynamic/custom build service yet (that needs a
   server or GitHub CI — deferred, and out of scope while we focus on the
-  effects). The repo is named NitroTron3 for historical reasons; conceptually
+  effects). **Superseded for the unified pedal:** the player chooses the modules
+  in the editor (`UNIFIED_PEDAL_PLAN.md`). The repo is named NitroTron3 for historical reasons; conceptually
   the repo is the *platform* and each bundle is one product built from it.
   Planned bundles:
   - **NitroTron3** — the original bundle (BORDUN / SPRAWL / SCHISM).

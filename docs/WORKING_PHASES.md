@@ -53,7 +53,8 @@ phase decides the speed, the depth and what an agent does on its own.
 - **Signals:** after a go on a sound change; "too fast / too slow / too loud",
   "try…", "I need to hear it", "make it…", flashing hashes back and forth.
 - **Do, per round:** edit → build (non-DIAG) → run the existing host suite →
-  commit → hand over the hash + `task flash-chronotron3` → a reply of a few
+  commit → hand over the hash + the flash task of the pedal being worked on
+  (unified: `task flash-unified`; ChronoTron3: `task flash-chronotron3`) → a reply of a few
   lines (what changed, the knob/constant to adjust next). Small numeric
   picks inside the request: just pick and name them.
 - **Don't:** write ad-hoc host harnesses, run simulations, add tests, "verify"

@@ -2,10 +2,14 @@
 
 ## Overview
 
+**Current work:** the unified pedal (`pedals/unified/`), one firmware with all six modules, chosen per SW3 position in the browser editor (`app/`), with its own manual (`docs/manual/`). See `UNIFIED_PEDAL_PLAN.md`. Until its release the shipping firmware stays valid: NitroTron3 v0.5 (24 presets, `README.md`, `USER_MANUAL.md`).
+
+**The shipping firmware (NitroTron3 v0.5)**, described from here on:
+
 A multi-mode digital effects pedal for bass guitar, built on the Electro-Smith Daisy Seed. Three independent effect modes are selectable via Switch 3. Presets are global across modes — each preset slot carries its own mode and full parameter state. Slots are organised into 3 banks of 8 (24 reachable presets, storage sized for up to 6 banks). Only the active mode runs at any time — inactive modes have zero CPU cost. Voiced for bass by default; `make INSTRUMENT=guitar` builds a guitar-voiced firmware variant (see "Instrument profile" in Current Status).
 
 **Mode A — Bordun** (fully specced in `MODE_A_DRONE.md`)
-Inspired by the Moog MoogerFooger FreqBox (MF-102). An internally generated oscillator, amplitude-controlled by an envelope follower tracking the bass input, mixed back with the dry signal. No oscillator sync, no FM modulation.
+Inspired by the Moog MoogerFooger FreqBox (MF-107). An internally generated oscillator, amplitude-controlled by an envelope follower tracking the bass input, mixed back with the dry signal. K5 right of noon is through-zero FM from the instrument. No oscillator sync.
 
 **Mode B — Sprawl** (fully specced in `MODE_B_GRANULAR.md`)
 Inspired by the Chase Bliss Mood's "micro-looper as collaborator" philosophy. Rolling buffer → grain scheduler → pitch-shifted voices → gesture-reactive tonal shaping → feedback loop. The wet output sits above the dry bass in frequency and rhythmically around it. Reuses EnvFollower, PitchTracker, MoogLadder, and wavefolder from Mode A.
@@ -250,7 +254,7 @@ The FS1-alone bootloader path is dropped — it was too easy to trigger by accid
 - **Image size — comfortable** (measured 2026-07-26). The old "FLASH at ~97%" figure was against the 128 KB internal flash and is obsolete: `f170770` moved the build to `APP_TYPE = BOOT_SRAM`, so the app runs from the 480 KB AXI SRAM (see "QSPI migration" above). Current usage: **SRAM 146.6 KB / 480 KB = 29.8 %** (bass; guitar variant 146.8 KB = 29.9 %), DTCMRAM 46.5 KB / 128 KB = 36.3 %, RAM_D2_DMA 16.3 KB / 32 KB = 51.0 %, SDRAM 1 532 KB / 64 MB = 2.3 %, internal flash 0 %. No size pressure on any region. Per-block code/CPU/memory breakdown in `DSP_INVENTORY.md`.
 - **Cleanup (deferred)** — the retired Mode B probabilistic micro-stutter path is still in the source as dead code (`if (false)` block in `NitroTron3.cpp` ~878–995, plus `StutterVoice`, its globals and the four param locals around line 674). Map-verified 2026-07-20: compiler + `--gc-sections` already strip all of it (every `stutter_*` symbol in "Discarded input sections", 0 B FLASH / 0 B RAM), so deleting is source hygiene only — do it on a quiet pass; the `.bin` should stay byte-identical. Not to be confused with the live grain-engine stutter (`GRAIN_STUTTER_*`), which stays.
 - **Web firmware updater** — DONE (page built; Pages not yet enabled). Browser-based flasher at `docs/updater/` — WebUSB → STM32 ROM DFU bootloader, firmware served same-origin via `firmware/manifest.json` (GitHub release assets have no CORS), sha256-verified, local-`.bin` fallback, styled after nitromahalia.net. Deployed by `.github/workflows/deploy-pages.yml` (publishes `docs/` on push to `main`; one-time setup: Settings → Pages → Source: GitHub Actions). Full notes in `WEB_UPDATER.md`; release skill needs a manifest-update step when next touched.
-- **Next** — Mode C: tune the bit-flipper per-bit loudness-comp table, the Chebyshev harmonic mix, the Moog self-FM depth, and the filter-env A/R times on hardware; decide whether to re-enable the amp-env VCA; settle the SW2=DOWN slot (the phaser is provisional). All gated on pedal access. Guitar profile: ear-tune the GUITAR values (gated on a guitar on hand). Web updater: set Pages source to GitHub Actions (Settings → Pages), merge to `main`. Pitch tracking improvements still deferred.
+- **Next** — Current work is the unified pedal (`UNIFIED_PEDAL_PLAN.md`): slices 1 and 3 to 7 are built and tested on the computer, the first hardware test is running, and one bypass state for the whole pedal is being built. Open for the shipping firmware (NitroTron3 v0.5): Mode C: tune the bit-flipper per-bit loudness-comp table, the Chebyshev harmonic mix, the Moog self-FM depth, and the filter-env A/R times on hardware; decide whether to re-enable the amp-env VCA; settle the SW2=DOWN slot (the phaser is provisional). All gated on pedal access. Guitar profile: ear-tune the GUITAR values (gated on a guitar on hand). Web updater: set Pages source to GitHub Actions (Settings → Pages), merge to `main`. Pitch tracking improvements still deferred.
 
 ## Staged Development Timeline
 
@@ -345,7 +349,7 @@ nobody will find.
 
 ### Architecture & platform
 
-- `UNIFIED_PEDAL_PLAN.md` — **current (plan; slices 1 and 3 to 7 built, nothing run on a pedal yet; § "First test on the pedal").** One firmware with all six modules, chosen per SW3 slot in a browser app that also explains the modules, updates the firmware and manages presets: feasibility numbers, storage, app views, slices.
+- `UNIFIED_PEDAL_PLAN.md` — **current (plan; slices 1 and 3 to 7 built and tested on the computer, first hardware test running; § "First test on the pedal").** One firmware with all six modules, chosen per SW3 slot in a browser app that also explains the modules, updates the firmware and manages presets: feasibility numbers, storage, app views, slices.
 - `../app/` — **current (slice 4 of `UNIFIED_PEDAL_PLAN.md`).** The browser editor (Svelte + TypeScript, built with deno into `docs/editor/`, not committed). Texts, values, colours and example sounds per module: `app/src/modules/*.ts`. `task editor` shows it, `task editor-test` runs its tests.
 - `manual/manual.md` — **current.** User manual of firmware 1.0 (the unified pedal), text by hand; control tables, symbols and pictures come from the editor (`app/manual.ts`), so the two always match. `make manual-v1` writes `manual/USER_MANUAL.md` + `.pdf`. Replaces `USER_MANUAL.md` (firmware up to 0.5) at the release.
 - `EXAMPLE_SOUNDS.md` — **current (drafts, not tuned by ear).** 18 named example sounds, three per module, to choose from in the browser editor.

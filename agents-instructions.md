@@ -11,7 +11,7 @@ Hard rules for all AI agents working on this project. These override default beh
 
 ## Documentation is source of truth
 
-The README and PROJECT.md are the only user-facing references for what the pedal does. They must reflect the **implemented** state of the code — never specced, planned, or future behavior.
+The README and PROJECT.md are the user-facing references for NitroTron3 v0.5; for the unified pedal they are `docs/manual/manual.md` and the editor texts (`app/src/modules/*.ts`). They must reflect the **implemented** state of the code — never specced, planned, or future behavior.
 
 - **README controls and LEDs tables** must match what the firmware actually does right now. If a control is not wired in the code, list it as "Unused" or "Reserved for X (not yet implemented)".
 - **PROJECT.md Current Status** must list every completed milestone accurately. The **Next** line must reflect only the actual next steps, not already-completed work.
@@ -36,7 +36,7 @@ When writing an implementation plan from a prototype, add a **"Firmware translat
 ## Code conventions
 
 - Shared code in `src/core/`, per-pedal code in `pedals/<pedal>/`, all documentation in `docs/`. See `docs/ARCHITECTURE.md`.
-- Compile-time DSP constants live in `pedals/nitrotron3/constants.h`. Do not hand-edit values outside the tuning workflow unless explicitly asked.
+- Compile-time DSP constants live with each module's pedal (`pedals/nitrotron3/constants.h`, `pedals/chronotron3/modules/*_constants.h`, `pedals/nitrolab/modules/*_constants.h`); the unified pedal uses those files. Do not hand-edit values outside the tuning workflow unless explicitly asked.
 - DaisySP is the preferred DSP library. The Huovilainen ladder and parabolic oscillator shaper are implemented directly because DaisySP does not ship them.
 - Tuning mode is part of the main binary, not a separate build. No `#ifdef DEV_MODE` guards.
 - Stages are incremental. When working on Stage N, assume stages 0 through N-1 are complete and tested. If unclear, ask the user.

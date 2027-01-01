@@ -151,8 +151,9 @@ Consolidated 2026-10-03 from the agents' notes; open points settled 2026-10-07.
   or their pedal (2027-01-01).
 - Iteration speed matters: when only data changes (e.g. a rhythm set), no
   plumbing in between.
-- Builds (ChronoTron3): build WITHOUT DIAG and hand over
-  `task flash-chronotron3`; DIAG only when a serial log is actually needed.
+- Builds: build WITHOUT DIAG and hand over the flash task of the pedal being
+  worked on (unified: `task flash-unified`; ChronoTron3:
+  `task flash-chronotron3`); DIAG only when a serial log is actually needed.
 
 ## 11. Process (see agents-instructions.md for the full rules)
 

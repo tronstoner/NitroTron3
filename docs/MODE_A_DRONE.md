@@ -8,7 +8,7 @@
 > (see below). The as-built K4/K5/tracking design lives in `MODE_A_DISCOVERY.md`;
 > the user-facing control tables are in `README.md` and `docs/USER_MANUAL.md`.
 
-Inspired by the Moog MoogerFooger FreqBox (MF-102). An internal oscillator, amplitude-controlled by an envelope follower tracking the bass input, filtered through a Moog-style ladder, mixed back with the dry signal.
+Inspired by the Moog MoogerFooger FreqBox (MF-107). An internal oscillator, amplitude-controlled by an envelope follower tracking the bass input, filtered through a Moog-style ladder, mixed back with the dry signal.
 
 **FM is included** (K5 clockwise — the FreqBox's audio-rate FM, reintroduced as a linear through-zero modulation from the conditioned input). Oscillator hard-sync is not modelled.
 

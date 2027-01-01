@@ -18,6 +18,10 @@ Do not jump into code or propose changes without first understanding the project
 
 ## Read for specific tasks
 
+**Working on the unified pedal** (`pedals/unified/`, editor `app/`, manual `docs/manual/`) — **the current work**; NitroTron3 v0.5 (24 presets, `README.md`, `docs/USER_MANUAL.md`) stays valid until the release:
+- `docs/UNIFIED_PEDAL_PLAN.md` — modules, storage, editor, slices, first test on the pedal.
+- `docs/HARNESS_CONCEPT.md` — footswitches, presets, LEDs (`pedals/unified/harness.h`).
+
 **Working on DSP / Mode A (Bordun) code:**
 - `docs/MODE_A_DRONE.md` — oscillator, envelope follower, ladder filter, controls, presets, compile-time constants.
 
@@ -30,7 +34,7 @@ Do not jump into code or propose changes without first understanding the project
 **Working on Mode C (Schism):**
 - Discovery doc: `docs/MODE_C_DISCOVERY.md`. When implementation begins, this will be replaced by `docs/MODE_C.md` following MODE_A_DRONE.md structure.
 
-**Working on the preset system:**
+**Working on the preset system of NitroTron3 v0.5** (the unified pedal's presets: `HARNESS_CONCEPT.md`):
 - `docs/PROJECT.md` § Preset System — behavioural spec.
 - `docs/PRESET_IMPL.md` — as-built reference. Timing constants come from `docs/ux-demo.html`.
 

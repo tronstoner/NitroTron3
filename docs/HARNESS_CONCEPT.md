@@ -1,8 +1,10 @@
 # Single Harness Concept — footswitches, presets, scenes
 
-Status: **concept agreed 2026-12-16.** The preset part is being tried first on
-ChronoTron3 (feel test). Scenes, startup slot configuration and the move of the
-NitroTron3 modules are not built.
+Status: **concept agreed 2026-12-16.** The preset part was tried first on
+ChronoTron3. The unified pedal (`UNIFIED_PEDAL_PLAN.md`) now has presets, the
+module choice and the NitroTron3 modules; tested on the computer, first hardware
+test running. One bypass state for the whole pedal is being built. Scenes are
+not built.
 
 One harness for every module, replacing the separate NitroTron3 (banks and
 presets) and ChronoTron3 (tap tempo) ones. Goal: simple enough to use on stage
@@ -113,5 +115,6 @@ Examples: Bordun with a second tuning, Schism with a distortion boost.
 
 ## Later
 
-- Three slots, modules chosen at startup through a browser tool. Only the chosen
-  modules get memory, which is what makes all modules fit in one firmware.
+- Built in the unified pedal: three slots, modules chosen in a browser tool and
+  read at startup. Only the chosen modules get memory, which is what makes all
+  modules fit in one firmware.
