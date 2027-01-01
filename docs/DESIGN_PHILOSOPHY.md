@@ -226,3 +226,8 @@ Locked in 2027-01-01, from the retrospective on the unified pedal and editor.
   than a few minutes (builds, test runs, research, documentation, separate
   features) goes to subagents, in parallel where the files don't overlap. While
   he tests on the pedal, nobody rebuilds or changes what he is flashing.
+- **Checking in proportion (2027-01-01).** After a small change only what it touches is
+  checked, in seconds. The full test runs belong before a release, in the background.
+  He never waits for a test to get an answer.
+- **Going online:** he pushes the feature branch and merges it into `main` with a pull
+  request on GitHub. Agents never move `main`.
