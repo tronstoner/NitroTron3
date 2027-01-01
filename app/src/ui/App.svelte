@@ -25,7 +25,7 @@
         <a href="#{page}" aria-current={view.page === page ? 'page' : undefined}>{label}</a>
       {/each}
       <!-- docs/manual/ is published next to docs/editor/ -->
-      <a href="../manual/USER_MANUAL.pdf" download="NitroTron3 User Manual.pdf" data-act="manual">Manual (PDF)</a>
+      <a href="../manual/USER_MANUAL.pdf" download="NitroTron3 User Manual.pdf" data-act="manual">Manual</a>
     </nav>
     <div class="conn">
       <i class={{ on: editor.link !== 'none' }}></i>
