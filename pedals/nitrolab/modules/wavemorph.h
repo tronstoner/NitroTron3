@@ -13,7 +13,7 @@
 //   K5 CCW: min(4000, fc), see K5).
 // wet8 = WM_OUT_GAIN [ u G_UP up + p played + d G_DOWN down ], (u, p, d) one-hot from SW2, slid over
 //        WM_OCT_XFADE_MS on a change (old -> new slot crossfade); a slot with weight 0 is not computed
-// wet  = interpolate(wet8) -> DC blocker -> K4 post filter -> soft clipper (ceiling 1.0) -> FS1 mute
+// wet  = interpolate(wet8) -> DC blocker -> K4 post filter -> soft clipper (ceiling 1.0)
 // No pitch tracking; nothing picks or decides per band.
 // K5 (2026-10-26, explorer's): t = 2 k5 - 1 (smoothed per 8 kHz sample, lands exactly), evaluated per audio
 //   block in K5Update (only when the smoothed t moved). t == 0: nothing applied (bit-identical).
@@ -47,7 +47,7 @@
 //   K6  dry / wet     (shell)
 //   SW1 unused (not read)
 //   SW2 octave        UP = +1 octave, MID = as played, DOWN = -1 octave (one slot; crossfade WM_OCT_XFADE_MS)
-//   FS1 wet mute      toggle, LED2 on while muted; LED1 on. FS2 unused.
+//   FS1 / FS2: unused (DIAG: FS1 = note this setting). LED1 on.
 //   DIAG builds: FS1 tap also = numbered "note this setting" line; `auto` line after settling.
 //
 // TABLES (built at Init into SDRAM, int16, packed): per zone F_z frames (frame 1 = the exact base wave),
@@ -219,15 +219,11 @@ class WaveMorph : public Module {
     f_lnhp_ = logf(WM_FILT_HP_MAX / WM_FILT_FMIN);
     f_lnlp_ = logf(WM_FILT_LP_MIN / WM_FILT_FMAX);
     for (int i = 0; i < 2; i++) svf_[i].Reset();
-    mute_ = false;
-    mute_g_ = 1.f;
-    mute_step_ = 1.f / (WM_MUTE_SLIDE_MS * 0.001f * sr);
   }
 
   void Controls(const ControlSurface& cs,
                 daisy::Led& led1, daisy::Led& led2) override {
     using namespace wavemorph_k;
-    if (cs.Foot(0).rising) mute_ = !mute_;   // FS1: wet mute toggle
     const float k1 = RemapKnob(cs.Knob(0));
     const float k2 = RemapKnob(cs.Knob(1));
     const float k3 = RemapKnob(cs.Knob(2));
@@ -246,7 +242,7 @@ class WaveMorph : public Module {
     og_t_[2] = (oct == kDown) ? 1.f : 0.f;   // SW2 DOWN -> -1 slot
 
     led1.Set(1.f);
-    led2.Set(mute_ ? 1.f : 0.f);
+    led2.Set(0.f);
 
     if (NL_DIAG) {
       const float kv[5] = { k1, k2, k3, k4, k5 };
@@ -267,7 +263,6 @@ class WaveMorph : public Module {
     float bts;        // CW band tilt slope s = t SLOPE_MAX (dB/oct), 0 at noon / CCW
     float hfc;        // CCW harmonic lowpass fc (Hz), 0 at noon / CW
     int   sw2;        // 0 UP (+1), 1 MID (-1), 2 DOWN (-2)
-    bool  mute;
   };
   void Activate() override {
     if (NL_DIAG) { diag_changed_ = true; diag_t_ = daisy::System::GetNow(); }
@@ -369,7 +364,6 @@ class WaveMorph : public Module {
     DcBlock(wet, size);
     PostFilter(wet, size);  // K4: LP | bypass | HP, WM_FILT_STAGES x 12 dB/oct, Q WM_FILT_Q
     Saturate(wet, size);
-    ApplyMute(wet, size);
   }
 
  private:
@@ -943,19 +937,6 @@ class WaveMorph : public Module {
     return x * (27.f + x2) / (27.f + 9.f * x2);
   }
 
-  // FS1 wet mute (explorer's).
-  void ApplyMute(float* wet, size_t size) {
-    const float target = mute_ ? 0.f : 1.f;
-    const float step = mute_step_;
-    float g = mute_g_;
-    for (size_t n = 0; n < size; n++) {
-      if (g < target)      { g += step; if (g > target) g = target; }
-      else if (g > target) { g -= step; if (g < target) g = target; }
-      wet[n] *= g;
-    }
-    mute_g_ = g;
-  }
-
   void DiagControls(const ControlSurface& cs, daisy::Led& led1, const float* kv,
                     int oct, int zone, float fe, float fol, float btt) {
     using namespace wavemorph_k;
@@ -970,7 +951,6 @@ class WaveMorph : public Module {
     s.btt = btt;
     s.bts = BTiltSlope(btt);
     s.hfc = HlpFc(btt);
-    s.mute = mute_;
     if (cs.Foot(0).rising) {
       s.n = ++diag_n_;
       diag_tap_ = s;
@@ -1078,8 +1058,6 @@ class WaveMorph : public Module {
   float f_a_ = 0.f;
   int   f_sz_ = 0;
   bool  f_on_ = false, f_hp_ = false;
-  volatile bool mute_ = false;
-  float mute_g_ = 1.f, mute_step_ = 0.f;
 
   // DIAG (main loop only)
   DiagSnap diag_tap_{}, diag_auto_{};

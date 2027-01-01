@@ -7,7 +7,7 @@
 //
 // The band engine is COPIED from armitage.h (not shared): the input is decimated 48 -> 8 kHz,
 // split into 84 complex bands (armitage_bands.h, included read-only), each band reshaped by one
-// of the models, summed, interpolated back to 48 kHz, DC-blocked, (SW1 MID: 2-pole lowpass,) soft-clipped, FS1-muted. LFO: K5, both instances.
+// of the models, summed, interpolated back to 48 kHz, DC-blocked, (SW1 MID: 2-pole lowpass,) soft-clipped. LFO: K5, both instances.
 // No pitch tracking: every band runs the selected model on its OWN phase phi_k and magnitude
 // a_k = |z'_k|; nothing picks or decides per band. The model output is always full (no unshaped crossfade).
 //
@@ -22,7 +22,7 @@
 //       (UP / MID / DOWN), slid linearly over EXP_OCT_XFADE_MS on an SW2 change (old -> new slot
 //       crossfade). A slot with weight exactly 0 is NOT computed; a slot that starts again after being
 //       idle starts from cleared model state.
-//   wet = interpolate(wet8) -> DC blocker -> K3 2-POLE LP (mix m; SW1 MID) -> soft clipper -> FS1 mute
+//   wet = interpolate(wet8) -> DC blocker -> K3 2-POLE LP (mix m; SW1 MID) -> soft clipper
 //
 // K3 2-POLE LOWPASS (SW1 MID = tables, both instances; 2026-10-28 late, ON TOP of the K3 dampener, replaces the
 //   ladder): the parked K4 post filter's SVF (ExpSVF, TPT, ONE stage = 12 dB/oct, Q EXP_TF_Q 1.5, no
@@ -363,7 +363,7 @@
 //   K6  dry / wet    (shell)
 //   SW1 family       UP = FM, MID = tables, DOWN = harmonics & shift
 //   SW2 octave       UP = +1 oct, MID = as played, DOWN = -1 oct (one slot, crossfade EXP_OCT_XFADE_MS)
-//   FS1 wet mute     toggle, LED2 on while muted; LED1 on. FS2 unused.
+//   FS1 / FS2: unused (DIAG: FS1 = note this setting). LED1 on.
 //   DIAG builds: FS1 tap also = numbered "note this setting" line; `auto` line after settling.
 // CONTROL MAP SW3 DOWN = FM LAB (Explorer(true); see MODELS / FM LAB)
 //   K1  selection    SW1 UP: 2-OP mode (3 equal stepped: HARMONIC / DISHARMONIC / FREE, ratio slid 1 ms); MID: COMB SHAPE e 0.25 (narrow) -> 1 (noon,
@@ -911,15 +911,11 @@ class Explorer : public Module {
     f_lnhp_ = logf(EXP_FILT_HP_MAX / EXP_FILT_FMIN);
     f_lnlp_ = logf(EXP_FILT_LP_MIN / EXP_FILT_FMAX);
     for (int i = 0; i < 2; i++) svf_[i].Reset();
-    mute_ = false;
-    mute_g_ = 1.f;
-    mute_step_ = 1.f / (EXP_MUTE_SLIDE_MS * 0.001f * sr);
   }
 
   void Controls(const ControlSurface& cs,
                 daisy::Led& led1, daisy::Led& led2) override {
     using namespace explorer_k;
-    if (cs.Foot(0).rising) mute_ = !mute_;   // FS1: wet mute toggle
     const float k1 = RemapKnob(cs.Knob(0));
     const float k2 = RemapKnob(cs.Knob(1));
     const float k3 = RemapKnob(cs.Knob(2));
@@ -974,7 +970,7 @@ class Explorer : public Module {
     if (specz >= 0) spec_bank_t_ = SpecBankSel(k1);   // K1: bank (raw knob, 9 equal zones)
 
     led1.Set(1.f);
-    led2.Set(mute_ ? 1.f : 0.f);
+    led2.Set(0.f);
 
     if (NL_DIAG) {
       const float kv[5] = { k1, k2, k3, k4, k5 };
@@ -1076,7 +1072,6 @@ class Explorer : public Module {
       return (e && l) ? 'B' : e ? 'E' : l ? 'L' : '-';
     }
     float ttd, tfd, tfs, tpd;   // MOD depths: timbre (morph units), filter / filter swell (octaves), pitch (cents)
-    bool  mute;
   };
   void SetDetect(float t) override { detect_ = t; }
   float DetectLevel() const override { return on_gate_ / (explorer_k::EXP_ONSET_FLOOR * detect_); }
@@ -1397,7 +1392,6 @@ class Explorer : public Module {
     SpecLpf(wet, size);                          // FM LAB SPECTRAL K3 2-pole SVF lowpass (mix m; not run while m = 0)
     if (EXP_POSTFILT_ENABLE) PostFilter(wet, size);   // parked K4: LP | bypass | HP
     Saturate(wet, size);
-    ApplyMute(wet, size);
   }
 
  private:
@@ -4061,19 +4055,6 @@ class Explorer : public Module {
     return x * (27.f + x2) / (27.f + 9.f * x2);
   }
 
-  // FS1 wet mute (copied from armitage).
-  void ApplyMute(float* wet, size_t size) {
-    const float target = mute_ ? 0.f : 1.f;
-    const float step = mute_step_;
-    float g = mute_g_;
-    for (size_t n = 0; n < size; n++) {
-      if (g < target)      { g += step; if (g > target) g = target; }
-      else if (g > target) { g -= step; if (g < target) g = target; }
-      wet[n] *= g;
-    }
-    mute_g_ = g;
-  }
-
   void DiagControls(const ControlSurface& cs, daisy::Led& led1, const float* kv,
                     int sw1, int oct, int model, int zone, float a, float b, float fc, float lfe, float env,
                     int dir, float d, int tgt, float gT, float fce, int lfo, float lfod, float lfohz) {
@@ -4130,7 +4111,6 @@ class Explorer : public Module {
       s.tres = !ok ? 0.f : (s.tbk == kTbAnalog) ? s.tq : M.res;
       s.tft = ok ? M.filter_touch : 0.f;
     }
-    s.mute = mute_;
     if (cs.Foot(0).rising) {
       s.n = ++diag_n_;
       diag_tap_ = s;
@@ -4435,8 +4415,6 @@ class Explorer : public Module {
   float f_a_ = 0.f;
   int   f_sz_ = 0;
   bool  f_on_ = false, f_hp_ = false;
-  volatile bool mute_ = false;
-  float mute_g_ = 1.f, mute_step_ = 0.f;
 
   // DIAG (main loop only)
   DiagSnap diag_tap_{}, diag_auto_{};

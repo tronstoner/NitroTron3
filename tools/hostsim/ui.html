@@ -38,7 +38,6 @@
   button { background: #2a2f38; color: var(--fg); border: 1px solid #3a404b; border-radius: 4px; padding: 4px 10px; cursor: pointer; font: inherit; }
   button:hover { background: #343a45; }
   #fs1 { padding: 10px 18px; font-weight: 700; }
-  #mute.on { color: var(--warn); font-weight: 700; }
   .meter { width: 260px; }
   .bar { height: 10px; background: #0d0f12; border: 1px solid var(--line); margin: 3px 0 6px; position: relative; }
   .bar > div { height: 100%; background: var(--acc); width: 0; }
@@ -101,7 +100,7 @@
     </fieldset>
     <div>
       <button id="fs1">FS1 tap</button><br>
-      <span class="hint">wet mute toggle</span> &middot; <span id="mute">mute &mdash;</span>
+      <span class="hint">DIAG: note this setting</span>
     </div>
     <fieldset><legend>Source</legend>
       <label><input type="radio" name="src" value="wav"> WAV loop</label>
@@ -411,7 +410,6 @@ function applyStatus(m) {
   document.getElementById("rmsv").textContent = fmtDb(m.rms);
   document.getElementById("inpv").textContent = fmtDb(m.in_peak);
   setBar("peakb", m.peak); setBar("rmsb", m.rms); setBar("inpb", m.in_peak);
-  const mu = document.getElementById("mute");
   if (m.active) applyModule(m.active, curSw1 || "mid");
   const swU = (x) => x.toUpperCase();
   const age = `  (snapshot ${fmt(m.diag_age_ms / 1000, 1)} s old; the module writes one once the controls settled, or on FS1)`;
@@ -419,8 +417,7 @@ function applyStatus(m) {
     document.getElementById("diag").textContent =
       `DIAG ${m.n ? "#" + m.n : "auto"}  ${m.mode}  h ${fmt(m.h, 2)}  K1..K5 ${m.k.map(x => fmt(x, 2)).join(" ")}` +
       `  SW1 ${swU(m.sw1)}  SW2 ${swU(m.sw2)}  beta ${fmt(m.beta, 2)}  filt_t ${fmt(m.filt_t, 2)}` +
-      `  fm ${fmt(m.fm, 2)}  env t2 ${fmt(m.env_t2, 2)} e ${fmt(m.env_e, 2)}  fmenv t2 ${fmt(m.envf_t2, 2)} g ${fmt(m.envf_e, 2)}` +
-      `  mute ${m.mute ? "ON" : "off"}` + age;
+      `  fm ${fmt(m.fm, 2)}  env t2 ${fmt(m.env_t2, 2)} e ${fmt(m.env_e, 2)}  fmenv t2 ${fmt(m.envf_t2, 2)} g ${fmt(m.envf_e, 2)}` + age;
     const mean = MEANING[m.mode];
     if (mean) knobEls.forEach((e, i) => { e.mean.textContent = mean[i]; });
   } else if (m.diag_mod && m.diag_mod !== "armitage") {
@@ -431,10 +428,6 @@ function applyStatus(m) {
       `\n${m.line}` + age;
     const now = explorerNow(m);
     knobEls.forEach((e, i) => { e.now.textContent = now[i] || ""; });
-  }
-  if (m.diag_mod && "mute" in m) {
-    mu.textContent = "mute " + (m.mute ? "ON" : "off");
-    mu.className = m.mute ? "on" : "";
   }
 }
 // Explorer / FM LAB: the values each knob sets now (from the DIAG snapshot = values at the knob,

@@ -24,6 +24,12 @@ Modules may put a second function on a hold, as they do today.
 | Tap tempo | Vestige, Mnemonic, Sprawl |
 | Scene | Bordun, Schism, Explorer / Armitage |
 
+**No mute on FS1 (builder, 2027-01-01, final).** NitroLab once had one as a test
+tool; it was never wanted on the pedal and is removed everywhere. Until scenes
+exist, FS1 does nothing in these three modules. Modules without their own
+footswitch functions get neither footswitches nor LEDs (`own_feet` in
+`pedals/unified/main.cpp`).
+
 ## Preset zero: the working sound
 
 - Each mode has one working sound, preset zero: knobs, SW1, SW2, tempo.

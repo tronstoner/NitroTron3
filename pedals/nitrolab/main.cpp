@@ -235,11 +235,10 @@ int main() {
         float cpu_pk = g_cpu.GetMaxCpuLoad();
         if (diag_cpu_last > cpu_pk) cpu_pk = diag_cpu_last;
         diag_link::PrintLine("beta" D2F " fm" D2F " filt t" D2F " env t2" D2F " e" D2F " fmenv t2" D2F " e" D2F
-                          " fol" D2F " oct %s mute %d cpu %u%%",
+                          " fol" D2F " oct %s cpu %u%%",
                           D2V(d.beta), D2V(d.fm), D2SV(d.filt_t), D2SV(d.env_t2), D2SV(d.env_e),
                           D2SV(d.envf_t2), D2SV(d.envf_e), D2V(d.fol),
                           oct_name[(d.oct >= 0 && d.oct < 3) ? d.oct : 1],
-                          d.mute ? 1 : 0,
                           (unsigned)(cpu_pk * 100.f + 0.5f));
         diag_stage = 0;
       } else if (diag_stage == 2) {
@@ -248,7 +247,7 @@ int main() {
         // 2-pole LP cutoff at the knob, `eff` the effective LP cutoff), envelope (retired LOOPING `loop`: e, K4 dir, K5 amount
         // d + target; ONE-SHOT: the K4 touch env `gd<pluck g> Td<s> gr<swell g> Tr<s> w<blend> L<live level> o<openness>`
         // (SPECTRAL also `tr<travel>`), applied fc_eff `fce` in Hz (SW1 UP only; MID: = `eff`), K5 LFO shape tri|stp|off,
-        // depth, rate Hz; `ps - lfo -` on SW1 DOWN, K4 / K5 inert), mute, cpu. SW3 DOWN (FM LAB): UP `LAB 2OP-HARM|DISH|FREE r<ratio> hol|sine|fb
+        // depth, rate Hz; `ps - lfo -` on SW1 DOWN, K4 / K5 inert), cpu. SW3 DOWN (FM LAB): UP `LAB 2OP-HARM|DISH|FREE r<ratio> hol|sine|fb
         // fc<index fc Hz> b<feedback> (knob, K4 o 1, before the caps) u<u_eff now>` + ` gd.. Td.. gr.. Tr.. w.. L.. o.. lfo .. d<knob depth> ><x fade-in now> ..Hz`, MID `LAB SPEC bank n/9 NAME nu<applied> k2<knob>
         // lpf .. sub .. gd<decay g> Td<s> gr<rise g> Tr<s> w<blend> tr<travel> L<live level> o<openness>` (no fc / lfo part), DOWN `LAB ADD-<zone> <K2 name> <knob>
         // > <with LFO> <K3 name> <knob value> fc ..` (names h harmonics / I index rad / u unison / d stretch; UNISON:
@@ -298,33 +297,32 @@ int main() {
         else                                                  // SW3 MID / DOWN, SW1 DOWN: K4 / K5 inert
           snprintf(env, sizeof(env), " ps - lfo -");
         if (d.addz >= 0 && Explorer::AddK2Name(d.addz)[0] == 'u')   // FM LAB DOWN unison: u, beat Hz + mode, K3
-          diag_link::PrintLine("LAB %s u" D2F " bt" D2F " %s %s" D2F " fc %d%s mute %d cpu %u%%",
+          diag_link::PrintLine("LAB %s u" D2F " bt" D2F " %s %s" D2F " fc %d%s cpu %u%%",
                             Explorer::AddZoneName(d.addz), D2V(d.a), D2V(d.b),
                             d.bm == 1 ? "prop" : d.bm == 2 ? "hz" : "off", Explorer::AddK3Name(d.addz), D2V(d.c3),
-                            (int)(d.fc + 0.5f), env, d.mute ? 1 : 0, cpu);
+                            (int)(d.fc + 0.5f), env, cpu);
         else if (d.addz >= 0)                                 // FM LAB DOWN: zone, K2 knob > with LFO, K3 knob, index fc
-          diag_link::PrintLine("LAB %s %s" D2F " >" D2F " %s" D2F " fc %d%s mute %d cpu %u%%",
+          diag_link::PrintLine("LAB %s %s" D2F " >" D2F " %s" D2F " fc %d%s cpu %u%%",
                             Explorer::AddZoneName(d.addz), Explorer::AddK2Name(d.addz), D2V(d.a), D2V(d.b),
-                            Explorer::AddK3Name(d.addz), D2V(d.c3), (int)(d.fc + 0.5f), env, d.mute ? 1 : 0, cpu);
+                            Explorer::AddK3Name(d.addz), D2V(d.c3), (int)(d.fc + 0.5f), env, cpu);
         else if (d.specz >= 0) {                              // FM LAB MID: K1 bank, applied nu, K2 knob, K3 lpf + the envelope part
           char lpf[12];
           if (d.slp > 0.f) snprintf(lpf, sizeof lpf, "%d", (int)(d.slp + 0.5f)); else snprintf(lpf, sizeof lpf, "off");
           char sub[24];
           if (d.ssub > 0.f) snprintf(sub, sizeof sub, D2F, D2V(d.ssub)); else snprintf(sub, sizeof sub, "off");
-          diag_link::PrintLine("LAB SPEC bank %d/9 %s nu" D2F " k2" D2F " lpf %s sub %s%s mute %d cpu %u%%",
-                            (int)d.sn + 1, Explorer::SpecBankName((int)d.sn), D2V(d.a), D2V(d.b), lpf, sub, env,
-                            d.mute ? 1 : 0, cpu);
+          diag_link::PrintLine("LAB SPEC bank %d/9 %s nu" D2F " k2" D2F " lpf %s sub %s%s cpu %u%%",
+                            (int)d.sn + 1, Explorer::SpecBankName((int)d.sn), D2V(d.a), D2V(d.b), lpf, sub, env, cpu);
         }
         else if (d.labz >= 0)                                 // FM LAB UP: mode, ratio, K3 side, index fc, feedback, u_eff
-          diag_link::PrintLine("LAB %s r" D2F " %s fc %d b" D2F " u" D2F "%s mute %d cpu %u%%",
+          diag_link::PrintLine("LAB %s r" D2F " %s fc %d b" D2F " u" D2F "%s cpu %u%%",
                             Explorer::LabZoneName(d.labz), D2V(d.a), Explorer::LabSideName(d.lside), (int)(d.b + 0.5f),
-                            D2V(d.lb), D2V(d.lue), env, d.mute ? 1 : 0, cpu);
+                            D2V(d.lb), D2V(d.lue), env, cpu);
         else if (d.model == Explorer::kFM)                    // A = ratio r, B = feedback b
-          diag_link::PrintLine("FM r" D2F " b" D2F " fc %d%s mute %d cpu %u%%",
-                            D2V(d.a), D2V(d.b), (int)(d.fc + 0.5f), env, d.mute ? 1 : 0, cpu);
+          diag_link::PrintLine("FM r" D2F " b" D2F " fc %d%s cpu %u%%",
+                            D2V(d.a), D2V(d.b), (int)(d.fc + 0.5f), env, cpu);
         else if (d.model == Explorer::kXFM)                   // A = partner n, B = index I
-          diag_link::PrintLine("XBAND-FM n%d I" D2F " fc %d%s mute %d cpu %u%%",
-                            (int)(d.a + 0.5f), D2V(d.b), (int)(d.fc + 0.5f), env, d.mute ? 1 : 0, cpu);
+          diag_link::PrintLine("XBAND-FM n%d I" D2F " fc %d%s cpu %u%%",
+                            (int)(d.a + 0.5f), D2V(d.b), (int)(d.fc + 0.5f), env, cpu);
         else if (d.model == Explorer::kWT && d.tbz >= 0) {    // audition bank: preset, kind, K2 knob, kind part, flags,
           char kp[64], lf[96], mod[128];                      // Lofi stages, MOD
           if (d.tbk == explorer_k::kTbAnalog)                 // ANALOG: LP Q at the K2 knob
@@ -348,22 +346,22 @@ int main() {
           snprintf(mod, sizeof mod, " src %c%c%c td" D2F " fd" D2F " fs" D2F " q %s pd %d ft" D2F,
                    Explorer::DiagSnap::SrcChar(d.tsrc, 0), Explorer::DiagSnap::SrcChar(d.tsrc, 1), Explorer::DiagSnap::SrcChar(d.tsrc, 2),
                    D2V(d.ttd), D2V(d.tfd), D2V(d.tfs), qs, (int)(d.tpd + 0.5f), D2V(d.tft));
-          diag_link::PrintLine("tab %d/%d %s %s k2" D2F "%s lofi %d stp %d%s%s lp %d eff %d%s mute %d cpu %u%%",
+          diag_link::PrintLine("tab %d/%d %s %s k2" D2F "%s lofi %d stp %d%s%s lp %d eff %d%s cpu %u%%",
                             d.tbz + 1, explorer_k::EXP_TB_ZONES, zn, Explorer::TbKindName(d.tbk), D2V(d.b), kp,
                             d.tlf ? 1 : 0, d.tstp ? 1 : 0, lf, mod,
-                            (int)(d.fc + 0.5f), (int)(d.lfe + 0.5f), env, d.mute ? 1 : 0, cpu);
+                            (int)(d.fc + 0.5f), (int)(d.lfe + 0.5f), env, cpu);
         }
         else if (d.model == Explorer::kWT)                    // MID tables: zone, morph m (B), frame position (A),
-          diag_link::PrintLine("WT/%s m" D2F " pos" D2F " dmp %d lp %d eff %d%s mute %d cpu %u%%",   // damp fc, LP fc
+          diag_link::PrintLine("WT/%s m" D2F " pos" D2F " dmp %d lp %d eff %d%s cpu %u%%",   // damp fc, LP fc
                             zn, D2V(d.b), D2V(d.a), (int)(d.dfc + 0.5f), (int)(d.fc + 0.5f),   // knob / effective
-                            (int)(d.lfe + 0.5f), env, d.mute ? 1 : 0, cpu);
+                            (int)(d.lfe + 0.5f), env, cpu);
         else if (d.sw1 == 1)                                  // parked bit table: A = waveform, B = K3, damp / LP fc
-          diag_link::PrintLine("%s%s%s A" D2F " B" D2F " dmp %d lp %d eff %d%s mute %d cpu %u%%",
+          diag_link::PrintLine("%s%s%s A" D2F " B" D2F " dmp %d lp %d eff %d%s cpu %u%%",
                             Explorer::ModelName(d.model), zn[0] ? "/" : "", zn, D2SV(d.a), D2SV(d.b),
-                            (int)(d.dfc + 0.5f), (int)(d.fc + 0.5f), (int)(d.lfe + 0.5f), env, d.mute ? 1 : 0, cpu);
+                            (int)(d.dfc + 0.5f), (int)(d.fc + 0.5f), (int)(d.lfe + 0.5f), env, cpu);
         else                                                  // DOWN: no dampener
-          diag_link::PrintLine("%s A" D2F " B" D2F "%s mute %d cpu %u%%",
-                            Explorer::ModelName(d.model), D2SV(d.a), D2SV(d.b), env, d.mute ? 1 : 0, cpu);
+          diag_link::PrintLine("%s A" D2F " B" D2F "%s cpu %u%%",
+                            Explorer::ModelName(d.model), D2SV(d.a), D2SV(d.b), env, cpu);
         diag_stage = 0;
       } else if ((g_active == NL_MODE_EXPLORER && explorer.DiagTake(diag_xsnap)) ||
                  (g_active == NL_MODE_EXPLORER_LAB && explorer_lab.DiagTake(diag_xsnap))) {

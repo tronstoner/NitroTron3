@@ -315,7 +315,7 @@ ARM_TUNABLE(float, ARM_OUT_GAIN,   ARM_ALIGN ? 1.487f : 5.6f);    // ALIGN (2026
 //     // excerpts at passive level (peak 0.1) (2026-10-20; was 7.4, set on KS plucks: +2.3 dB
 //     // over dry on the DI; K1 = 0 is unaffected by the overlap share)
 
-// --- Wet soft clipper (final 48 kHz wet, after the K4 post filter, before the FS1 mute) ---
+// --- Wet soft clipper (final 48 kHz wet, after the K4 post filter, last stage) ---
 // wet = ARM_SAT_TRIM * ARM_SAT_T * tanh(wet / ARM_SAT_T) (Pade(3,3) tanh, see armitage.h).
 // Fixed post trim, no 1/drive compensation: |wet| <= ARM_SAT_TRIM * ARM_SAT_T.
 ARM_TUNABLE(float, ARM_SAT_T,    0.7f);  // knee: ~linear below |x| ~ 0.3 (-0.5 dB at 0.3), ceiling 0.7
@@ -324,8 +324,8 @@ ARM_TUNABLE(float, ARM_SAT_TRIM, 1.0f);  // fixed post trim
 // --- Sin table ----------------------------------------------------------------
 ARM_FIXED(int,   ARM_SIN_SIZE,   1024);    // entries per period (power of two; mask wrap)
 
-// --- FS1 wet mute (test tool: A/B against dry for unity-gain testing) ------
-ARM_TUNABLE(float, ARM_MUTE_SLIDE_MS, 1.0f);   // ms; linear slide of mute_g_ to the target (0 or 1)
+// --- Post filter crossfade slide -------------------------------------------
+ARM_TUNABLE(float, ARM_FILT_SLIDE_MS, 1.0f);   // ms; slide limit of the filter mix
 
 // --- DIAG "note this setting" log (DIAG builds only; no effect otherwise) ---
 ARM_TUNABLE(float,    ARM_DIAG_KNOB_EPS,  0.02f);  // knob move (remapped 0..1) that counts as a change

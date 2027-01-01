@@ -91,7 +91,7 @@ for permission a second time on the first update.
 | Bordun | nitrotron3m | free | yes |
 | Sprawl | chronotron3 (tap tempo, freeze, trail bypass) | tap / freeze | one tuning |
 | Schism | nitrotron3m (SW1 MID = PLL) | free | yes |
-| Armitage | nitrolab `explorer` (SW3 MID instance) | wet mute | one tuning |
+| Armitage | nitrolab `explorer` (SW3 MID instance) | - | one tuning |
 | Mnemonic | chronotron3 | tap / hold gesture | one tuning |
 | Vestige | chronotron3 | tap | one tuning |
 

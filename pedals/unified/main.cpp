@@ -65,7 +65,13 @@ class HarnessLayer : public ControlSurface {
     if (!core.Ready()) return ControlSurface::Switch(s);
     return s == 0 ? core.Playing().sw1 : s == 1 ? core.Playing().sw2 : core.Slot();
   }
-  const FootswitchEvent& Foot(int f) const override { return core.Foot(f); }
+  // Modules that do not use the footswitches themselves never see them (own_feet):
+  // what a module does with them on another pedal (NitroLab) has no place here.
+  bool own_feet = false;
+  const FootswitchEvent& Foot(int f) const override { return own_feet ? core.Foot(f) : idle_; }
+
+ private:
+  FootswitchEvent idle_;
 };
 
 Hothouse       hw;
@@ -268,7 +274,8 @@ int main() {
     }
     m->SetDetect(cs.core.Detect(run[next]));
     if (cs.core.TakeRestore()) m->RestoreExtras(cs.core.Playing().x, cs.core.Playing().knobs);
-    if (!slots.info[next]->own_bypass) led1.Set(0.f);   // Bordun, Schism: no LED of their own
+    // Bordun, Schism, Armitage: footswitches and LEDs are the shell's.
+    cs.own_feet = slots.info[next]->own_bypass;
     m->Controls(cs, led1, led2);
     g_active = next;
     if (slots.shared_update) slots.shared_update();
@@ -276,7 +283,8 @@ int main() {
     if (slots.info[next]->own_bypass) {
       g_bypass = false;
     } else {
-      if (cs.Foot(1).rising) g_bypass = !g_bypass;
+      if (cs.core.Foot(1).rising) g_bypass = !g_bypass;
+      led1.Set(0.f);
       led2.Set(g_bypass ? 0.f : 1.f);
     }
     cs.core.AfterControls(System::GetNow(), m->ReadExtras());

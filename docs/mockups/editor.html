@@ -103,7 +103,7 @@ armitage:{n:'Armitage',type:'Polyphonic synth',col:{b:'#2a4a73',i:'#f4f3ee',knob
  about:'A polyphonic synth voice without pitch tracking. The input is split into 84 frequency bands, and each band drives its own oscillator. Chords and bends are followed without note detection.',
  s1:['Voice',['FM','Wavetable','Harm./Shift']],s2:['Octave',['+1 octave','As played','−1 octave']],
  s2d:['One octave above the played note.','At the played pitch.','One octave below the played note.'],
- f1:['Mute effect'],f2:['Bypass'],
+ f1:[],f2:['Bypass'],
  k:(a,b,k)=>{const TB=['Saw','Pulse','PWM','Sync','Vocal','Wood','Brass','Organ','PPG','Metal','Lo-fi'],ti=Math.min(10,Math.floor(k[0]*11)),RT=['0.5','1','1.41','1.5','1.73','2','2.5','2.73','3','3.5','4'],m=Math.min(2,Math.floor(k[0]*3));
   const touch=t=>bi('Touch','pluck','swell',`Each note opens ${t} and closes again, 0.3 s at the left end.`,'Slowest decay, 14 s.',`Each note opens ${t} slowly, up to 8 s at the right end.`);
   return a==0?[st('FM ratio',11,'ratio '+RT[ti],'0.5, 1, 1.41, 1.5, 1.73, 2, 2.5, 2.73, 3, 3.5, 4.'),uni('Feedback','none → full','Feedback of the FM modulator.'),uni('FM amount','sine → full','FM depth, limited per band so that it does not alias.'),touch('the FM amount'),bi('LFO','triangle','steps','Triangle LFO on feedback and FM amount, faster towards the left.','Off.','Three-step LFO on feedback and FM amount, faster towards the right.'),MIX]

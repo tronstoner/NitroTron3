@@ -32,7 +32,7 @@ static void Usage(FILE* f) {
     "  --sw1/--sw2 up|mid|down   (default mid / mid)\n"
     "  --sw3 up|mid|down module: up = armitage (default), mid = explorer, down = FM LAB\n"
     "  --module armitage|explorer|lab   same as --sw3\n"
-    "  --fs1 0|1         1 = FS1 tapped once at the start (all three modules: wet muted)\n"
+    "  --fs1 0|1         1 = FS1 tapped once at the start (DIAG: note this setting)\n"
     "  --set NAME=VALUE  override an armitage_constants.h tunable (repeatable; armitage only)\n"
     "  --dump-constants  print every constant (after --set) and exit\n");
 }

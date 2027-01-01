@@ -88,7 +88,7 @@
 //
 //   wet = interpolate( ARM_OUT_GAIN * g_oct * band sum )      (48 kHz)
 //         g_oct = ARM_GAIN_UP / 1 / ARM_GAIN_DOWN (SW2 UP / MID / DOWN) on the whole slot output
-//   wet  -> DC blocker -> K4 post filter -> soft clipper -> FS1 mute   (all 48 kHz, in place)
+//   wet  -> DC blocker -> K4 post filter -> soft clipper   (all 48 kHz, in place)
 //   soft clipper: wet = ARM_SAT_TRIM * ARM_SAT_T * tanh(wet / ARM_SAT_T)  (Pade(3,3) tanh)
 //
 //   K4 POST FILTER (final 48 kHz wet, every mode / octave; law copied from mnemonic's tone filter):
@@ -101,7 +101,7 @@
 //     t < 0: LP, fc = ARM_FILT_FMAX (ARM_FILT_LP_MIN / ARM_FILT_FMAX)^tmag   (4 kHz -> 180 Hz)
 //     t > 0: HP, fc = ARM_FILT_FMIN (ARM_FILT_HP_MAX / ARM_FILT_FMIN)^tmag   (40 Hz -> 4 kHz)
 //     t = 0: true bypass (not run). wet = dry + m (filtered - dry), m -> min(|t| / ARM_FILT_FADE, 1),
-//     m slides at most 1 per ARM_MUTE_SLIDE_MS (1 ms) per sample. LP <-> HP (t crosses noon): m slides
+//     m slides at most 1 per ARM_FILT_SLIDE_MS (1 ms) per sample. LP <-> HP (t crosses noon): m slides
 //     to 0 first, then the other type starts from a cleared state and m slides in. No makeup gain.
 //
 //   K5 ENVELOPE (all modes), t2 = 2 k5 - 1 (smoothed K5; was K2 until 2026-10-22): onset detector on the raw 48 kHz input
@@ -191,8 +191,7 @@
 //   SW1 mode pair           UP = ADD (K1 CCW) / FEEDBACK (K1 CW), MID = SAW (CCW) / PULSE (CW),
 //                           DOWN = unshaped band sum (both halves, placeholder)
 //   SW2 octave              UP = octave up, MID = as played, DOWN = octave down
-//   FS1  wet mute (test tool)  rising edge toggles mute_; mute_g_ slides over
-//                              ARM_MUTE_SLIDE_MS; dry untouched. LED2 on while muted.
+//   FS1 / FS2: unused (DIAG: FS1 = note this setting). LED1 on.
 //                              FS2 unused. LED1 on.
 //   DIAG builds only: FS1 tap = "note this setting" (LED1 off ~ARM_DIAG_BLINK_MS,
 //   numbered line on the serial log); an `auto` line once the controls have
@@ -332,9 +331,9 @@ class Armitage : public Module {
     f_hp_ = false;
     f_sz_ = 0;
     f_a_ = 0.f;
-    f_step_ = 1.f / (ARM_MUTE_SLIDE_MS * 0.001f * sr);
+    f_step_ = 1.f / (ARM_FILT_SLIDE_MS * 0.001f * sr);
     f_lnhp_ = logf(ARM_FILT_HP_MAX / ARM_FILT_FMIN);   // HP cutoff law exponent base
-    f_lnlp_ = logf(ARM_FILT_LP_MIN / ARM_FILT_FMAX);   // LP cutoff law exponent base   // crossfade slide limit: 1 per ARM_MUTE_SLIDE_MS
+    f_lnlp_ = logf(ARM_FILT_LP_MIN / ARM_FILT_FMAX);   // LP cutoff law exponent base   // crossfade slide limit: 1 per ARM_FILT_SLIDE_MS
     for (int i = 0; i < 2; i++) svf_[i].Reset();
     dc_a_ = expf(-6.283185307f * ARM_DC_HZ / sr);   // wet DC blocker coefficient
     dc_x1_ = dc_y1_ = 0.f;
@@ -354,15 +353,11 @@ class Armitage : public Module {
     bx_ = bx_t_ = 0.f;
     fm_ = fm_t_ = 0.f;
     oct_t_ = kMid;
-    mute_ = false;
-    mute_g_ = 1.f;
-    mute_step_ = 1.f / (ARM_MUTE_SLIDE_MS * 0.001f * sr);
   }
 
   void Controls(const ControlSurface& cs,
                 daisy::Led& led1, daisy::Led& led2) override {
     using namespace armitage_k;
-    if (cs.Foot(0).rising) mute_ = !mute_;   // FS1: wet mute toggle (test tool)
     const float k1 = RemapKnob(cs.Knob(0));
     const float k2 = RemapKnob(cs.Knob(1));   // K2: triggered envelope on the K3 FM index (SW1 UP), bipolar
     const float k3 = RemapKnob(cs.Knob(2));
@@ -407,7 +402,7 @@ class Armitage : public Module {
     oct_t_ = oct;
 
     led1.Set(1.f);
-    led2.Set(mute_ ? 1.f : 0.f);   // LED2 on while wet is muted
+    led2.Set(0.f);
 
     if (NL_DIAG) {
       const float kv[5] = { k1, k2, k3, k4, k5 };
@@ -430,7 +425,6 @@ class Armitage : public Module {
     float envf_t2, envf_e;   // K2 envelope (-> K3 FM index gain, SW1 UP): t2 = 2 k2 - 1, g (0..1)
     float fol;               // live follower f = min(follower, 1) at the snapshot (0..1)
     int   oct;               // 0 up, 1 played, 2 down
-    bool  mute;              // FS1 wet mute state
   };
   void Activate() override {
     if (NL_DIAG) { diag_changed_ = true; diag_t_ = daisy::System::GetNow(); }
@@ -589,7 +583,6 @@ class Armitage : public Module {
     DcBlock(wet, size);   // wet-only DC blocker (FB carries DC); dry is untouched by the shell mix
     PostFilter(wet, size);  // K4: LP | bypass | HP, ARM_FILT_STAGES x 12 dB/oct
     Saturate(wet, size);    // wet soft clipper ARM_SAT_T * tanh(x / ARM_SAT_T) * ARM_SAT_TRIM
-    ApplyMute(wet, size);   // FS1 test-tool mute, last step: declicked wet gain, dry untouched
   }
 
  private:
@@ -1064,22 +1057,6 @@ class Armitage : public Module {
     return x * (27.f + x2) / (27.f + 9.f * x2);
   }
 
-  // FS1 test-tool mute (in place, final 48 kHz wet). mute_g_ slides linearly
-  // toward the target (0 muted / 1 unmuted) at ARM_MUTE_SLIDE_MS per sample —
-  // never latched/deferred. mute_g_ == 1.f (unmuted, default) multiplies
-  // every sample by exactly 1.0, so unmuted output stays bit-identical.
-  void ApplyMute(float* wet, size_t size) {
-    const float target = mute_ ? 0.f : 1.f;
-    const float step = mute_step_;
-    float g = mute_g_;
-    for (size_t n = 0; n < size; n++) {
-      if (g < target)      { g += step; if (g > target) g = target; }
-      else if (g > target) { g -= step; if (g < target) g = target; }
-      wet[n] *= g;
-    }
-    mute_g_ = g;
-  }
-
   // K4 post filter on the final 48 kHz wet (in place): LP (t < 0) | bypass (t = 0) | HP (t > 0),
   // ARM_FILT_STAGES SVF stages (1 or 2). t smoothed per block; cutoff and Q from the smoothed t; wet =
   // dry + m (filtered - dry), m slides (at most f_step_ per sample) toward min(|t| / ARM_FILT_FADE, 1).
@@ -1178,7 +1155,6 @@ class Armitage : public Module {
     s.env_t2 = t2; s.env_e = e;
     s.envf_t2 = t2f; s.envf_e = ef;
     s.fol = fol;
-    s.mute = mute_;
 
     // FS1 tap: numbered line + LED1 blink-off.
     if (cs.Foot(0).rising) {
@@ -1378,9 +1354,6 @@ class Armitage : public Module {
   float bx_ = 0.f, bx_t_ = 0.f;        // former K3 cross-mod depth beta_x (smoothed / target; 0 unless ARM_XMOD_ENABLE)
   float fm_ = 0.f, fm_t_ = 0.f;        // K3 FM index I (rad): fm_ = live (k3 smoothed + K2 envelope), fm_t_ = knob only (DIAG)
   volatile int oct_t_ = kMid;          // SW2 target octave
-  volatile bool mute_ = false;         // FS1 wet mute target (test tool)
-  float mute_g_ = 1.f;                 // wet mute gain, slides toward mute_ ? 0 : 1
-  float mute_step_ = 0.f;              // mute_g_ step per 48 kHz sample (1 / (ARM_MUTE_SLIDE_MS ms))
 
   // DIAG (main loop only)
   DiagSnap diag_tap_{}, diag_auto_{};

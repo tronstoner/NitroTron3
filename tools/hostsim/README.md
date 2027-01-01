@@ -52,7 +52,7 @@ Explorer's (`explorer_constants.h`) stay `constexpr`: no overrides.
 | `--k1 .. --k6 V` | knob positions 0..1, as the module sees them after `RemapKnob` (defaults K1 .5, K2 .5, K3 0, K4 .5, K5 .5, K6 1 = full wet) |
 | `--sw1`, `--sw2` | `up` / `mid` / `down` (default mid) |
 | `--sw3`, `--module` | `up` / `mid` / `down` = `armitage` / `explorer` / `lab` (default armitage) |
-| `--fs1 1` | one FS1 tap at the start (all three modules: wet mute) |
+| `--fs1 1` | one FS1 tap at the start (DIAG: note this setting) |
 | `--set NAME=V` | override a constant from `armitage_constants.h` (repeatable; bools take true/false/0/1; armitage only) |
 | `--dump-constants` | print every constant: name, type, value, default expression, `fixed` / `set` |
 
@@ -130,12 +130,12 @@ Self-test against `armsim` (must be byte-identical):
 ### The page
 
 Knobs K1..K6 (vertical, 0..1 = the module's remapped value), SW3 (module),
-SW1 / SW2, FS1 tap (wet mute on all three modules), source / level / input
+SW1 / SW2, FS1 tap (DIAG: note this setting), source / level / input
 gain, output peak / rms and input peak meters, the DIAG readout, and under
 each knob what it does in the current module / SW1 family / model. The title,
 the SW1 labels and the knob roles follow SW3.
 
-- **Armitage**: DIAG line (mode, h, beta, filter t, FM, envelopes, mute), the
+- **Armitage**: DIAG line (mode, h, beta, filter t, FM, envelopes), the
   knob meaning of the current mode.
 - **Explorer / FM LAB**: the zone / model name, the firmware's DIAG second-half
   line (same branches and names as `main.cpp`'s `XP` print, `%.2f` numbers),
@@ -198,14 +198,14 @@ Server -> client:
   `"diag_age_ms"` and its fields. Armitage: `"n"` (tap number,
   0 = auto), `"mode"` (SAW / PULSE / ADD / FB / UNSHAPED), `"h"`, `"k"` (K1..K5),
   `"sw1"`, `"sw2"`, `"beta"`, `"filt_t"`, `"fm"`, `"env_t2"`, `"env_e"` (K5 filter
-  envelope), `"envf_t2"`, `"envf_e"` (K2 FM envelope), `"oct"`, `"mute"`.
+  envelope), `"envf_t2"`, `"envf_e"` (K2 FM envelope), `"oct"`.
   Explorer / FM LAB: `"n"`, `"k"`, `"sw1"`, `"sw2"`, `"model"`,
   `"zone"` (zone / model name), `"line"` (the firmware's DIAG second half),
   `"labz"` / `"specz"` / `"addz"` (FM LAB family zone, -1 = not that family),
   `"k2n"` / `"k3n"` (ADDITIVE parameter names), and the raw `DiagSnap` values
   `"a"`, `"b"`, `"lb"`, `"lue"`, `"llfd"`, `"lside"` (FM LAB 2-OP), `"c3"`, `"bm"`, `"fc"`, `"lfe"`, `"dfc"`, `"sge"`, `"sv"`, `"sm"`,
-  `"env"`, `"dir"`, `"T"`, `"fce"`, `"lfo"`, `"lfod"`, `"lfohz"`, `"loop"`,
-  `"mute"` (meanings: `Explorer::DiagSnap` in `explorer.h`). A snapshot of a
+  `"env"`, `"dir"`, `"T"`, `"fce"`, `"lfo"`, `"lfod"`, `"lfohz"`, `"loop"`
+  (meanings: `Explorer::DiagSnap` in `explorer.h`). A snapshot of a
   module that is no longer active is dropped.
   `cpu` = host callback time / real time (0..1), `peak` / `rms` / `in_peak` = linear, over the last 100 ms.
 - `{"error":"..."}` for a rejected message or a rolled-back constant.

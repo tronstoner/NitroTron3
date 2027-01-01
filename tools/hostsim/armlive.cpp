@@ -246,25 +246,24 @@ static std::string ExplorerDiagLine(const Explorer::DiagSnap& d) {
   else
     snprintf(env, sizeof env, " ps - lfo -");
   const char* zn = Explorer::ZoneName(d.model, d.zone);
-  const char* mu = d.mute ? "1" : "0";
   if (d.addz >= 0 && Explorer::AddK2Name(d.addz)[0] == 'u')
-    snprintf(line, sizeof line, "LAB %s u%.2f bt%.2f %s %s%.2f fc %d%s mute %s", Explorer::AddZoneName(d.addz), d.a, d.b,
-             d.bm == 1 ? "prop" : d.bm == 2 ? "hz" : "off", Explorer::AddK3Name(d.addz), d.c3, (int)(d.fc + 0.5f), env, mu);
+    snprintf(line, sizeof line, "LAB %s u%.2f bt%.2f %s %s%.2f fc %d%s", Explorer::AddZoneName(d.addz), d.a, d.b,
+             d.bm == 1 ? "prop" : d.bm == 2 ? "hz" : "off", Explorer::AddK3Name(d.addz), d.c3, (int)(d.fc + 0.5f), env);
   else if (d.addz >= 0)
-    snprintf(line, sizeof line, "LAB %s %s%.2f >%.2f %s%.2f fc %d%s mute %s", Explorer::AddZoneName(d.addz),
-             Explorer::AddK2Name(d.addz), d.a, d.b, Explorer::AddK3Name(d.addz), d.c3, (int)(d.fc + 0.5f), env, mu);
+    snprintf(line, sizeof line, "LAB %s %s%.2f >%.2f %s%.2f fc %d%s", Explorer::AddZoneName(d.addz),
+             Explorer::AddK2Name(d.addz), d.a, d.b, Explorer::AddK3Name(d.addz), d.c3, (int)(d.fc + 0.5f), env);
   else if (d.specz >= 0)
-    snprintf(line, sizeof line, "LAB SPEC bank %d/9 %s nu%.2f k2%.2f lpf %s sub %s%s mute %s", (int)d.sn + 1,
+    snprintf(line, sizeof line, "LAB SPEC bank %d/9 %s nu%.2f k2%.2f lpf %s sub %s%s", (int)d.sn + 1,
              Explorer::SpecBankName((int)d.sn), d.a, d.b,
              d.slp > 0.f ? std::to_string((int)(d.slp + 0.5f)).c_str() : "off",
-             d.ssub > 0.f ? std::to_string(d.ssub).substr(0, 4).c_str() : "off", env, mu);
+             d.ssub > 0.f ? std::to_string(d.ssub).substr(0, 4).c_str() : "off", env);
   else if (d.labz >= 0)
-    snprintf(line, sizeof line, "LAB %s r%.2f %s fc %d b%.2f u%.2f%s mute %s", Explorer::LabZoneName(d.labz), d.a,
-             Explorer::LabSideName(d.lside), (int)(d.b + 0.5f), d.lb, d.lue, env, mu);
+    snprintf(line, sizeof line, "LAB %s r%.2f %s fc %d b%.2f u%.2f%s", Explorer::LabZoneName(d.labz), d.a,
+             Explorer::LabSideName(d.lside), (int)(d.b + 0.5f), d.lb, d.lue, env);
   else if (d.model == Explorer::kFM)
-    snprintf(line, sizeof line, "FM r%.2f b%.2f fc %d%s mute %s", d.a, d.b, (int)(d.fc + 0.5f), env, mu);
+    snprintf(line, sizeof line, "FM r%.2f b%.2f fc %d%s", d.a, d.b, (int)(d.fc + 0.5f), env);
   else if (d.model == Explorer::kXFM)
-    snprintf(line, sizeof line, "XBAND-FM n%d I%.2f fc %d%s mute %s", (int)(d.a + 0.5f), d.b, (int)(d.fc + 0.5f), env, mu);
+    snprintf(line, sizeof line, "XBAND-FM n%d I%.2f fc %d%s", (int)(d.a + 0.5f), d.b, (int)(d.fc + 0.5f), env);
   else if (d.model == Explorer::kWT && d.tbz >= 0) {       // audition bank: K2 knob, kind part, flags, Lofi, MOD (as main.cpp)
     char kp[64], lf[96], mod[96];
     if (d.tbk == explorer_k::kTbAnalog)
@@ -286,18 +285,18 @@ static std::string ExplorerDiagLine(const Explorer::DiagSnap& d) {
     snprintf(mod, sizeof mod, " src %c%c%c td %.2f fd %.2f fs %.2f pd %d ft %.2f", Explorer::DiagSnap::SrcChar(d.tsrc, 0),
              Explorer::DiagSnap::SrcChar(d.tsrc, 1), Explorer::DiagSnap::SrcChar(d.tsrc, 2), d.ttd, d.tfd, d.tfs,
              (int)(d.tpd + 0.5f), d.tft);
-    snprintf(line, sizeof line, "tab %d/%d %s %s k2 %.2f%s lofi %d stp %d%s%s lp %d eff %d%s mute %s", d.tbz + 1,
+    snprintf(line, sizeof line, "tab %d/%d %s %s k2 %.2f%s lofi %d stp %d%s%s lp %d eff %d%s", d.tbz + 1,
              explorer_k::EXP_TB_ZONES, zn, Explorer::TbKindName(d.tbk), d.b, kp, d.tlf ? 1 : 0, d.tstp ? 1 : 0, lf, mod,
-             (int)(d.fc + 0.5f), (int)(d.lfe + 0.5f), env, mu);
+             (int)(d.fc + 0.5f), (int)(d.lfe + 0.5f), env);
   }
   else if (d.model == Explorer::kWT)
-    snprintf(line, sizeof line, "WT/%s m%.2f pos%.2f dmp %d lp %d eff %d%s mute %s", zn, d.b, d.a, (int)(d.dfc + 0.5f),
-             (int)(d.fc + 0.5f), (int)(d.lfe + 0.5f), env, mu);
+    snprintf(line, sizeof line, "WT/%s m%.2f pos%.2f dmp %d lp %d eff %d%s", zn, d.b, d.a, (int)(d.dfc + 0.5f),
+             (int)(d.fc + 0.5f), (int)(d.lfe + 0.5f), env);
   else if (d.sw1 == 1)
-    snprintf(line, sizeof line, "%s%s%s A%.2f B%.2f dmp %d lp %d eff %d%s mute %s", Explorer::ModelName(d.model),
-             zn[0] ? "/" : "", zn, d.a, d.b, (int)(d.dfc + 0.5f), (int)(d.fc + 0.5f), (int)(d.lfe + 0.5f), env, mu);
+    snprintf(line, sizeof line, "%s%s%s A%.2f B%.2f dmp %d lp %d eff %d%s", Explorer::ModelName(d.model),
+             zn[0] ? "/" : "", zn, d.a, d.b, (int)(d.dfc + 0.5f), (int)(d.fc + 0.5f), (int)(d.lfe + 0.5f), env);
   else
-    snprintf(line, sizeof line, "%s A%.2f B%.2f%s mute %s", Explorer::ModelName(d.model), d.a, d.b, env, mu);
+    snprintf(line, sizeof line, "%s A%.2f B%.2f%s", Explorer::ModelName(d.model), d.a, d.b, env);
   return line;
 }
 
@@ -778,7 +777,7 @@ int main(int argc, char** argv) {
                  "\",\"beta\":" + json::Num(a.beta, 4) + ",\"filt_t\":" + json::Num(a.filt_t, 4) +
                  ",\"fm\":" + json::Num(a.fm, 4) + ",\"env_t2\":" + json::Num(a.env_t2, 4) + ",\"env_e\":" + json::Num(a.env_e, 4) +
                  ",\"envf_t2\":" + json::Num(a.envf_t2, 4) + ",\"envf_e\":" + json::Num(a.envf_e, 4) + ",\"fol\":" + json::Num(a.fol, 4) +
-                 ",\"oct\":" + std::to_string(a.oct) + ",\"mute\":" + (a.mute ? "true" : "false");
+                 ",\"oct\":" + std::to_string(a.oct);
           } else {
             const Explorer::DiagSnap& x = diag.x;
             auto N = [](float v) { return json::Num(v, 5); };
@@ -804,7 +803,7 @@ int main(int argc, char** argv) {
                  ",\"sTr\":" + N(x.sTr) + ",\"sw\":" + N(x.sw) + ",\"str\":" + N(x.str) + ",\"sL\":" + N(x.sL) + ",\"so\":" + N(x.so) +
                  ",\"env\":" + N(x.env) + ",\"dir\":" + std::to_string(x.dir) + ",\"T\":" + N(x.T) + ",\"fce\":" + N(x.fce) +
                  ",\"lfo\":" + std::to_string(x.lfo) + ",\"lfod\":" + N(x.lfod) + ",\"lfohz\":" + N(x.lfohz) +
-                 ",\"loop\":" + (x.loop ? "true" : "false") + ",\"mute\":" + (x.mute ? "true" : "false");
+                 ",\"loop\":" + (x.loop ? "true" : "false");
           }
         }
         srv.Broadcast(s + "}");

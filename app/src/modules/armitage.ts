@@ -33,7 +33,7 @@ export const armitage: Module = {
       ],
     },
   ],
-  feet: [{ tap: 'Mute effect' }, { tap: 'Bypass' }],
+  feet: [{}, { tap: 'Bypass' }],
   knobs: ({ sw: [a], x: k }) => {
     const ti = step(k[0], 11), m = step(k[0], 3);
     const touch = (t: string) =>

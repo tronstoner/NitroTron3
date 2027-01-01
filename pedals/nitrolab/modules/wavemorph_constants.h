@@ -210,7 +210,6 @@ constexpr float WM_SILENCE     = 1e-10f;        // |z|^2 below this: band silent
 constexpr float WM_DC_HZ       = 10.f;     // wet DC blocker
 constexpr float WM_SAT_T       = 1.0f;     // soft clipper knee / ceiling (= EXP_SAT_T)
 constexpr float WM_SAT_TRIM    = 1.0f;     // soft clipper fixed post trim
-constexpr float WM_MUTE_SLIDE_MS = 1.0f;   // FS1 wet mute slide
 constexpr int   WM_SIN_SIZE    = 1024;     // sin table entries (power of two; = WM_TD_SIZE so table builds index exactly)
 
 // --- DIAG "note this setting" log (DIAG builds only) ------------------------------------------

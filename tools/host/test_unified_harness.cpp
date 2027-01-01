@@ -185,6 +185,20 @@ int main() {
                                                                     OK(!i.bank[MOD_BORDUN][0].cur.valid); }); });
   { const bool same = !memcmp(before.data(), flash, before.size()); printf("%s  ... and leaves the originals alone\n", same ? "ok  " : "FAIL"); fails += !same; }
 
+  Blank();
+  Boot("Bordun, Schism, Armitage: FS1 does nothing, LED 1 off, LED 2 = effect on", [] { Do(200, [] { const uint8_t m[3] = {MOD_BORDUN, MOD_SCHISM, MOD_ARMITAGE}; C().RemoteSetup(m, 0); }); Do(200, [] {}); });
+  Boot("  ...", [] {
+    Knobs(.5f); hw.knob[5] = 1.f; g_level = .3f;
+    for (int s = 0; s < 3; s++) {
+      Do(200, [s] { hw.tsw[2] = s; });
+      Press(0, 300, 60);
+      Do(300, [] { OK(!cs.Foot(0).down && !cs.Foot(0).rising && !g_bypass && led1.v_ == 0.f && led2.v_ == 1.f); });
+      Do(2000, [] { OK(g_out_rms > 1e-3f); });                    // still sounds
+      Press(1, 0, 60); Do(200, [] { OK(g_bypass && led1.v_ == 0.f && led2.v_ == 0.f); });
+      Press(1, 0, 60); Do(200, [] { OK(!g_bypass); });
+    }
+  });
+
   // ---- which sounds a module gets when modules are changed ----
   Blank();
   Boot("a second Sprawl above the first: the first keeps its sounds", [] {
