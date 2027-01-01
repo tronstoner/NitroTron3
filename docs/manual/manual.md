@@ -58,7 +58,7 @@ or a shutter take the loops apart again.
 
 ## Hardware overview
 
-- 6 knobs: Knob 1 to Knob 6, left to right, top row first
+- 6 knobs: Knob 1 to Knob 6 (K1 to K6), left to right, top row first
 - 3 three-position toggle switches: Switch 1 to Switch 3 (SW1 to SW3)
 - 2 footswitches: Footswitch 1, left, and Footswitch 2, right (FS1, FS2)
 - 2 LEDs: LED 1, left, and LED 2, right
@@ -187,7 +187,7 @@ higher multiples. This is work in progress; the selection may change.
 
 {{band armitage}}
 
-Armitage splits the input into 84 frequency bands. Each band controls the level
+ARMITAGE splits the input into 84 frequency bands. Each band controls the level
 and the pitch of its own oscillator, so chords, bends, and noises are followed
 without a pitch tracker. Switch 1 selects the voice: FM, wavetable, or a voice
 that shifts the harmonics, the frequency, or the pitch. Switch 2 sets the octave.
@@ -212,7 +212,7 @@ Knob 4 and Knob 5 move the sound with each note and with an LFO.
 
 {{band mnemonic}}
 
-Mnemonic is a delay with a tapped tempo. Knob 2 sets the delay time as a fraction
+MNEMONIC is a delay with a tapped tempo. Knob 2 sets the delay time as a fraction
 or a multiple of the tapped beat. When the delay time changes, the pitch of the
 repeats bends, as on a tape machine. Tone and colour are inside the feedback loop,
 so each repeat is darker, thinner, or more worn than the one before. Switch 2 adds
@@ -255,7 +255,7 @@ higher multiples. This is work in progress; the selection may change.
 
 {{band vestige}}
 
-Vestige records without a footswitch. Recording starts when a note is played and
+VESTIGE records without a footswitch. Recording starts when a note is played and
 ends when the sound falls silent or the time set with Knob 2 is reached. The phrase
 then repeats. Switch 1 selects one loop, two loops, or freeze. Knob 3 changes the
 loops with rhythms, errors, or a shutter, depending on Switch 2.

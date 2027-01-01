@@ -30,16 +30,23 @@ td:first-child strong { font: 400 11.5pt/1.15 Impact, Haettenschweiler, sans-ser
 .line + .block { margin-top: 2mm; }
 .side { display: inline-block; width: 12mm; text-indent: 0; color: #555; }
 img.ctl-icon { width: 5.6mm; height: 5.6mm; vertical-align: -1.6mm; }
-img.icon-legend { width: 7mm; height: 7mm; }
+img.icon-legend { width: 6mm; height: 6mm; }
 figure { margin: 0; }
 figcaption { display: none; }
 h1 img.band { width: 100%; display: block; }
-img.pedal-layout { display: block; width: 72mm; margin: 2mm auto 3mm; }
+img.pedal-layout { display: block; width: 62mm; margin: 2mm auto 3mm; }
 img.screen { display: block; width: 100%; border: 0.75pt solid #161616; margin: 2mm 0 4mm; }
 img.time { display: block; width: 115mm; margin: 2mm 0 4mm; }
-.cover { text-align: center; margin: 3mm 0 5mm; }
-.cover img { width: 38mm; margin: 0 4mm 3mm; }
+.cover { text-align: center; width: 125mm; margin: 3mm auto 5mm; }
+.cover img { width: 32mm; margin: 0 4mm 3mm; }
 table.divisions th { background: none; color: inherit; border-bottom: 0.5pt solid #ddd; white-space: nowrap; font-size: 9.3pt; }
 table.divisions td, table.divisions td:first-child { width: auto; text-align: center; white-space: nowrap; padding: 2mm 1mm; }
 h2 + p:has(+ figure), h2 + p { break-after: avoid; }
 p + h1 { margin-top: 10mm; }
+/* Short tables stay in one piece: symbols, footswitches and LEDs. */
+h2[id^="reading"] ~ table:has(.icon-legend), h2[id^="footswitches"] + table { break-inside: avoid; }
+table:has(.icon-legend) { margin-bottom: 2mm; }
+table:has(.icon-legend) td { padding-top: 0.4mm; padding-bottom: 0.4mm; vertical-align: middle; }
+h2[id^="hardware"], h2[id^="stored"], h2[id^="reading"] { margin-top: 5mm; }
+/* Vestige: the time scale stays on one page with its explanation. */
+h2#time { break-before: page; }
