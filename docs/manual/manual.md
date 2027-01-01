@@ -404,10 +404,12 @@ _Restore from file_ replaces everything on the pedal with the contents of a back
 Updates are installed in the editor, on the page _Firmware and backup_. Presets and
 settings stay on the pedal.
 
-1. Connect the pedal and click _Update_. The editor saves a backup file, then the
-   pedal changes to update mode.
-2. Click _Choose pedal_ and select the entry in the list of the browser.
-3. Keep the USB cable connected until the pedal has restarted.
+1. Connect the pedal and click _Update_. Then click _Save backup and update_. The
+   browser saves one file with your modules, settings, and presets, or asks where to
+   save it. The pedal changes to update mode and is silent until the update is done.
+2. Click _Choose pedal_. The browser opens a small window. Click the entry in it, then
+   _Connect_. If the editor already knows the pedal, this step is skipped.
+3. Wait until the pedal has restarted. Do not unplug the USB cable.
 
 **If an update fails,** the pedal is not damaged. Hold both footswitches for 2
 seconds. Both LEDs flash alternately, then the pedal waits in update mode. Start
@@ -415,7 +417,7 @@ the update again.
 
 **From firmware 0.5 or older:** the editor cannot connect to this firmware. Click
 _Update_ without connecting, hold both footswitches for 2 seconds to start update
-mode, then continue with step 2. The 24 presets of the old firmware
+mode, click _Next_, then continue with step 2. The 24 presets of the old firmware
 are not carried over. Firmware older than 0.5 also needs the Daisy bootloader; see
 `INSTALL.md`.
 

@@ -250,7 +250,7 @@ const file = async (which: string, name: string, text: string) => {
 };
 await ev('(()=>{window.saved=null;const o=URL.createObjectURL;URL.createObjectURL=(b)=>{b.text().then((t)=>window.saved=t);return o(b)}})()');
 await click('[data-act="backup"]');
-ok('backup saved', (await until('!!window.saved')) && (await has('Saved as nitrotron3-')));
+ok('backup saved', (await until('!!window.saved')) && (await has('Backup saved as nitrotron3-')));
 await shot('firmware');
 await click('nav a[href="#editor"]');
 await sleep(80);
@@ -282,10 +282,52 @@ ok('nothing released yet: only from a file', (await has('No version released yet
 await file('firmware', 'wrong.bin', 'new Uint8Array(9000)');
 ok('a wrong firmware is refused', await has('not a firmware for this pedal'));
 await file('firmware', 'beta.bin', 'fakeFirmware()');
-ok('says how to get into update mode', await has('hold both footswitches for 2 seconds'));
-await shot('update');
+ok('says how to get into update mode', await has('Hold both footswitches for 2 seconds'));
+await shot('update-1-mode');
+await click('[data-act="next"]');
+ok('one backup button at most', !(await ev("!!document.querySelector('[data-act=backup]')")));
+await shot('update-2-choose');
 await click('[data-act="choose"]');
 ok('installed', (await until("document.body.innerText.includes('beta.bin is installed')")) && (await ev('window.boot.started===0x90040000')));
+
+// ---- the same with a connected pedal: the virtual one behind the browser's serial port ----
+await cmd('Page.addScriptToEvaluateOnNewDocument', {
+  source:
+    `{let ws;const port={async open(){const s=ws=new WebSocket('ws://'+location.host+'/pedal');await new Promise((y,n)=>{s.onopen=y;s.onerror=s.onclose=n});
+    this.readable=new ReadableStream({start(c){s.onmessage=(m)=>c.enqueue(new TextEncoder().encode(m.data));s.onclose=()=>{try{c.close()}catch{}}}});
+    this.writable=new WritableStream({write(d){s.send(new TextDecoder().decode(d))}})},async close(){ws.close()}};
+    Object.defineProperty(navigator,'serial',{value:Object.assign(new EventTarget(),{getPorts:async()=>[port],requestPort:async()=>port})});
+    window.saves=0;const o=URL.createObjectURL;URL.createObjectURL=(b)=>{window.saves++;return o(b)}}`,
+});
+const connectedAgain = "document.body.innerText.includes('Pedal connected')";
+for (const [button, saves] of [['with-backup', 1], ['without-backup', 0]] as const) {
+  await go('#firmware');
+  ok('connected', await until(connectedAgain));
+  await file('firmware', 'beta.bin', 'fakeFirmware()');
+  ok(
+    'asks about the backup, nothing happens before',
+    (await has('Save a backup first?')) && (await ev('window.saves===0')) && (await ev(connectedAgain)),
+  );
+  await shot('update-1-backup');
+  await click('[data-act="cancel"]');
+  ok('cancel: nothing happened', (await ev(connectedAgain)) && !(await has('Switch the pedal off')));
+  await file('firmware', 'beta.bin', 'fakeFirmware()');
+  await click(`[data-act="${button}"]`);
+  await sleep(100);
+  ok(`${button}: update mode`, (await has('Step 2 of 3')) && (await has('Pedal in update mode')) && (await ev(`window.saves===${saves}`)));
+  ok('file named', (await has('Backup saved as nitrotron3-')) === !!saves);
+  if (saves) await shot('update-2-choose-backup');
+  await click('[data-act="choose"]');
+  ok('installed and connected again', (await until("document.body.innerText.includes('beta.bin is installed')")) && (await until(connectedAgain)));
+  await shot('update-done');
+}
+await go('#firmware');
+await until(connectedAgain);
+await file('firmware', 'beta.bin', 'fakeFirmware()');
+await click('[data-act="without-backup"]');
+await sleep(100);
+await click('[data-act="cancel"]');
+ok('cancelled in update mode: says what to do', await has('Switch the pedal off and on'));
 
 // ---- labels in every switch position ----
 pedal.hand('sw 2 0');

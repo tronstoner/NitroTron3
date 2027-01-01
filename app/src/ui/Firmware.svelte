@@ -10,7 +10,7 @@
   // ---- firmware ----
   let list = $state<firmware.Release[] | null>(null), problem = $state(''), done = $state('');
   let chosen = $state<{ data: ArrayBuffer; name: string } | null>(null);
-  let step = $state<'' | 'waiting' | 'writing'>(''), progress = $state(0);
+  let step = $state<'' | 'backup' | 'mode' | 'choose' | 'writing'>(''), progress = $state(0);
   const newest = $derived(list?.[0]), upToDate = $derived(connected && !!newest && view.version === newest.version);
   firmware.releases().then((r) => (list = r)).catch((e) => { list = []; problem = e.message; });
 
@@ -20,19 +20,30 @@
       const f = await get(), bad = firmware.problemWith(f.data);
       if (bad) throw new Error(bad);
       chosen = f;
-      if (connected) {
-        saveBackup();
-        startUpdate();
-      }
-      step = 'waiting';
+      said = '';
       progress = 0;
-      // chosen in an earlier update: no question needed
-      for (let i = 0; i < 12 && step === 'waiting'; i++) {
-        const known = await firmware.knownBootloader();
-        if (known) return write(known);
-        await new Promise((r) => setTimeout(r, 500));
-      }
+      if (connected) step = 'backup';
+      else toUpdateMode();
     } catch (e) { problem = (e as Error).message; }
+  }
+  /** Only after the player's click: from here on the pedal is silent until the update is done. */
+  function toUpdateMode(save = false) {
+    if (save && connected) saveBackup();
+    if (connected) {
+      startUpdate();
+      step = 'choose';
+    } else step = 'mode';
+    watch();
+  }
+  // A pedal chosen in an earlier update needs no question: it goes on by itself.
+  let watching = 0;
+  async function watch() {
+    const mine = ++watching;
+    while (mine === watching && (step === 'mode' || step === 'choose')) {
+      const known = await firmware.knownBootloader();
+      if (known && mine === watching) return write(known);
+      await new Promise((r) => setTimeout(r, 500));
+    }
   }
   const newestImage = async () => ({ data: await firmware.download(newest!), name: newest!.version });
   async function fromDisk(e: Event & { currentTarget: HTMLInputElement }) {
@@ -52,16 +63,22 @@
     step = 'writing';
     try {
       await firmware.flash(d, chosen.data, (p) => (progress = p));
-      done = `${chosen.name} is installed. The pedal restarts.`;
+      done = `${chosen.name} is installed. The pedal restarts and is then ready to play.`;
       step = '';
       chosen = null;
       updateDone();
     } catch (e) {
       problem = (e as Error).message;
-      step = 'waiting';
+      step = 'choose';
     }
   }
-  const cancel = () => { step = ''; chosen = null; updateDone(); };
+  function cancel() {
+    // the pedal stays in update mode until it is switched off
+    if (step !== 'backup' && (editor.link === 'updating' || step === 'choose')) done = 'Update cancelled. Switch the pedal off and on to play again.';
+    step = problem = '';
+    chosen = null;
+    updateDone();
+  }
 
   // ---- backup ----
   let restoring = $state<BackupFile | null>(null), busy = $state(false), said = $state(''), refused = $state('');
@@ -71,7 +88,7 @@
     a.download = fileName(now);
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    said = `Saved as ${a.download}.`;
+    said = `Backup saved as ${a.download}.`;
   }
   async function openBackup(e: Event & { currentTarget: HTMLInputElement }) {
     const f = e.currentTarget.files?.[0];
@@ -107,31 +124,46 @@
   {:else if !firmware.updateSupported()}
     <p>Updates require Chrome, Edge or Opera on a computer.</p>
   {:else if step === ''}
-    <p>Before an update, a backup file is saved. Presets and settings stay on the pedal.</p>
+    <p>Presets and settings stay on the pedal during an update.</p>
     <div class="row">
       <button class="btn main" data-act="update" disabled={!newest || upToDate} onclick={() => begin(newestImage)}>{upToDate ? 'Up to date' : 'Update'}</button>
       <label class="btn">Install from file<input type="file" accept=".bin" data-file="firmware" onchange={fromDisk} /></label>
     </div>
-  {:else if step === 'waiting'}
-    <p><b>{chosen?.name}</b></p>
-    {#if editor.link === 'updating'}
-      <p>The pedal is in update mode. Click "Choose pedal" and select the entry in the list of your browser.</p>
-    {:else}
-      <ol>
-        <li>Connect the pedal by USB and hold both footswitches for 2 seconds. The LEDs alternate, then the pedal waits in update mode.</li>
-        <li>Click "Choose pedal" and select the entry in the list of your browser.</li>
-      </ol>
-    {/if}
-    <div class="row"><button class="btn main" data-act="choose" onclick={choose}>Choose pedal</button><button class="btn" onclick={cancel}>Cancel</button></div>
-    <p class="note">Windows: if the list is empty, the pedal needs the WinUSB driver once. Install it with <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener">Zadig</a>.</p>
+  {:else if step === 'backup'}
+    <h4>Step 1 of 3: Backup</h4>
+    <p><b>Save a backup first?</b> One file with your modules, settings and presets.</p>
+    <div class="row">
+      <button class="btn main" data-act="with-backup" onclick={() => toUpdateMode(true)}>Save backup and update</button>
+      <button class="btn" data-act="without-backup" onclick={() => toUpdateMode()}>Update without backup</button>
+      <button class="btn" data-act="cancel" onclick={cancel}>Cancel</button>
+    </div>
+  {:else if step === 'mode'}
+    <h4>Step 1 of 3: Start update mode</h4>
+    <ol>
+      <li>Connect the pedal to the computer with the USB cable and switch it on.</li>
+      <li>Hold both footswitches for 2 seconds. Both LEDs flash alternately, then go out.</li>
+      <li>Click "Next".</li>
+    </ol>
+    <div class="row"><button class="btn main" data-act="next" onclick={() => (step = 'choose')}>Next</button><button class="btn" data-act="cancel" onclick={cancel}>Cancel</button></div>
+  {:else if step === 'choose'}
+    <h4>Step 2 of 3: Choose the pedal</h4>
+    {#if said}<p>{said}</p>{/if}
+    <ol>
+      <li>Click "Choose pedal". The browser opens a small window.</li>
+      <li>Click the entry in this window, then "Connect".</li>
+    </ol>
+    <div class="row"><button class="btn main" data-act="choose" onclick={choose}>Choose pedal</button><button class="btn" data-act="cancel" onclick={cancel}>Cancel</button></div>
+    <p class="note">No entry in the window? Wait a few seconds and try again. On Windows, the pedal needs the WinUSB driver once: install it with <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener">Zadig</a>.</p>
   {:else}
-    <p>Keep the USB cable connected.</p>
+    <h4>Step 3 of 3: Install</h4>
+    <p>Wait until the pedal has restarted. Do not unplug the USB cable.</p>
     <div class="prog" role="progressbar" aria-label="Update" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(progress * 100)}><i style:width="{progress * 100}%"></i></div>
     <p>{num(progress * 100)} %</p>
   {/if}
   {#if done}<p>{done}</p>{/if}
   {#if problem}<p class="wait"><Warning /><span>{problem}</span></p>{/if}
 
+  {#if step === ''}
   <h3>Backup</h3>
   <p>One file with the modules, all settings and all presets.</p>
   <div class="row">
@@ -145,9 +177,11 @@
   {/if}
   {#if said}<p>{said}</p>{/if}
   {#if refused}<p class="wait"><Warning /><span>{refused}</span></p>{/if}
+  {/if}
 </div>
 
 <style>
+  h4 { margin: 0 0 8px; font-size: 16px; }
   dl { display: grid; grid-template-columns: 90px 1fr; gap: 4px 10px; margin: 0 0 14px; }
   dt { color: #555; }
   dd { margin: 0; }

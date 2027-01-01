@@ -94,12 +94,15 @@ C_DEFS += -DUNIFIED_PROBE -DDIAG_GIT_HASH='"$(shell git rev-parse --short HEAD)"
 endif
 endif
 PROFILE_STAMP := build/.buildprofile
+# The manuals need no firmware: they leave build/ alone.
+ifneq ($(filter-out manual manual-v1,$(or $(MAKECMDGOALS),all)),)
 LAST_PROFILE := $(strip $(shell cat $(PROFILE_STAMP) 2>/dev/null))
 ifneq ($(LAST_PROFILE),$(BUILD_PROFILE))
 ifneq ($(LAST_PROFILE),)
 $(info Build profile changed ($(LAST_PROFILE) -> $(BUILD_PROFILE)) - full rebuild)
 endif
 _ := $(shell rm -rf build && mkdir -p build && printf '%s\n' '$(BUILD_PROFILE)' > $(PROFILE_STAMP))
+endif
 endif
 
 ifeq ($(PEDAL),unified)
