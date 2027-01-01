@@ -3,7 +3,7 @@
 Thank you for testing. This version puts six modules into one firmware and adds an editor
 in the browser.
 
-- **Editor:** <https://tronstoner.github.io/NitroTron3/editor/> (Chrome, Edge, or Opera on a computer)
+- **Editor:** <https://tronstoner.github.io/NitroTron3/editor/> (Chrome, Edge, or Opera on a computer, or Chrome on Android)
 - **Manual:** click _Manual_ in the editor
 - **Installing:** page _Firmware and backup_ in the editor; details in [INSTALL.md](../INSTALL.md)
 

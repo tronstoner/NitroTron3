@@ -36,7 +36,7 @@ All controls are described in the [manual](docs/manual/USER_MANUAL.pdf).
   <a href="https://tronstoner.github.io/NitroTron3/editor/"><img src="docs/manual/assets/editor.png" alt="The editor: the pedal with its controls, the three loaded modules, and the presets" width="700"></a>
 </p>
 
-Choose modules, edit sounds on the connected pedal, save presets and backups, install updates. Connecting a pedal requires Chrome, Edge, or Opera on a computer. Without a pedal, the editor works in any browser.
+Choose modules, edit sounds on the connected pedal, save presets and backups, install updates. Connecting a pedal requires Chrome, Edge, or Opera on a computer, or Chrome on Android. Without a pedal, the editor works in any browser.
 
 ## Hardware
 
