@@ -21,7 +21,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <dialog bind:this={dialog} aria-label="Choose a module" onclose={close} onclick={(e) => e.target === dialog && dialog.close()}>
   <div class="dh"><h2>Module for the {PLACE[editor.slot]} position</h2><button class="btn" onclick={() => dialog.close()}>Cancel</button></div>
-  {#if editor.link !== 'none'}<p class="note" style="margin:0 20px">Restart the pedal to use the new module. Presets are kept.</p>{/if}
+  {#if editor.link !== 'none'}<p class="note" style="margin:0 20px">Restart the pedal to use the new module.</p>{/if}
   <div class="cards">
     {#each MODULE_IDS as id, n (id)}
       {const m = $derived(MODULES[id])}

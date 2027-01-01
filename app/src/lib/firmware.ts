@@ -99,7 +99,7 @@ export async function flash(usb: UsbDevice, data: ArrayBuffer, progress: (p: num
     await device.do_download(await transferSize(device), data, false);
   } catch (e) {
     // the pedal is gone as soon as it starts the new firmware
-    if (!leaving) throw new Error('The update stopped. Your pedal is not damaged: hold both footswitches for 2 seconds and try again.', { cause: e });
+    if (!leaving) throw new Error('Your pedal is not damaged. Hold both footswitches for 2 seconds, then click "Try again".', { cause: e });
   } finally {
     await device.close();
   }

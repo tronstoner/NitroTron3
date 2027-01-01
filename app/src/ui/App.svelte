@@ -20,7 +20,7 @@
 <div class="sheet">
   <header>
     <h1>NITROTRON3</h1>
-    <nav>
+    <nav style:visibility={editor.link === 'updating' ? 'hidden' : undefined}>
       {#each PAGES as [page, label] (page)}
         <a href="#{page}" aria-current={view.page === page ? 'page' : undefined}>{label}</a>
       {/each}

@@ -1,6 +1,7 @@
 // The one state of the app, and everything the player can do to it. The rules are
 // in lib/model.ts; with a pedal connected every action also goes there.
 import { Link } from '../lib/link.ts';
+import { fileName, toFile } from '../lib/backup.ts';
 import * as model from '../lib/model.ts';
 import { type Finder, usb, usbSupported, virtual } from '../lib/transport.ts';
 import { MODULES, setting } from '../modules/index.ts';
@@ -84,6 +85,10 @@ export function connectKnown() {
 export function restart() {
   if (editor.link !== 'connected') return;
   link?.restart();
+  waitForPedal();
+}
+/** It restarts and comes back by itself. */
+function waitForPedal() {
   editor.link = 'restarting';
   const until = Date.now() + RESTART_MS;
   const again = async () => {
@@ -98,13 +103,24 @@ export function restart() {
   };
   setTimeout(again, 600);
 }
+/** Saves everything on the pedal as a file; returns its name. */
+export function saveBackup(): string {
+  const now = new Date(), a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([toFile(link!.backup(), view.version, now)], { type: 'application/json' }));
+  a.download = fileName(now);
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return a.download;
+}
 // During an update the pedal leaves the serial port and comes back with the new firmware.
 export function startUpdate() {
   link?.update();
   editor.link = 'updating';
 }
-export function updateDone() {
+/** comesBack: it was connected before the update. Else the player may have to connect it first. */
+export function updateDone(comesBack: boolean) {
   if (editor.link !== 'updating' && editor.link !== 'none') return;
+  if (comesBack) return waitForPedal();
   editor.link = 'none';
   const until = Date.now() + RESTART_MS;
   const again = async () => {

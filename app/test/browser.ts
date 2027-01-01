@@ -279,20 +279,40 @@ ok('the manual is where the link leads', (await Deno.stat(new URL('../..' + manu
 // ---- update, with a simulated bootloader ----
 await cmd('Page.addScriptToEvaluateOnNewDocument', {
   source: (await Deno.readTextFile(new URL('fake-bootloader.js', import.meta.url))) +
-    ";window.boot=new FakeBootloader();Object.defineProperty(navigator,'usb',{value:{getDevices:async()=>[],requestDevice:async()=>window.boot}});",
+    ";window.boot=new FakeBootloader();Object.defineProperty(navigator,'usb',{value:{getDevices:async()=>performance.now()>(window.bootAt??1e12)?[window.boot]:[],requestDevice:async()=>window.boot}});",
 });
+const installed = (name: string) => `document.querySelector('[data-step=done] h3')?.innerText==='${name} is installed'`;
+const at = () => ev("[...document.querySelectorAll('.steps li')].map(l=>(l.ariaCurrent?'>':'')+l.innerText.replace(/\\s+/g,' ')).join(', ')");
+const chooseReady = "document.querySelector('[data-act=choose]')?.disabled===false";
 await go('#firmware');
-ok('nothing released yet: only from a file', (await has('No version released yet.')) && (await disabled('[data-act="update"]')));
+await shot('firmware-alone');
+ok('nothing released yet: only from a file', (await has('No version released yet')) && (await disabled('[data-act="update"]')));
 await file('firmware', 'wrong.bin', 'new Uint8Array(9000)');
 ok('a wrong firmware is refused', await has('not a firmware for this pedal'));
 await file('firmware', 'beta.bin', 'fakeFirmware()');
 ok('says how to get into update mode', await has('Hold both footswitches for 2 seconds'));
+ok('all steps from the start: ' + (await at()), (await at()) === '>1 Update mode, 2 Choose pedal, 3 Install, 4 Done');
 await shot('update-1-mode');
 await click('[data-act="next"]');
-ok('one backup button at most', !(await ev("!!document.querySelector('[data-act=backup]')")));
-await shot('update-2-choose');
+ok('waits until the pedal is ready', !(await ev(chooseReady)) && (await until(chooseReady, 9000)));
 await click('[data-act="choose"]');
-ok('installed', (await until("document.body.innerText.includes('beta.bin is installed')")) && (await ev('window.boot.started===0x90040000')));
+ok('installed', (await until(installed('beta.bin'))) && (await ev('window.boot.started===0x90040000')));
+await click('[data-act="close"]');
+ok('finish leads back', await has('Firmware and backup'));
+await file('firmware', 'beta.bin', 'fakeFirmware()');
+await click('[data-act="next"]');
+ok('known to the browser: no step to choose: ' + (await at()), (await at()) === '1 Update mode, >2 Install, 3 Done');
+await ev('window.boot=new FakeBootloader();window.bootAt=performance.now()+500');
+ok('... and it goes on by itself', await until(installed('beta.bin')));
+await go('#firmware');
+await file('firmware', 'beta.bin', 'fakeFirmware()');
+await ev('window.boot=new FakeBootloader({failAt:20});window.bootAt=0');
+ok('a stopped update says so', await until("document.querySelector('[data-step=install] h3')?.innerText==='The update stopped'"));
+await shot('update-stopped');
+await ev('window.boot=new FakeBootloader()');
+await click('[data-act="again"]');
+ok('... and can be repeated', await until(installed('beta.bin')));
+await ev('localStorage.clear()');
 
 // ---- the same with a connected pedal: the virtual one behind the browser's serial port ----
 await cmd('Page.addScriptToEvaluateOnNewDocument', {
@@ -317,21 +337,43 @@ for (const [button, saves] of [['with-backup', 1], ['without-backup', 0]] as con
   ok('cancel: nothing happened', (await ev(connectedAgain)) && !(await has('Switch the pedal off')));
   await file('firmware', 'beta.bin', 'fakeFirmware()');
   await click(`[data-act="${button}"]`);
+  // every screen and every state the player sees from here on
+  await ev(
+    `(()=>{window.seen=[];const look=()=>{const s=document.querySelector('.set section').dataset.step+' | '+document.querySelector('.conn span').innerText;if(window.seen.at(-1)!==s)window.seen.push(s)};look();new MutationObserver(look).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true})})()`,
+  );
   await sleep(100);
-  ok(`${button}: update mode`, (await has('Step 2 of 3')) && (await has('Pedal in update mode')) && (await ev(`window.saves===${saves}`)));
-  ok('file named', (await has('Backup saved as nitrotron3-')) === !!saves);
-  if (saves) await shot('update-2-choose-backup');
-  await click('[data-act="choose"]');
-  ok('installed and connected again', (await until("document.body.innerText.includes('beta.bin is installed')")) && (await until(connectedAgain)));
-  await shot('update-done');
+  ok(`${button}: ` + (await at()), (await at()) === (saves ? '1 Backup, >2 Choose pedal, 3 Install, 4 Done' : '1 Backup, >2 Install, 3 Done'));
+  ok('file saved and named', (await has('Backup saved as nitrotron3-')) === !!saves && (await ev(`window.saves===${saves}`)));
+  await shot(saves ? 'update-2-wait' : 'update-3-starting');
+  if (saves) {
+    // the first update in this browser: it has to ask
+    await until(chooseReady, 9000);
+    await shot('update-2-choose');
+    await click('[data-act="choose"]');
+  } else await ev('window.bootAt=performance.now()+6000'); // slower than the first-time wait
+  ok('installed and connected again', await until(installed('beta.bin'), 20000));
+  await sleep(300);
+  const screens = (await ev('window.seen')).join(' > ');
+  ok(
+    'each screen once, in order: ' + screens,
+    screens === (saves ? 'choose | Pedal in update mode > ' : '') +
+        'install | Pedal in update mode > install | Pedal restarts > install | Pedal connected > done | Pedal connected',
+  );
+  await shot('update-4-done');
 }
 await go('#firmware');
 await until(connectedAgain);
+await ev('localStorage.clear()');
 await file('firmware', 'beta.bin', 'fakeFirmware()');
 await click('[data-act="without-backup"]');
-await sleep(100);
 await click('[data-act="cancel"]');
 ok('cancelled in update mode: says what to do', await has('Switch the pedal off and on'));
+await click('[data-act="close"]');
+await size(390, 844);
+await file('firmware', 'beta.bin', 'fakeFirmware()');
+ok('update fits a phone', !(await wide()));
+await shot('update-phone');
+await size(1100, 900);
 
 // ---- labels in every switch position ----
 pedal.hand('sw 2 0');

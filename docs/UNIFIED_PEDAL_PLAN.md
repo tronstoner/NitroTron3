@@ -164,6 +164,10 @@ transferred later: no write button, undo or discard.
   The "still running the old one" lines are yellow on black with a warning sign. Choosing the old one again
   clears it. The firmware must not restart on a stored setup change either.
 - Without a pedal everything can be explored; connecting shows what the pedal has.
+- **Anything in several steps is guided (builder, 2027-01-01):** numbered steps, all
+  visible from the start, one thing to do per step, a clear end. Written for players
+  who know little about computers. No screen appears that the player does not need,
+  and no text that says what is expected anyway. Example: `app/src/ui/Update.svelte`.
 
 **Input sensitivity:** one value for all modules plus one per module, in dB,
 0 = today's tuning (must stay bit-identical). It shifts detection only, never the
