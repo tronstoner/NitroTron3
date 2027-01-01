@@ -190,3 +190,33 @@ Implementation: NitroLab explorer K4 (SW3 MID FM + tables, FM LAB 2-OP / SPECTRA
 (`TouchEnvUpdate` / `TouchOpenUpdate`; SPECTRAL density travel `SpecTravel` in `pedals/nitrolab/modules/explorer.h`).
 Values live in `explorer_constants.h` (`EXP_SPEC_DYN_*`, `EXP_SPEC_MORPH_ZONE`,
 `EXP_SPEC_ENV_DEPTH_*`).
+
+## 13. Judgement, priorities, copy
+
+Locked in 2027-01-01, from the retrospective on the unified pedal and editor.
+
+- **Weigh in.** There is enough context and direction to decide most things.
+  Decide, in line with these documents, and report it. Don't swing between
+  doing everything unasked and asking about everything.
+- **Report decisions, not details.** After a stretch of work, name the few
+  choices that are not obvious or may not fit this philosophy, and anything
+  replaced, dropped or added. Leave out what would not change his mind.
+- **Priorities.** Unimportant leftovers and work in progress never become
+  topics, features or documentation in depth (the NitroLab test mute, the PLL
+  settings one by one). Resolve them quietly in line with the concept.
+- **Code is not intent.** What a module does in the lab or an older pedal may be
+  a test tool. Check the concept and the last integrated version before it
+  becomes a feature, a label or a manual entry.
+- **Copy has a direction already:** the builder's introduction and module texts.
+  Keep their tone, philosophy and inspirational references (FreqBox, Memory Man,
+  Ray Gun Youth ...). When facts change, adjust those texts, don't replace them,
+  and tell him what changed. The same goes for the look: no art or copy
+  direction outside the established one.
+- **Fix the class, not the instance.** A complaint about one label, value or
+  sentence covers all of its kind.
+- **Contradicting documents:** name the contradiction and resolve it with him;
+  don't silently pick a side.
+- **Don't block him.** The main agent stays free to talk. Work that takes longer
+  than a few minutes (builds, test runs, research, documentation, separate
+  features) goes to subagents, in parallel where the files don't overlap. While
+  he tests on the pedal, nobody rebuilds or changes what he is flashing.
