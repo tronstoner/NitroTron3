@@ -68,7 +68,7 @@ export const armitage: Module = {
           ? one('Resonance', 'low → high', 'Resonance of the filter. Saw and Pulse have a single wave.')
           : one('Timbre', 'wave position', ti === 10 ? 'Position in the wavetable, 16 steps.' : 'Position in the wavetable, continuous.'),
         one('Filter', '250 Hz → 16 k', 'Low-pass filter, 250 Hz to 16 kHz.'),
-        touch('the filter'),
+        touch('the filter, with most wavetables also the timbre,'),
         two(
           'LFO',
           'triangle',
