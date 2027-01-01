@@ -21,6 +21,7 @@ const NAMES = [
   'settings',
   'presets',
   'explore',
+  'android',
 ];
 const AT_ONCE = 4;
 /** Generous, for a busy computer: only a check that fails waits this long. */
@@ -273,6 +274,38 @@ const updatePedal = async (button: string, saves: number) => {
 };
 
 const SECTIONS: Record<string, () => Promise<void>> = {
+  // ---- a phone: the virtual pedal as a USB device, in packets of 64 bytes ----
+  async android() {
+    await size(390, 844);
+    await cmd('Network.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/148.0.0.0 Mobile Safari/537.36' });
+    await cmd('Page.addScriptToEvaluateOnNewDocument', {
+      source: `{let ws,bytes=[],wake=()=>{},allowed=false;
+        const point=(direction)=>({direction,endpointNumber:1,packetSize:64}),face=(n,c,endpoints)=>({interfaceNumber:n,alternates:[{interfaceClass:c,endpoints}]});
+        const device={vendorId:0x0483,productId:0x5740,configuration:null,claimed:[],
+          async open(){const s=ws=new WebSocket('ws://'+location.host+'/pedal');bytes=[];await new Promise((y,n)=>{s.onopen=y;s.onerror=s.onclose=n});
+            s.onmessage=(m)=>{bytes.push(...new TextEncoder().encode(m.data));wake()};s.onclose=()=>{bytes=null;wake()}},
+          async selectConfiguration(){this.configuration={interfaces:[face(0,2,[]),face(1,10,[point('in'),point('out')])]}},
+          async claimInterface(n){this.claimed.push(n)},async controlTransferOut(){},async close(){ws.close()},
+          async transferOut(n,d){ws.send(new TextDecoder().decode(d))},
+          async transferIn(n,length){while(bytes&&!bytes.length)await new Promise((r)=>wake=r);if(!bytes)throw new Error('disconnected');
+            return {status:'ok',data:new DataView(Uint8Array.from(bytes.splice(0,length)).buffer)}}};
+        Object.defineProperty(navigator,'usb',{value:Object.assign(new EventTarget(),{getDevices:async()=>allowed?[device]:[],requestDevice:async()=>{allowed=true;return device}})});
+        Object.defineProperty(navigator,'serial',{value:Object.assign(new EventTarget(),{getPorts:async()=>[],requestPort:async()=>{throw new DOMException('none','NotFoundError')}})})}`,
+    });
+    const connected = "document.body.innerText.includes('Pedal connected')";
+    await go('');
+    await click('[data-act="connect"]');
+    ok('android: connects over USB', await until(connected));
+    await click('[data-ex="1"]');
+    await sleep(1000); // the pedal has answered
+    ok('android: plays an example', (await pressed('[data-ex="1"]')) && (await ev(connected)));
+    await click('[data-slot="0"]');
+    await click('[data-slot="0"]');
+    await click('[data-use="vestige"]');
+    await click('[data-act="restart"]');
+    ok('android: comes back after a restart', (await until("document.body.innerText.includes('Pedal restarts')")) && (await until(connected, 20000)));
+    ok('android: with the new module', !(await has('needs restart')) && (await has('VESTIGE')));
+  },
   explore: async () => {
     await size(1100, 900);
     await go('');
