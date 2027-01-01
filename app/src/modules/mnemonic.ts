@@ -68,7 +68,7 @@ export const mnemonic: Module = {
           'PLL type',
           15,
           '15 types',
-          'Fifteen PLL settings: unstable tracking, octaves, fifths, higher multiples. The outer two on each side add tremolo.',
+          'Preselected PLL settings inspired by the Ray Gun Youth: unstable tracking, octaves, fifths, higher multiples.',
         ),
       ][b],
       colour(),

@@ -74,7 +74,12 @@ export const schism: Module = {
       ][b],
       [
         two('Drive', 'cheby', 'fold', 'Chebyshev waveshaper: octave up, metallic harmonics.', 'Clean.', 'Sine wavefolder.'),
-        steps('PLL type', 13, '13 types', 'Thirteen PLL settings: slow and unstable tracking, octaves, fifths, higher multiples.'),
+        steps(
+          'PLL type',
+          13,
+          '13 types',
+          'Preselected PLL settings inspired by the Ray Gun Youth: unstable tracking, octaves, fifths, higher multiples.',
+        ),
         two('Synth', 'saws', 'pulse', 'Up to 7 detuned saws.', 'Single saw.', 'Pulse-width modulation, first deeper, then faster.'),
       ][a],
       two('Filter drive', '−12 dB', '× 8', 'Less level into the filter, down to −12 dB.', 'Unity.', 'More level into the filter, up to × 8.'),

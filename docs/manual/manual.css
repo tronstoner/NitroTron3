@@ -41,9 +41,5 @@ img.time { display: block; width: 115mm; margin: 2mm 0 4mm; }
 .cover img { width: 38mm; margin: 0 4mm 3mm; }
 table.divisions th { background: none; color: inherit; border-bottom: 0.5pt solid #ddd; white-space: nowrap; font-size: 9.3pt; }
 table.divisions td, table.divisions td:first-child { width: auto; text-align: center; white-space: nowrap; padding: 2mm 1mm; }
-.types { break-inside: avoid; columns: 2; column-gap: 8mm; margin-bottom: 4mm; }
-.types ol { padding-left: 7mm; margin: 0; }
-.types li { margin-bottom: 1mm; }
 h2 + p:has(+ figure), h2 + p { break-after: avoid; }
 p + h1 { margin-top: 10mm; }
-.new-page { break-before: page; margin-top: 0; }

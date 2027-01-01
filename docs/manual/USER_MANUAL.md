@@ -7,37 +7,56 @@ subtitle: Firmware 1.0 beta
 
 <div class="cover"><img src="assets/pedal-bordun.png" alt="Bordun"/><img src="assets/pedal-sprawl.png" alt="Sprawl"/><img src="assets/pedal-schism.png" alt="Schism"/><img src="assets/pedal-armitage.png" alt="Armitage"/><img src="assets/pedal-mnemonic.png" alt="Mnemonic"/><img src="assets/pedal-vestige.png" alt="Vestige"/></div>
 
-NitroTron3 is a digital pedal for bass and guitar, a project of
-[Nitro Mahalia](https://nitromahalia.net). It contains six modules. Three of
-them are loaded at a time and selected with Switch 3. Which three is set in the
-NitroTron3 editor, a web page that connects to the pedal by USB. Built on the
-Electro-Smith Daisy Seed and the Cleveland Music Co. Hothouse DSP kit.
+A project of [Nitro Mahalia](https://nitromahalia.net). This pedal
+packages several of their signature bass-through-synth sounds into a
+single unit and more: six distinct modules, each doing something not
+easily found in off-the-shelf pedals. Three of them are loaded at a time,
+chosen in a browser editor. Voiced for bass, with a guitar setting. Built on the
+Electro-Smith Daisy Seed and Cleveland Music Co. Hothouse DSP kit.
 
 ## Modules at a glance
 
-**BORDUN.** Oscillator and drone. A second voice beside the dry signal, opened
-by the envelope of the instrument. It follows the played pitch, locks notes into
-a chosen octave, or holds a drone. Use it for fifths and octaves, detuned
-unison, chords, or FM. Before an overdrive or fuzz, both voices fuse into one
-larger sound.
+**BORDUN.** A second voice bound to the instrument: sometimes a
+shadow, sometimes a fixed point. Inspired by a specific use of the Moog
+Moogerfooger FreqBox MF-107, BORDUN places an envelope-gated oscillator beside
+the dry signal, without forcing it into conventional synth behaviour. It can
+follow the played pitch, lock notes into a chosen octave, or hold a drone while
+the instrument moves around it. Use it for clean intervals, fifths and octaves,
+detuned bodies, unstable chords, or FM rupture. Before overdrive or fuzz, both
+voices fuse into a single larger sound.
 
-**SPRAWL.** Granular delay. An 8-second buffer is cut into grains that drift,
-reverse, scatter, and change pitch. A texture stage adds crushing, folding,
-bucket-brigade or tape colour, or ring modulation.
+**SPRAWL.** A granular delay and texture system for sounds that refuse
+to stay where they were played. An 8-second rolling buffer is cut into grains
+that can drift, reverse, scatter, repeat, stretch, and lose their original
+pitch. The texture stages add crush, fold, bucket-brigade failure, worn tape, or
+ring modulation, on the grains or on the live input. Feedback turns
+fragments into clouds; frequency shifting inside the loop makes each return
+less related to the source until the material spreads beyond recognition.
 
-**SCHISM.** Distortion and filter. A wavefolder, a PLL square wave, or a
-pitch-tracked synth voice feeds a Moog-style ladder, a formant filter, or a
-phaser.
+**SCHISM.** A signal divided, damaged, and rebuilt: drive first, then
+filter. Wavefolding, harmonic shaping, a PLL after the Parasit Studio Ray Gun
+Youth, and a pitch-tracked synth voice feed a Moog-style ladder, formant filter, or
+phaser. The filters range from movement and emphasis to resonance and controlled
+self-oscillation. SCHISM is equally suited to precise harmonic construction and
+the point where the sound starts to come apart. The phaser is provisional and
+may be replaced in a future firmware release.
 
-**ARMITAGE.** Polyphonic synth. The input is split into 84 frequency bands, and
-each band drives its own oscillator. It plays chords and follows bends, without
-pitch tracking.
+**ARMITAGE.** A polyphonic synth voice without pitch tracking. The input is split
+into 84 frequency bands, and each band drives its own oscillator: FM, wavetables,
+or the harmonics of the instrument itself. Chords, bends, and noise are followed
+without note detection. The touch envelope stays with the string over the whole
+note, so muting it softly is part of the playing.
 
-**MNEMONIC.** Tap-tempo delay with tape and bucket-brigade colour, a second delay
-line, a looper, and a freeze function.
+**MNEMONIC.** A tap-tempo delay in the tradition of the Electro-Harmonix Memory Man
+and Deluxe Memory Boy. Changing the delay time bends the pitch. Saturation,
+filtering, and wear sit inside the feedback loop: the longer it rings, the further
+the sound ages. Two delay lines can interlock into one rhythm; loop, freeze, and
+spin-up are under the foot.
 
-**VESTIGE.** Automatic looper. It records each phrase as it is played and repeats
-it, as one loop, two loops, or a frozen sound.
+**VESTIGE.** An automatic looper and freeze. It records each phrase as it is played
+and keeps what is left of it: one loop, two loops that drift against each other, or
+a frozen fragment. Rhythms from traditional timelines, slow decay, playback errors,
+or a shutter take the loops apart again.
 
 ## Hardware overview
 
@@ -84,11 +103,13 @@ printed white on black.
 
 # ![BORDUN](assets/band-bordun.png){.band}
 
-Bordun adds an oscillator to the dry instrument. The envelope of the input opens
-it, so it follows the force and the timing of the playing. Switch 2 sets whether
-the oscillator holds a note, locks to an octave, or follows the pitch. Switch 1
-selects the waveform. Knob 5 adds further voices to the left and FM from the
-instrument to the right.
+BORDUN adds an internally generated oscillator beside the dry instrument. The
+input envelope opens and shapes the voice, so it follows the force and timing
+of the performance rather than behaving like a continuously running synth.
+SW2 determines whether the oscillator holds, locks, or follows pitch; SW1
+selects its basic waveform. K4 shapes the spectrum, while K5 moves from added
+mass and harmonic structure on the left to input-driven audio-rate FM on the
+right.
 
 ![Bordun: pedal layout](assets/pedal-bordun.png){.pedal-layout}
 
@@ -118,11 +139,13 @@ instrument to the right.
 
 # ![SPRAWL](assets/band-sprawl.png){.band}
 
-Sprawl continuously records the input into an 8-second buffer and plays it back in
-grains, short overlapping pieces. Knob 2 sets how far back the grains start and
-whether they play forward or in reverse. At noon they play the live input without
-delay. Switch 1 selects the texture, Switch 2 what happens to the pitch. Knob 5
-adds reverb to the left and feedback to the right.
+SPRAWL continuously records into an 8-second buffer and releases the material
+through eight granular voices. Away from noon, K2 opens the buffer in either
+forward or reverse; at noon, the grains stay on the live input without delay. SW1 selects the type of damage or transformation.
+SW2 determines whether the grains keep an interval, scatter across harmonics,
+or pass through a frequency shifter. K5 places reverb to the left of noon and
+feedback to the right: one widens the space, the other lets the space begin to
+consume the source.
 
 ![Sprawl: pedal layout](assets/pedal-sprawl.png){.pedal-layout}
 
@@ -152,10 +175,14 @@ adds reverb to the left and feedback to the right.
 
 # ![SCHISM](assets/band-schism.png){.band}
 
-Schism has two stages: drive first, then filter. Switch 1 selects what enters the
-filter, Switch 2 selects the filter. Knob 1 to Knob 3 control the filter, Knob 4
-the drive, and Knob 5 the level between the two. The range extends from a firm
-reinforcement of the bass to self-oscillation and broken digital edges.
+SCHISM is a two-stage chain: source/drive into filter. SW1 selects what enters
+the filter: wavefolding and harmonic shaping, a PLL, or a pitch-tracked synth
+oscillator. SW2 selects the filter:
+Moog-style ladder, Grendel-style formant, or six-stage phaser. K1-K3 control the
+selected filter; K4 controls the selected source; K5 sets how hard the filter is
+hit. The range extends from controlled reinforcement to self-oscillation,
+clipping, sputter, and broken digital edges, with no attempt to hide the
+transitions between them.
 
 ![Schism: pedal layout](assets/pedal-schism.png){.pedal-layout}
 
@@ -166,37 +193,18 @@ reinforcement of the bass to self-oscillation and broken digital edges.
 | ![](assets/knob-one.svg){.ctl-icon} **Cutoff / vowel / centre**<br/><span class="ctl-id">Knob 1</span> | <span class="block"><span class="pos">SW2 UP Moog</span> **Cutoff**</span><span class="block">Filter cutoff, 20 Hz to 8 kHz.</span><span class="block"><span class="pos">SW2 MIDDLE Grendel</span> **Vowel**</span><span class="block">Vowel position, from closed “oo” to open “ee”.</span><span class="block"><span class="pos">SW2 DOWN Phaser</span> **Centre**</span><span class="block">Centre frequency of the phaser.</span> |
 | **Resonance / size / response**<br/><span class="ctl-id">Knob 2</span> | <span class="block"><span class="pos">SW2 UP Moog</span> ![](assets/knob-one.svg){.ctl-icon} **Resonance**</span><span class="block">Resonance up to self-oscillation.</span><span class="block"><span class="pos">SW2 MIDDLE Grendel</span> ![](assets/knob-one.svg){.ctl-icon} **Size**</span><span class="block">Mouth size: large and low to small and high.</span><span class="block"><span class="pos">SW2 DOWN Phaser</span> ![](assets/knob-two.svg){.ctl-icon} **Response**</span><span class="line"><span class="side">Left</span>Notches, the classic phaser. Second half of the travel: wider sweep.</span><span class="line"><span class="side">Noon</span>No filtering.</span><span class="line"><span class="side">Right</span>Resonant peaks. Second half of the travel: wider sweep.</span> |
 | ![](assets/knob-two.svg){.ctl-icon} **Envelope / LFO**<br/><span class="ctl-id">Knob 3</span> | <span class="block"><span class="pos">SW2 UP Moog</span> **Envelope**</span><span class="line"><span class="side">Left</span>Playing opens the filter slowly.</span><span class="line"><span class="side">Noon</span>No movement.</span><span class="line"><span class="side">Right</span>Playing opens the filter at once; further right it closes faster.</span><span class="block"><span class="pos">SW2 MIDDLE Grendel</span> **Envelope**</span><span class="line"><span class="side">Left</span>Playing moves the vowel towards “ee”.</span><span class="line"><span class="side">Noon</span>No movement.</span><span class="line"><span class="side">Right</span>Playing moves the vowel towards “oo”.</span><span class="block"><span class="pos">SW2 DOWN Phaser</span> **LFO**</span><span class="line"><span class="side">Left</span>Triangle LFO, faster towards the left.</span><span class="line"><span class="side">Noon</span>No movement.</span><span class="line"><span class="side">Right</span>Random steps, faster towards the right. Each note starts a new step.</span> |
-| **Drive / PLL type / synth**<br/><span class="ctl-id">Knob 4</span> | <span class="block"><span class="pos">SW1 UP Cheby/Fold</span> ![](assets/knob-two.svg){.ctl-icon} **Drive**</span><span class="line"><span class="side">Left</span>Chebyshev waveshaper: octave up, metallic harmonics.</span><span class="line"><span class="side">Noon</span>Clean.</span><span class="line"><span class="side">Right</span>Sine wavefolder.</span><span class="block"><span class="pos">SW1 MIDDLE PLL</span> ![](assets/knob-steps-13.svg){.ctl-icon} **PLL type**</span><span class="block">Thirteen PLL settings: slow and unstable tracking, octaves, fifths, higher multiples.</span><span class="block"><span class="pos">SW1 DOWN Synth</span> ![](assets/knob-two.svg){.ctl-icon} **Synth**</span><span class="line"><span class="side">Left</span>Up to 7 detuned saws.</span><span class="line"><span class="side">Noon</span>Single saw.</span><span class="line"><span class="side">Right</span>Pulse-width modulation, first deeper, then faster.</span> |
+| **Drive / PLL type / synth**<br/><span class="ctl-id">Knob 4</span> | <span class="block"><span class="pos">SW1 UP Cheby/Fold</span> ![](assets/knob-two.svg){.ctl-icon} **Drive**</span><span class="line"><span class="side">Left</span>Chebyshev waveshaper: octave up, metallic harmonics.</span><span class="line"><span class="side">Noon</span>Clean.</span><span class="line"><span class="side">Right</span>Sine wavefolder.</span><span class="block"><span class="pos">SW1 MIDDLE PLL</span> ![](assets/knob-steps-13.svg){.ctl-icon} **PLL type**</span><span class="block">Preselected PLL settings inspired by the Ray Gun Youth: unstable tracking, octaves, fifths, higher multiples.</span><span class="block"><span class="pos">SW1 DOWN Synth</span> ![](assets/knob-two.svg){.ctl-icon} **Synth**</span><span class="line"><span class="side">Left</span>Up to 7 detuned saws.</span><span class="line"><span class="side">Noon</span>Single saw.</span><span class="line"><span class="side">Right</span>Pulse-width modulation, first deeper, then faster.</span> |
 | ![](assets/knob-two.svg){.ctl-icon} **Filter drive**<br/><span class="ctl-id">Knob 5</span> | <span class="line"><span class="side">Left</span>Less level into the filter, down to −12 dB.</span><span class="line"><span class="side">Noon</span>Unity.</span><span class="line"><span class="side">Right</span>More level into the filter, up to × 8.</span> |
 | ![](assets/knob-one.svg){.ctl-icon} **Mix**<br/><span class="ctl-id">Knob 6</span> | <span class="block">Dry instrument to effect only, equal-power crossfade.</span> |
 | **Drive type**<br/><span class="ctl-id">Switch 1</span> | <span class="block">![](assets/switch-up.svg){.ctl-icon} <span class="pos">UP Cheby/Fold</span> Chebyshev waveshaper left, wavefolder right on Knob 4.</span><span class="block">![](assets/switch-middle.svg){.ctl-icon} <span class="pos">MIDDLE PLL</span> PLL square wave, 13 types on Knob 4.</span><span class="block">![](assets/switch-down.svg){.ctl-icon} <span class="pos">DOWN Synth</span> Pitch-tracked oscillator, waveform on Knob 4.</span> |
 | **Filter type**<br/><span class="ctl-id">Switch 2</span> | <span class="block">![](assets/switch-up.svg){.ctl-icon} <span class="pos">UP Moog</span> Moog-style ladder low-pass filter.</span><span class="block">![](assets/switch-middle.svg){.ctl-icon} <span class="pos">MIDDLE Grendel</span> Grendel-style formant filter.</span><span class="block">![](assets/switch-down.svg){.ctl-icon} <span class="pos">DOWN Phaser</span> Six-stage phaser.</span> |
 
-## PLL types
+## PLL
 
-With Switch 1 on MIDDLE, the input becomes a square wave that an oscillator tries
-to follow. Knob 4 selects one of 13 settings, left to right:
-
-<div class="types">
-
-1. Input and oscillator combined, slow tracking
-2. Oscillator at the played pitch, slow tracking
-3. Short pulses, slow tracking
-4. Input and oscillator combined, fast tracking
-5. Short pulses, fast tracking
-6. Fifth harmonic
-7. One octave up
-8. A fifth up
-9. Two octaves up
-10. Input and oscillator combined, one octave up, slow tracking
-11. Seventh harmonic
-12. One octave and a fifth up
-13. Three octaves up
-
-</div>
-
-With slow tracking, the oscillator slides to each new note. Harder playing makes
-it faster. Play single notes; chords make it jump between pitches.
+The PLL is inspired by the [Ray Gun Youth](https://parasitstudio.com/pedals/raygunyouth/)
+by Parasit Studio: an oscillator chases the input and never quite settles. Knob 4
+steps through 13 preselected settings, from unstable tracking to octaves, fifths, and
+higher multiples. This is work in progress; the selection may change.
 
 ## Footswitches and LEDs
 
@@ -236,9 +244,9 @@ Knob 4 and Knob 5 move the sound with each note and with an LFO.
 
 | CONTROL | FUNCTION |
 |---|---|
-| ![](assets/footswitch.svg){.ctl-icon} **Footswitch 1** | **Tap:** Mutes the effect signal. The dry signal keeps its level. Tap again to bring it back. |
+| ![](assets/footswitch.svg){.ctl-icon} **Footswitch 1** | No function. |
 | ![](assets/footswitch.svg){.ctl-icon} **Footswitch 2** | **Tap:** Bypass. |
-| **LED 1** | On. |
+| **LED 1** | Off. |
 | **LED 2** | On: effect on. Off: bypass. |
 
 ---
@@ -260,7 +268,7 @@ a second delay line or a PLL square wave. Switch 1 selects what holding Footswit
 |---|---|
 | ![](assets/knob-two.svg){.ctl-icon} **Tone**<br/><span class="ctl-id">Knob 1</span> | <span class="line"><span class="side">Left</span>Low-pass: repeats get darker.</span><span class="line"><span class="side">Noon</span>Full range.</span><span class="line"><span class="side">Right</span>High-pass: repeats get thinner.</span> |
 | ![](assets/knob-two-11.svg){.ctl-icon} **Division**<br/><span class="ctl-id">Knob 2</span> | <span class="line"><span class="side">Left</span>Shorter than the tapped beat: 3/4, 2/3, 1/2, 1/3, 1/4.</span><span class="line"><span class="side">Noon</span>1/1, the tapped beat.</span><span class="line"><span class="side">Right</span>Longer than the tapped beat: 4/3, 3/2, 2/1, 3/1, 4/1.</span> |
-| **Modulation / shift / PLL type**<br/><span class="ctl-id">Knob 3</span> | <span class="block"><span class="pos">SW2 UP Delay</span> ![](assets/knob-two.svg){.ctl-icon} **Modulation**</span><span class="line"><span class="side">Left</span>Phaser before dry and delay signal, faster towards the left.</span><span class="line"><span class="side">Noon</span>Off.</span><span class="line"><span class="side">Right</span>Flanger before dry and delay signal, faster towards the right.</span><span class="block"><span class="pos">SW2 MIDDLE Two delays</span> ![](assets/knob-two-27.svg){.ctl-icon} **Shift**</span><span class="line"><span class="side">Left</span>Shifts the second line down, 13 semitone steps, E2 to E3.</span><span class="line"><span class="side">Noon</span>No shift.</span><span class="line"><span class="side">Right</span>Shifts the second line up, 13 semitone steps, E3 to E4.</span><span class="block"><span class="pos">SW2 DOWN PLL</span> ![](assets/knob-steps-15.svg){.ctl-icon} **PLL type**</span><span class="block">Fifteen PLL settings: unstable tracking, octaves, fifths, higher multiples. The outer two on each side add tremolo.</span> |
+| **Modulation / shift / PLL type**<br/><span class="ctl-id">Knob 3</span> | <span class="block"><span class="pos">SW2 UP Delay</span> ![](assets/knob-two.svg){.ctl-icon} **Modulation**</span><span class="line"><span class="side">Left</span>Phaser before dry and delay signal, faster towards the left.</span><span class="line"><span class="side">Noon</span>Off.</span><span class="line"><span class="side">Right</span>Flanger before dry and delay signal, faster towards the right.</span><span class="block"><span class="pos">SW2 MIDDLE Two delays</span> ![](assets/knob-two-27.svg){.ctl-icon} **Shift**</span><span class="line"><span class="side">Left</span>Shifts the second line down, 13 semitone steps, E2 to E3.</span><span class="line"><span class="side">Noon</span>No shift.</span><span class="line"><span class="side">Right</span>Shifts the second line up, 13 semitone steps, E3 to E4.</span><span class="block"><span class="pos">SW2 DOWN PLL</span> ![](assets/knob-steps-15.svg){.ctl-icon} **PLL type**</span><span class="block">Preselected PLL settings inspired by the Ray Gun Youth: unstable tracking, octaves, fifths, higher multiples.</span> |
 | ![](assets/knob-two.svg){.ctl-icon} **Colour**<br/><span class="ctl-id">Knob 4</span> | <span class="line"><span class="side">Left</span>Bucket-brigade delay sound: reduced sample rate, crushing, unstable clock.</span><span class="line"><span class="side">Noon</span>Clean.</span><span class="line"><span class="side">Right</span>Tape sound: saturation, wow and flutter, treble loss.</span> |
 | ![](assets/knob-two.svg){.ctl-icon} **Reverb / feedback**<br/><span class="ctl-id">Knob 5</span> | <span class="line"><span class="side">Left</span>More reverb, with decaying repeats.</span><span class="line"><span class="side">Noon</span>Single repeat.</span><span class="line"><span class="side">Right</span>More feedback, up to self-oscillation.</span> |
 | ![](assets/knob-one.svg){.ctl-icon} **Mix**<br/><span class="ctl-id">Knob 6</span> | <span class="block">Dry instrument to effect only, equal-power crossfade.</span> |
@@ -277,32 +285,12 @@ plays its own rhythm. It depends on the division selected with Knob 2:
 <tr><th>Second line</th><td>1/2</td><td>1/2</td><td>3/4</td><td>1/1</td><td>1/2</td><td>3/4</td><td>1/1</td><td>1/1</td><td>3/4</td><td>1/1</td><td>3/2</td></tr>
 </table>
 
-## PLL types {.new-page}
+## PLL
 
-With Switch 2 on DOWN, the input becomes a square wave that an oscillator tries to
-follow. Knob 3 selects one of 15 settings, left to right:
-
-<div class="types">
-
-1. Input and oscillator combined, slow tracking, tremolo in triplets
-2. Oscillator at the played pitch, slow tracking, straight tremolo
-3. Oscillator at the played pitch, slow tracking
-4. Short pulses, slow tracking
-5. Input and oscillator combined, fast tracking
-6. Short pulses, fast tracking
-7. Fifth harmonic
-8. One octave up
-9. A fifth up
-10. Two octaves up
-11. Input and oscillator combined, one octave up, slow tracking
-12. Seventh harmonic
-13. One octave and a fifth up
-14. One octave and a fifth up, straight tremolo
-15. Three octaves up, tremolo in triplets
-
-</div>
-
-The tremolo runs in time with the delay.
+The PLL is inspired by the [Ray Gun Youth](https://parasitstudio.com/pedals/raygunyouth/)
+by Parasit Studio: an oscillator chases the input and never quite settles. Knob 3
+steps through 15 preselected settings, from unstable tracking to octaves, fifths, and
+higher multiples. This is work in progress; the selection may change.
 
 ## Footswitches and LEDs
 
