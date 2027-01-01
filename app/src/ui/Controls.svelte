@@ -33,4 +33,4 @@
   {/each}
 </div>
 <!-- phone: the explanation stays in view while turning -->
-{#if selected}<div class="focus"><b>{selected.name}</b><div class="more"><ControlText id={selected.id} /></div></div>{/if}
+{#if selected}<div class="focus"><button class="link" data-act="close-focus" onclick={() => (view.selected = '')}>Close</button><b>{selected.name}</b><div class="more"><ControlText id={selected.id} /></div></div>{/if}

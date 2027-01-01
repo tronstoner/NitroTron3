@@ -144,7 +144,7 @@ Presets pages):
 |-|-|
 | Top | Pages, connection state, Restart pedal |
 | Module switch | The three modules stacked like the switch positions, a drawn switch beside them shows which one is on (builder: no "SW3 UP" labels); "Change" opens the picker with all six modules |
-| Left | The pedal, always visible; every knob and switch can be operated. First click selects and explains, dragging a knob or a click on a switch position changes it |
+| Left | The pedal, always visible; every knob and switch can be operated. First click selects and explains, dragging a knob or a click on a switch changes it. With a finger, every tap on a switch flips it at once (builder, 2027-01-01) |
 | Below the pedal | Current / preset 1 / preset 2 with Save, and the example sounds |
 | Right | One line per control. The control being touched opens with its full explanation (phone: panel at the bottom) |
 | Settings | Second page: bass / guitar, input sensitivity |

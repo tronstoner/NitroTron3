@@ -14,7 +14,8 @@ export type ControlId = '' | `k${number}` | `s${number}` | `f${number}`;
 export type Page = 'editor' | 'settings' | 'firmware';
 export const view = $state({
   page: 'editor' as Page,
-  selected: 'k0' as ControlId,
+  /** on a phone the explanation covers part of the pedal: only after a tap */
+  selected: (matchMedia('(max-width:760px)').matches ? '' : 'k0') as ControlId,
   /** why connecting failed, or what to do */ message: '',
   /** installed firmware */ version: '',
   mismatch: false,

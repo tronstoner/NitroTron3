@@ -1,4 +1,5 @@
-<!-- The pedal. First click selects a control and explains it; dragging a knob or a click on a switch position changes it. -->
+<!-- The pedal. First click selects a control and explains it; dragging a knob or a click on a switch changes it.
+     With a finger every tap on a switch flips it, and only the knobs themselves stop the page from scrolling. -->
 <script lang="ts">
   import { nameOf } from '../lib/model.ts';
   import { clamp01, toPosition, toRaw } from '../lib/knob.ts';
@@ -31,7 +32,10 @@
   }
 
   let drag: { i: number; y: number; from: number; moved: boolean } | null = null;
+  let touch = false;
   function down(e: PointerEvent, i: number) {
+    touch = e.pointerType === 'touch';
+    if (touch && !(e.target as Element).closest('.grip')) return; // perhaps the start of scrolling
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
     view.selected = `k${i}`;
     drag = { i, y: e.clientY, from: toPosition(s.raw[i]), moved: false };
@@ -40,6 +44,25 @@
     if (!drag || (!drag.moved && Math.abs(drag.y - e.clientY) < 3)) return;
     drag.moved = true;
     setKnob(drag.i, toRaw(clamp01(drag.from + (drag.y - e.clientY) / 160)));
+  }
+  /** A finger on a knob turns it instead of scrolling (touch-action does not work inside an SVG). */
+  function holdPage(knob: Element) {
+    const hold = (e: Event) => e.preventDefault();
+    knob.addEventListener('touchstart', hold, { passive: false });
+    return () => knob.removeEventListener('touchstart', hold);
+  }
+  function up(e: PointerEvent) {
+    drag = null;
+    reveal(e.currentTarget as Element);
+  }
+  /** Phone: the explanation at the bottom must not cover the control. */
+  function reveal(control: Element) {
+    requestAnimationFrame(() => {
+      const panel = document.querySelector('.focus')?.getBoundingClientRect();
+      if (!panel?.height) return;
+      const over = control.getBoundingClientRect().bottom + 12 - panel.top;
+      if (over > 0) scrollBy({ top: over, behavior: 'smooth' });
+    });
   }
   const ARROWS: Record<string, number> = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 };
   function knobKey(e: KeyboardEvent, i: number) {
@@ -51,8 +74,10 @@
   }
   function switchClick(e: MouseEvent, i: number) {
     const option = (e.target as Element).closest<SVGElement>('[data-opt]');
-    if (option && view.selected === `s${i}`) setSwitch(i, Number(option.dataset.opt!.split(',')[1]));
+    if (touch || (!option && view.selected === `s${i}`)) setSwitch(i, (at(i) + 1) % 3);
+    else if (option && view.selected === `s${i}`) setSwitch(i, Number(option.dataset.opt!.split(',')[1]));
     view.selected = `s${i}`;
+    reveal(e.currentTarget as Element);
   }
   function switchKey(e: KeyboardEvent, i: number) {
     const d = ARROWS[e.key];
@@ -82,12 +107,15 @@
   {#each knobs as k, i (i)}
     {const x = $derived(X[i % 3])}{const y = $derived(KNOB_Y[Math.floor(i / 3)])}
     <g data-k={i} tabindex="0" role="slider" aria-label="Knob {i + 1}: {k.name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(toPosition(s.raw[i]) * 100)} aria-valuetext={reading(m, s, i, k)}
-      onpointerdown={(e) => down(e, i)} onpointermove={move} onpointerup={() => (drag = null)} onpointercancel={() => (drag = null)} onkeydown={(e) => knobKey(e, i)}>
+      onpointerdown={(e) => down(e, i)} onpointermove={move} onpointerup={up} onpointercancel={() => (drag = null)} onclick={() => (view.selected = `k${i}`)} onkeydown={(e) => knobKey(e, i)}>
       <g transform="translate({x} {y})">
         <rect x="-66" y="-58" width="132" height="152" fill="transparent" />
+        <g class="grip" {@attach holdPage}>
+        <circle r="54" fill="transparent" />
         {@html rangeIcon(k, 46, c.ink)}
         <g filter="url(#rough)"><circle r="32" fill={c.knob} stroke={dark ? c.ink : 'none'} stroke-width="2.5" /></g>
         <path class="pointer" transform="rotate({(-135 + 270 * toPosition(s.raw[i])).toFixed(1)})" d="M0-9V-31" stroke={c.pointer ?? (dark ? c.ink : '#fff')} stroke-width="7" />
+        </g>
         <g transform="rotate({[-1.6, 1.1, -0.7, 1.3, -1.2, 0.8][i]} 0 68)">
           <path d={torn(-64, 46, 128, 45, 3, 20 + i)} fill={PAPER} {...edge(`k${i}`)} />
           {@render label(0, 63, k.name.toUpperCase(), fitText(k.name, 120, 16))}
@@ -107,7 +135,7 @@
 
   {#each switches as w, i (i)}
     {const p = $derived(at(i))}
-    <g data-sw={i} tabindex="0" role="button" aria-label="Switch {i + 1}: {w.name}, {POSITIONS[p]}, {w.positions[p]}" onclick={(e) => switchClick(e, i)} onkeydown={(e) => switchKey(e, i)}>
+    <g data-sw={i} tabindex="0" role="button" aria-label="Switch {i + 1}: {w.name}, {POSITIONS[p]}, {w.positions[p]}" onpointerdown={(e) => (touch = e.pointerType === 'touch')} onclick={(e) => switchClick(e, i)} onkeydown={(e) => switchKey(e, i)}>
       <g transform="translate({X[i]} {SWITCH_Y})">
         <rect x="-66" y="-44" width="132" height="92" fill="transparent" />
         <g transform="rotate({[1, -1.2, 0.9][i]})">
@@ -136,7 +164,7 @@
 
   {#each m.feet as f, i (i)}
     {const x = $derived([84, 368][i])}{const lines = $derived(footLines(f))}
-    <g data-f={i} tabindex="0" role="button" aria-label="Footswitch {i + 1}: {lines.join(', ')}" onclick={() => (view.selected = `f${i}`)} onkeydown={(e) => footKey(e, i)}>
+    <g data-f={i} tabindex="0" role="button" aria-label="Footswitch {i + 1}: {lines.join(', ')}" onclick={(e) => { view.selected = `f${i}`; reveal(e.currentTarget); }} onkeydown={(e) => footKey(e, i)}>
       <g filter="url(#rough)">
         <circle cx={x} cy="626" r="40" fill={c.knob} stroke={dark ? c.ink : 'none'} stroke-width="2.5" /><circle cx={x} cy="626" r="25" fill={PAPER} /><circle cx={x} cy="626" r="19" fill="none" stroke={INK} stroke-width="2.5" />
         <circle cx={i ? x - 72 : x + 72} cy="600" r="9" fill={PAPER} stroke={dark ? c.ink : INK} stroke-width="4" />

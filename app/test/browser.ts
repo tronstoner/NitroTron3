@@ -162,6 +162,8 @@ await click('.pedal [data-opt="0,2"]');
 ok('switch: first click selects', (await value('s0')) === 'Saw');
 await click('.pedal [data-opt="0,2"]');
 ok('switch: second click switches', (await value('s0')) === 'Square');
+await click('.pedal [data-sw="0"] circle');
+ok('switch: a click on the lever flips it', (await value('s0')) !== 'Square');
 await click('.pedal [data-opt="2,1"]');
 await click('.pedal [data-opt="2,1"]');
 ok('SW3 changes the module', await pressed('[data-slot="1"]'));
@@ -234,6 +236,62 @@ await click('nav a[href="#editor"]');
 await sleep(80);
 ok('editor fits a phone', !(await wide()));
 await shot('phone');
+await size(1100, 900);
+
+// ---- with a finger ----
+await size(390, 844);
+await cmd('Emulation.setTouchEmulationEnabled', { enabled: true });
+await go('?pedal=virtual');
+await until(CONNECTED);
+ok('nothing covers the pedal at first', !(await ev("!!document.querySelector('.focus')")));
+await shot('phone-start');
+const tap = async (q: string) => {
+  await ev(`document.querySelector('${q}').scrollIntoView({block:'center'})`);
+  await sleep(80);
+  const b = await ev(`(()=>{const r=document.querySelector('${q}').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+  await cmd('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [b] });
+  await cmd('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await sleep(500);
+};
+const position = () => ev('[0,1,2].find(j=>document.querySelector(`.focus [data-set="0,${j}"]`)?.ariaPressed===\'true\')');
+await tap('.pedal [data-sw="0"] circle');
+const first = await position();
+await tap('.pedal [data-sw="0"] circle');
+ok('a tap on the switch flips it', first !== undefined && (await position()) === (first + 1) % 3);
+await tap('.pedal [data-sw="0"] [data-opt="0,1"]');
+ok('... anywhere on it', (await position()) === (first + 2) % 3);
+await tap('.focus [data-set="0,1"]');
+ok('big buttons below', (await position()) === 1 && (await ev("document.querySelector('.focus [data-set]').offsetHeight")) >= 48);
+ok(
+  'the explanation does not cover the switch',
+  await ev(
+    "document.querySelector('.pedal [data-sw=\"0\"]').getBoundingClientRect().bottom<=document.querySelector('.focus').getBoundingClientRect().top",
+  ),
+);
+ok('phone: nothing too wide', !(await wide()));
+await shot('phone-switch');
+await tap('[data-act="close-focus"]');
+ok('closes', !(await ev("!!document.querySelector('.focus')")));
+const swipe = async (q: string) => {
+  await ev('scrollTo(0,0)');
+  await sleep(80);
+  const b = await ev(`(()=>{const r=document.querySelector('${q}').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+  await cmd('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [b] });
+  for (let d = 15; d <= 120; d += 15) {
+    await cmd('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: b.x, y: b.y - d }] });
+    await sleep(16);
+  }
+  const y = await ev('scrollY');
+  await cmd('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await sleep(400);
+  return y;
+};
+const turned = () => ev(`document.querySelector('.pedal [data-k="1"]').ariaValueNow`), still = await turned();
+ok('swiping over a switch scrolls the page', (await swipe('.pedal [data-sw="1"]')) > 50);
+ok('swiping over a label scrolls and turns nothing', (await swipe('.pedal [data-k="1"] text')) > 50 && (await turned()) === still);
+const moved = await swipe('.pedal [data-k="1"] .grip');
+ok(`swiping on a knob turns it (page ${moved}, knob ${still} > ${await turned()})`, moved === 0 && (await turned()) !== still);
+await cmd('Emulation.setTouchEmulationEnabled', { enabled: false });
 await size(1100, 900);
 
 // ---- backup, on the real firmware ----

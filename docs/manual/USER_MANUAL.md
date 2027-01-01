@@ -425,7 +425,8 @@ is opened or the pedal is plugged in.
 
 A knob turned in the editor changes the sound at once, and a knob turned on the
 pedal moves in the editor. Click a control to read what it does. To change a
-switch, click it once to select it, then click the position.
+switch, click it once to select it, then click the position. On a phone, each tap on a
+switch moves it to the next position.
 
 _Save_ stores the sound as preset 1 or 2. Each module has three examples. An
 example overwrites nothing until it is saved.
