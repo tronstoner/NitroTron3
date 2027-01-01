@@ -26,7 +26,7 @@ The current version is 1.0 beta. The last stable version is [0.5.1](https://gith
 
 **MNEMONIC.** A tap-tempo delay built around tape delays, BBD delays, and broken circuits. Changing the delay time bends the pitch. The repeats are saturated and filtered on every pass. With two delay lines, loop, and freeze.
 
-**VESTIGE.** An automatic looper and freeze. It records phrases without a footswitch and plays one loop, two loops, or a frozen sound. Loops can play in rhythms, fade out, or be chopped by a shutter.
+**VESTIGE.** An automatic polymetric rhythm looper. It records phrases without a footswitch and repeats them in rhythms: traditional timelines on one side of Knob 3, odd cycles on the other. One loop, two loops, or a frozen sound. Loops can also wear out, glitch, or be chopped by a shutter.
 
 All controls are described in the [manual](docs/manual/USER_MANUAL.pdf).
 

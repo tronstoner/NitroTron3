@@ -12,7 +12,8 @@ Six modules in one firmware, and an editor in the browser:
 ### Added
 
 - **Three new modules:** ARMITAGE, a polyphonic synth voice without pitch tracking;
-  MNEMONIC, a tap-tempo delay; VESTIGE, an automatic looper and freeze. Three of the six
+  MNEMONIC, a tap-tempo delay; VESTIGE, an automatic
+  polymetric rhythm looper. Three of the six
   modules are loaded at a time and selected with Switch 3.
 - **Editor:** choose modules, edit sounds on the connected pedal in both directions, undo,
   presets, example sounds, backup, and guided firmware updates.

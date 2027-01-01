@@ -7,9 +7,9 @@ import { bySide, colour, MIX, type Module, type Setting, two } from './types.ts'
 export const vestige: Module = {
   id: 'vestige',
   name: 'Vestige',
-  type: 'Looper / freeze',
+  type: 'Polymetric rhythm looper',
   about:
-    'An automatic looper and freeze. It records each phrase as it is played and repeats it, as one loop, two loops or a frozen sound. Knob 3 adds rhythms, errors or a shutter.',
+    'An automatic polymetric rhythm looper. It records each phrase as it is played and repeats it as one loop, two loops or a frozen sound. Knob 3 sets the rhythm: traditional timelines or odd cycles. Switch 2 selects errors or a shutter instead.',
   revision: 1,
   colours: { body: '#e8428a', ink: '#161616', knob: '#161616', pointer: '#ff5d9e', band: '#161616', bandText: '#ff4d94' },
   icon: '<path d="M14 4h26v6H20v48h20v6H14zM46 8h4v52h-4zM55 14h3v42h-3zM63 22h2.4v28H63zM70 29h1.8v14H70z"/><path d="M24 16h12v36H24z"/>',
