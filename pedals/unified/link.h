@@ -55,7 +55,7 @@ class HarnessLink {
   static constexpr int kSounds = MOD_COUNT * kSlots * (1 + kPresets);
 
   // `staging`: room for one Image, for restoring (may be uninitialised memory).
-  void Init(const char* version, Image* staging) { version_ = version; staging_ = staging; }
+  void Init(const char* version, const char* git, Image* staging) { version_ = version; git_ = git; staging_ = staging; }
 
   // USB interrupt.
   void OnReceive(const uint8_t* d, uint32_t n) {
@@ -97,7 +97,7 @@ class HarnessLink {
     peak_ = fmaxf(peak_, level);
     if (query_) {
       char* b = tx_[cur_];
-      const int n = snprintf(b, L_TX, "BUILD unified %s\r\n", version_);
+      const int n = snprintf(b, L_TX, "BUILD unified %s DIAG %s\r\n", git_, version_);
       if (transmit((uint8_t*)b, (size_t)n)) { query_ = false; cur_ ^= 1; }
       return;
     }
@@ -150,6 +150,8 @@ class HarnessLink {
     if (refused) refused_[0] = 0;
   }
   bool Active() const { return active_; }
+  // One-shot: a logger has connected (`?`).
+  bool TakeAsked() { const bool a = asked_; asked_ = false; return a; }
 
  private:
   void SendAll() { id_due_ = setup_due_ = play_due_ = true; for (bool& b : sound_due_) b = true; next_sound_ = 0; }
@@ -200,7 +202,7 @@ class HarnessLink {
   static bool Is(const char* a, const char* b) { return !strcmp(a, b); }
 
   Action Line(HarnessCore& core) {
-    if (Is(line_, "?")) { query_ = true; return kNone; }
+    if (Is(line_, "?")) { query_ = true; asked_ = true; return kNone; }
     if (Is(line_, "dfu")) return kUpdate;
     at_ = line_;
     char* e;
@@ -246,7 +248,7 @@ class HarnessLink {
     return act;
   }
 
-  const char* version_ = "";
+  const char* version_ = "", *git_ = "";
   Image*      staging_ = nullptr;
 
   uint8_t           ring_[L_RX_RING];
@@ -262,7 +264,7 @@ class HarnessLink {
   char* out_ = tx_[0];
   int   used_ = 0;
 
-  bool     active_ = false, query_ = false;
+  bool     active_ = false, query_ = false, asked_ = false;
   bool     id_due_ = false, setup_due_ = false, play_due_ = false, sound_due_[kSounds] = {};
   int      next_sound_ = 0;
   uint32_t ack_ = 0, told_ack_ = 0;

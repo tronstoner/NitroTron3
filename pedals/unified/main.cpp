@@ -126,6 +126,9 @@ static uint32_t StackNeverUsed() {
   return (uint32_t)((uintptr_t)p - (uintptr_t)&_edtcmram_bss);
 }
 static void Report() {
+  // diag_link gives up when nobody reads (also before the first connection) and
+  // only starts again on `?`, which link.h receives here.
+  if (g_link.TakeAsked()) { diag_link::St().dead = diag_link::St().failing = false; }
   static uint32_t last = 0;
   const uint32_t now = System::GetNow();
   if (now - last < 2000) return;
@@ -214,7 +217,7 @@ int main() {
   PaintStack();
   hw.Init(kCpuBoost && HAL_GetREVID() == REV_ID_V);
   hw.seed.StartLog(false);
-  g_link.Init(UNIFIED_VERSION, reinterpret_cast<Image*>(g_staging));
+  g_link.Init(UNIFIED_VERSION, UNIFIED_GIT, reinterpret_cast<Image*>(g_staging));
   hw.seed.usb_handle.SetReceiveCallback(OnUsbReceive, UsbHandle::FS_INTERNAL);
   __set_FPSCR(__get_FPSCR() | (1UL << 24));
   hw.SetAudioBlockSize(kBlockSize);

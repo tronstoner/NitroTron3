@@ -104,7 +104,7 @@ endif
 
 ifeq ($(PEDAL),unified)
 # What the editor shows as the installed version. Rewritten only when it changes.
-$(shell mkdir -p build/version && echo '#define UNIFIED_VERSION "$(or $(VERSION),$(shell git describe --tags --always --dirty))"' > build/version/new.h && { cmp -s build/version/new.h build/version/unified_version.h || cp build/version/new.h build/version/unified_version.h; })
+$(shell mkdir -p build/version && echo '#define UNIFIED_VERSION "$(or $(VERSION),$(shell git describe --tags --always --dirty))"' > build/version/new.h && echo '#define UNIFIED_GIT "$(shell git describe --always --dirty --exclude "*")"' >> build/version/new.h && { cmp -s build/version/new.h build/version/unified_version.h || cp build/version/new.h build/version/unified_version.h; })
 C_INCLUDES += -Ibuild/version
 endif
 
