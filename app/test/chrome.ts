@@ -11,7 +11,7 @@ export async function startChrome() {
       '--disable-background-timer-throttling',
       '--disable-renderer-backgrounding',
       '--disable-backgrounding-occluded-windows',
-      '--remote-debugging-port=9388',
+      '--remote-debugging-port=0', // any free one, so that several can run at once
       `--user-data-dir=${profile}`,
       'about:blank',
     ],
@@ -19,10 +19,11 @@ export async function startChrome() {
     stderr: 'null',
   }).spawn();
   let target: { webSocketDebuggerUrl: string } | undefined;
-  for (let i = 0; i < 60 && !target; i++) {
-    await sleep(200);
+  for (let i = 0; i < 600 && !target; i++) {
+    await sleep(50);
     try {
-      target = (await (await fetch('http://127.0.0.1:9388/json')).json()).find((x: { type: string }) => x.type === 'page');
+      const port = (await Deno.readTextFile(`${profile}/DevToolsActivePort`)).split('\n')[0]; // Chrome writes it there
+      target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((x: { type: string }) => x.type === 'page');
     } catch { /* not up yet */ }
   }
   const ws = new WebSocket(target!.webSocketDebuggerUrl);
