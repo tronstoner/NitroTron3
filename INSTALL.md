@@ -1,110 +1,75 @@
 # Installing NitroTron3 firmware
 
-NitroTron3 ships as a `.bin` file that you flash to the Daisy Seed inside the Hothouse pedal over USB. Two flashing paths are supported: `dfu-util` from the command line, or the Electrosmith Web Programmer in a Chromium-based browser.
+| THE PEDAL | WHAT TO DO |
+|---|---|
+| **NitroTron3 with firmware 0.5 or newer** | [Install with the editor](#1-install-with-the-editor) |
+| **NitroTron3 with firmware 0.4 or older** | [Install the bootloader](#2-install-the-daisy-bootloader-once), then install with the editor |
+| **New Hothouse, or one with another firmware** | [Install the bootloader](#2-install-the-daisy-bootloader-once), then install with the editor |
+| **Only the Daisy bootloader on it** | [Install with the editor](#1-install-with-the-editor). The pedal is in update mode as soon as it is switched on. |
 
-## 0. One-time setup: the Daisy bootloader (required since v0.5)
+An interrupted installation does not damage the pedal. It can always be repeated.
 
-Since v0.5 the firmware is larger than the STM32's 128 KB internal flash and
-runs via the **Electro-Smith Daisy bootloader**: the bootloader lives in
-internal flash, the firmware lives in the Seed's QSPI flash and is loaded to
-RAM at boot. The flash address changed accordingly — `0x90040000` (QSPI), not
-`0x08000000`.
+## 1. Install with the editor
 
-Each pedal needs the Daisy bootloader installed **once**:
+Needed: Chrome, Edge, or Opera on a computer, and a USB data cable.
 
-1. Enter DFU mode. Coming from v0.4 or older: hold both footswitches 2 s
-   (that firmware enters the STM32 ROM bootloader). Fresh/blank Seed: use the
-   BOOT/RESET buttons (see Fallback below).
-2. Flash the bootloader — easiest via the
-   [Electrosmith Web Programmer](https://electro-smith.github.io/Programmer/):
-   **Connect**, then use its built-in **Flash Bootloader Image** option.
-   (From a source checkout, `make program-boot` does the same.)
-3. Power-cycle the pedal. With no app installed yet, the bootloader just
-   waits in DFU mode (Seed LED pulses) — continue with flashing below.
+1. Open the [NitroTron3 editor](https://tronstoner.github.io/NitroTron3/editor/), page
+   _Firmware and backup_.
+2. Firmware 1.0 or newer: click _Connect_ and choose the pedal. Firmware 0.5 and new
+   pedals cannot be connected: skip this step.
+3. Click _Update_ and follow the steps.
 
-From v0.5 firmware onward, the both-footswitch hold jumps straight into the
-Daisy bootloader, which waits in DFU indefinitely — the day-to-day flashing
-feel is unchanged.
+**Windows:** if the list in the browser is empty, install the WinUSB driver once with
+[Zadig](https://zadig.akeo.ie/).
 
-## 1. Put the pedal into DFU bootloader mode
+The 24 presets of firmware 0.5 are not carried over.
 
-**Hold both footswitches (FS1 + FS2) for 2 seconds.** The LEDs alternate rapidly for ~1.2 s as confirmation, then the pedal disconnects from audio and re-enumerates over USB as `STM Device in DFU Mode`.
+## 2. Install the Daisy bootloader (once)
 
-> **Note for users coming from other Hothouse pedals.** Most Hothouse examples use FS1 alone (held 2 s) to enter DFU. NitroTron3 has dropped the FS1-alone path because it's too easy to trigger by accident while preset-cycling. Only the both-FS hold counts here.
+Firmware 0.5 and newer is started by the Electro-Smith Daisy bootloader. Each pedal needs
+it once.
 
-If you already have a USB cable plugged in when you do the hold, it will reconnect as a DFU device — no need to unplug.
+1. Start the update mode of the chip:
+   - NitroTron3 0.4 or older: hold both footswitches for 2 seconds.
+   - Many other Hothouse firmwares: hold the left footswitch for 2 seconds.
+   - New pedal, or if nothing else works: open the enclosure. On the Daisy Seed, hold
+     **BOOT**, press and release **RESET**, then release **BOOT**.
+2. Open the [Electro-Smith Web Programmer](https://electro-smith.github.io/Programmer/),
+   click **Connect** and choose the device. Then use **Flash Bootloader Image**.
+   From a source checkout, `make program-boot` does the same.
+3. Switch the pedal off and on. It now waits in update mode. Continue with
+   [the editor](#1-install-with-the-editor); click _Update_ without connecting, then _Next_.
 
-### Fallback: BOOT/RESET buttons on the Daisy Seed
+## 3. Install with dfu-util
 
-If the firmware is unresponsive (bricked, never flashed, or you're flashing the very first time), use the hardware buttons on the Daisy Seed module itself. They're on the Daisy Seed board inside the Hothouse — you need to open the enclosure to reach them.
-
-1. Hold the **BOOT** button.
-2. Press and release the **RESET** button (while still holding BOOT).
-3. Release **BOOT**.
-
-The pedal enumerates as `STM Device in DFU Mode`. This path works regardless of firmware state and is the standard Daisy recovery route — see the [Daisy Ecosystem Wiki](https://github.com/electro-smith/DaisyWiki/wiki) for context.
-
-> Note: BOOT/RESET lands you in the STM32 **ROM** bootloader, which can only
-> write internal flash — use it to (re)install the Daisy bootloader (section
-> 0), not to flash the firmware itself. After installing the bootloader,
-> power-cycle and flash the firmware at `0x90040000` while the bootloader
-> waits in DFU (it waits indefinitely when no app is installed; ~2 s after
-> power-on when one is).
-
-## 2. Flash the binary
-
-### Option A — `dfu-util` (command line)
-
-Install once:
-
-```sh
-# macOS
-brew install dfu-util
-
-# Debian / Ubuntu
-sudo apt install dfu-util
-```
-
-Flash (note the QSPI address — the pedal must be in the **Daisy** bootloader,
-see section 0):
+For the command line (macOS: `brew install dfu-util`, Debian / Ubuntu:
+`sudo apt install dfu-util`). Hold both footswitches for 2 seconds, then:
 
 ```sh
 dfu-util -a 0 -s 0x90040000:leave -D NitroTron3-vX.Y.bin
 ```
 
-The pedal reboots into normal operation when flashing finishes.
+The address `0x90040000` is required since firmware 0.5. The Daisy bootloader has to be on
+the pedal and waiting: this does not work in the update mode of the chip (BOOT / RESET).
 
-### Option B — Electrosmith Web Programmer
+## 4. Back to firmware 0.5.1
 
-1. Open [the Electrosmith Web Programmer](https://electro-smith.github.io/Programmer/) in Chrome or Edge.
-2. Click **Connect**, select the DFU device.
-3. Set the start address to `0x90040000` (QSPI — required since v0.5).
-4. Choose the `NitroTron3-vX.Y.bin` file you downloaded.
-5. Click **Program**. Wait for "Done."
-
-## 3. First-boot behaviour
-
-- On first boot of a new firmware version, the pedal starts in Manual mode and reads current knob/switch positions into the edit buffer. LED 1 is off (Manual).
-- If you are upgrading from an older NitroTron3 firmware (the per-mode preset layout, before banks), your existing presets are migrated automatically: Mode A's slots → Bank 1, Mode B's slots → Bank 2, Mode C's slots → Bank 3. No data loss.
-- If you're switching from a completely different firmware (a Hothouse example, etc.), the flash layout doesn't match and the pedal will factory-reset to empty presets on first boot.
-
-## 4. Verifying the install
-
-- Plug your bass in, plug into an amp. Make sure FS2 is engaged (LED 2 solid on, true-bypass relay disengaged).
-- Wiggle each knob — you should hear the parameter respond live (manual mode is WYSIWYG).
-- Flip SW3: the audio character changes mode (Bordun / Sprawl / Schism).
-- Press FS1 short — LED 1 should start blinking I (Preset 1 pattern). FS1 long-press jumps back to manual.
-
-See `docs/USER_MANUAL.pdf` (or the `USER_MANUAL.pdf` attached to the GitHub release) for the full control reference.
+Hold both footswitches for 2 seconds, open the
+[updater for firmware 0.5](https://tronstoner.github.io/NitroTron3/updater/) and flash
+v0.5.1. The presets of both versions are stored in different places.
 
 ## 5. Source code
 
-NitroTron3 is licensed under GPL v3. Every binary release is tagged in the repository — `Source code (zip)` and `Source code (tar.gz)` are auto-generated next to the `.bin` on each release page, and the tag itself can be checked out:
+NitroTron3 is licensed under GPL v3. Every release is tagged in the repository:
 
 ```sh
-git clone --recurse-submodules https://github.com/<owner>/NitroTron3.git
+git clone --recurse-submodules https://github.com/tronstoner/NitroTron3.git
 cd NitroTron3
 git checkout vX.Y
+make PEDAL=unified
+make PEDAL=unified program-dfu
 ```
 
-See `README.md` for the build toolchain (pandoc + weasyprint for the manual; `arm-none-eabi-g++` via the libDaisy submodule for firmware), and `THIRD_PARTY_LICENSES.md` in the release for the license texts of all bundled code (libDaisy, DaisySP, Hothouse, MI Clouds reverb).
+Before the first build, build the libraries; see `README.md`. Modified firmware is
+installed in the same way: no keys, no signing. `THIRD_PARTY_LICENSES.md` in the release
+holds the licenses of all bundled code.

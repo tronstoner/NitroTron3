@@ -4,6 +4,32 @@ Notable changes to NitroTron3, intended for users. Format loosely follows [Keep 
 
 ## Unreleased
 
+## v1.0-beta1 — 2027-01-01 — Pre-release
+
+Six modules in one firmware, and an editor in the browser:
+<https://tronstoner.github.io/NitroTron3/editor/>
+
+### Added
+
+- **Three new modules:** ARMITAGE, a polyphonic synth voice without pitch tracking;
+  MNEMONIC, a tap-tempo delay; VESTIGE, an automatic looper and freeze. Three of the six
+  modules are loaded at a time and selected with Switch 3.
+- **Editor:** choose modules, edit sounds on the connected pedal in both directions, undo,
+  presets, example sounds, backup, and guided firmware updates.
+- **Input sensitivity,** for all modules together and for each one, with a level meter.
+- **New manual** for all six modules.
+
+### Changed
+
+- **Bass and guitar in one firmware,** set in the editor. No separate guitar build.
+- **Presets:** two per module, saved and loaded with both footswitches, in addition to the
+  current sound. They replace the 24 global presets, which are not carried over.
+- **SPRAWL:** tap tempo and freeze on Footswitch 1; bucket-brigade and worn tape instead of
+  the glitch texture; at noon, Knob 2 keeps the grains running on the live input.
+- **SCHISM:** a PLL after the Parasit Studio Ray Gun Youth replaces the octave-fuzz and
+  polyphonic octave drives.
+- **Bypass** stays as it is when another module is selected.
+
 ## v0.5.1 — 2026-07-22 — Pre-release
 
 A phaser rework in Mode C, a guitar-build tracking fix, and a rewritten user

@@ -6,6 +6,17 @@
 
 A DIY digital bass effects pedal built on the [Electro-Smith Daisy Seed](https://electro-smith.com/products/daisy-seed) and [Cleveland Music Co. Hothouse DSP kit](https://shop.clevelandmusicco.com/products/hothouse-digital-signal-processing-platform-kit). Licensed under [GPL v3](LICENSE).
 
+## 1.0 beta: six modules and a browser editor
+
+**[Open the NitroTron3 editor](https://tronstoner.github.io/NitroTron3/editor/)**
+
+- **Six modules, one firmware:** BORDUN, SPRAWL, SCHISM, ARMITAGE, MNEMONIC, and VESTIGE. Three are loaded at a time and selected with Switch 3.
+- **The editor** chooses the modules, shows what every control does, turns knobs on the pedal from the screen and back, stores presets and backups, and installs updates. It needs Chrome, Edge, or Opera on a computer. Without a pedal, it can be explored in any browser.
+- **Bass and guitar** in one firmware, set in the editor.
+- [Manual (PDF)](docs/manual/USER_MANUAL.pdf) · [Installing](INSTALL.md) · [Notes for testers](docs/BETA_TESTING.md)
+
+This is a beta for testing. The rest of this page describes firmware 0.5.1, the last stable version. Its 24 presets are not carried over to 1.0.
+
 ## Overview
 
 NitroTron3 is a project of [Nitro Mahalia](https://nitromahalia.net) — This pedal packages several of their signature bass-through-synth sounds into a single bass-specific unit and more: three distinct modes, each doing something not easily found in off-the-shelf pedals.
@@ -20,9 +31,11 @@ NitroTron3 is a project of [Nitro Mahalia](https://nitromahalia.net) — This pe
 
 ## Get the firmware
 
-**Easiest way: the [web updater](https://tronstoner.github.io/NitroTron3/updater/)** — flash the pedal straight from Chrome/Edge over USB, no tools to install. Hold both footswitches 2 s to enter DFU, connect, pick a version, flash.
+**1.0 beta:** install it with the [editor](https://tronstoner.github.io/NitroTron3/editor/), page _Firmware and backup_.
 
-Pre-built binaries (`.bin` for DFU, `.hex` for ST-Link / Daisy Web Programmer), the user manual PDF, and the licence bundle are attached to every tagged release: [github.com/tronstoner/NitroTron3/releases](https://github.com/tronstoner/NitroTron3/releases). Flashing steps live in [`INSTALL.md`](INSTALL.md) — short version: hold both footswitches on the pedal for 2 s to enter DFU, then `dfu-util -a 0 -s 0x08000000:leave -D NitroTron3-vX.Y.bin`. (Other Hothouse pedals use FS1 alone — not this one.)
+**0.5.1:** install it with the [web updater](https://tronstoner.github.io/NitroTron3/updater/). Hold both footswitches for 2 s to start update mode, connect, pick the version, flash.
+
+Both run in Chrome, Edge, or Opera on a computer. The pedal needs the Daisy bootloader, installed once; see [`INSTALL.md`](INSTALL.md), also for installing with `dfu-util`. Binaries, manual, and licenses are attached to every [release](https://github.com/tronstoner/NitroTron3/releases).
 
 Build from source instead if you want to modify the firmware — see *Repository setup* and *Getting started* below.
 

@@ -408,7 +408,15 @@ const at = () => ev("[...document.querySelectorAll('.steps li')].map(l=>(l.ariaC
 const chooseReady = "document.querySelector('[data-act=choose]')?.disabled===false";
 await go('#firmware');
 await shot('firmware-alone');
-ok('nothing released yet: only from a file', (await has('No version released yet')) && (await disabled('[data-act="update"]')));
+const release = JSON.parse(await Deno.readTextFile(new URL('../public/firmware/manifest.json', import.meta.url))).firmware[0];
+ok('offers the newest version', (await has(release.version)) && (await has(release.changes[0])) && !(await disabled('[data-act="update"]')));
+await click('[data-act="update"]');
+ok('loads it', await until(`document.querySelector('h2').innerText==='Update to ${release.version}'`));
+await ev('window.bootAt=0');
+ok('the released firmware can be installed', await until(installed(release.version), 60000));
+await shot('update-release');
+await ev('localStorage.clear();window.boot=new FakeBootloader();window.bootAt=1e12');
+await click('[data-act="close"]');
 await file('firmware', 'wrong.bin', 'new Uint8Array(9000)');
 ok('a wrong firmware is refused', await has('not a firmware for this pedal'));
 await file('firmware', 'beta.bin', 'fakeFirmware()');
