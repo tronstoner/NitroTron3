@@ -155,6 +155,89 @@ int main() {
   });
   Boot("the DFU gesture still works", [] { Do(200, [] { Foot(0, true); Foot(1, true); }); Do(5000, [] {}); }, -1, 3);
 
+  // ---- one bypass state for the whole pedal ----
+  // Every pair of modules, both directions, off and on. Six choices of three
+  // hold all 15 pairs; each is walked 0-1-2-0-2-1-0.
+  static const uint8_t kTrios[][3] = {
+      {MOD_BORDUN, MOD_SPRAWL, MOD_SCHISM}, {MOD_BORDUN, MOD_SPRAWL, MOD_ARMITAGE},
+      {MOD_SCHISM, MOD_ARMITAGE, MOD_MNEMONIC}, {MOD_SCHISM, MOD_ARMITAGE, MOD_VESTIGE},
+      {MOD_MNEMONIC, MOD_VESTIGE, MOD_BORDUN}, {MOD_MNEMONIC, MOD_VESTIGE, MOD_SPRAWL},
+      // two slots, one engine
+      {MOD_SPRAWL, MOD_SPRAWL, MOD_BORDUN}, {MOD_VESTIGE, MOD_BORDUN, MOD_VESTIGE}, {MOD_MNEMONIC, MOD_SCHISM, MOD_MNEMONIC}};
+  // Right after a switch: the module's state, the shell's, LED 2, and the signal.
+  static auto state = [](int s, bool off) {
+    const bool own = slots.info[s]->own_bypass;
+    const bool good = g_active == s && (own ? !g_bypass && slots.mod[s]->Bypassed() == off : g_bypass == off) &&
+                      led2.v_ == (off ? 0.f : 1.f) && (own || !off || g_max_diff == 0.f);
+    if (!good) { g_bad++; printf("    %s (slot %d) should be %s: g_active %d g_bypass %d led2 %g diff %g\n", Mod(s), s, off ? "off" : "on", g_active, (int)g_bypass, led2.v_, g_max_diff); }
+  };
+  for (const auto& t : kTrios) {
+    Blank();
+    Boot(nullptr, [&t] { Do(200, [&t] { OK(C().RemoteSetup(t, 0)); }); Do(200, [] {}); });
+    const std::string name = std::string("bypass stays across ") + kModules[t[0]][0]->name + " / " + kModules[t[1]][0]->name + " / " + kModules[t[2]][0]->name;
+    Boot(name.c_str(), [] {
+      Knobs(.5f); hw.knob[5] = 1.f; g_level = 0.f;               // silent while on: a recording Vestige flickers LED 2
+      Do(200, [] { state(0, false); });
+      for (int off = 0; off < 2; off++) {
+        if (off) { Press(1, 50, 60); Do(200, [] { g_level = .1f; }); }
+        for (int to : {1, 2, 0, 2, 1, 0}) {                      // by SW3
+          Do(300, [to] { hw.tsw[2] = to; });
+          Do(10, [to, off] { state(to, off); });
+        }
+        for (int to : {1, 2, 0, 2, 1, 0}) {                      // by the editor
+          Do(300, [to] { C().RemoteSlot(to); });
+          Do(10, [to, off] { state(to, off); });
+        }
+        Do(300, [off] { state(0, off); });
+      }
+      // switched on again in each module: on in the others too
+      for (int s = 0; s < 3; s++) {
+        Do(100, [s] { g_level = 0.f; hw.tsw[2] = s; });
+        Press(1, 100, 60);
+        Do(200, [s] { state(s, s % 2 == 1); });                  // off -> on, on -> off, off -> on
+        Do(10, [s] { hw.tsw[2] = (s + 1) % 3; });
+        Do(10, [s] { state((s + 1) % 3, s % 2 == 1); });
+        Do(10, [] {});
+      }
+    });
+  }
+  Blank();
+  Boot(nullptr, [] { Do(200, [] { const uint8_t m[3] = {MOD_BORDUN, MOD_SPRAWL, MOD_MNEMONIC}; OK(C().RemoteSetup(m, 0)); }); Do(200, [] {}); });
+  Boot("bypassed on Bordun into a fresh Sprawl / Mnemonic: the dry stays at unity", [] {
+    Knobs(.5f); hw.knob[5] = 1.f;
+    Press(1, 200, 60); Do(500, [] { OK(g_bypass && g_max_diff == 0.f); hw.tsw[2] = 1; });
+    Do(10, [] { OK(g_max_diff < 1e-3f); });
+    Do(500, [] { OK(g_max_diff < 1e-3f); hw.tsw[2] = 2; });
+    Do(10, [] { OK(g_max_diff < 1e-3f); });
+  });
+  Boot("FS2 held (clear all) in Sprawl / Mnemonic: off everywhere", [] {
+    Knobs(.5f); hw.knob[5] = 1.f;
+    for (int s = 1; s < 3; s++) {
+      Do(200, [s] { hw.tsw[2] = s; });
+      Press(1, 100, 1200);
+      Do(200, [s] { state(s, true); hw.tsw[2] = 0; });
+      Do(10, [] { state(0, true); });
+      Press(1, 100, 60); Do(200, [s] { state(0, false); hw.tsw[2] = s; });
+      Do(10, [s] { state(s, false); });
+    }
+  });
+  Blank();
+  Boot(nullptr, [] { Do(200, [] { const uint8_t m[3] = {MOD_BORDUN, MOD_VESTIGE, MOD_SCHISM}; OK(C().RemoteSetup(m, 0)); }); Do(200, [] {}); });
+  Boot("Vestige entered bypassed: off, its loop is deleted; held: kept", [] {
+    Knobs(.5f); hw.knob[1] = .8f; hw.knob[5] = 1.f;
+    Do(100, [] { hw.tsw[2] = 1; });
+    Do(9000, [] { OK(g_out_rms > 1e-2f); hw.tsw[2] = 0; });                 // it loops
+    Press(1, 100, 60); Do(200, [] { state(0, true); hw.tsw[2] = 1; g_level = 0.f; });
+    Do(10, [] { state(1, true); });
+    Do(12000, [] {}); Do(1000, [] { OK(g_out_rms < 1e-4f); });
+    Press(1, 10, 60); Do(100, [] { g_level = 0.f; }); Do(6000, [] { state(1, false); OK(g_out_rms < 1e-4f); g_level = .1f; });
+    Do(9000, [] { OK(g_out_rms > 1e-2f); });
+    Press(1, 10, 1200); Do(200, [] { hw.tsw[2] = 0; g_level = 0.f; });       // hold: keep the loops
+    Press(1, 100, 60); Do(200, [] { state(0, true); hw.tsw[2] = 1; });
+    Do(12000, [] { OK(slots.mod[1]->Bypassed()); });
+    Press(1, 10, 60); Do(3000, [] {}); Do(3000, [] { OK(!slots.mod[1]->Bypassed() && g_out_rms > 1e-2f); });
+  });
+
   // Sensitivity: Vestige on soft playing.
   for (int db : {0, 12}) {
     Blank();
@@ -163,7 +246,7 @@ int main() {
     Boot(db ? "  ... +12 dB" : "  ... 0 dB", [db] {
       g_level = .02f; Knobs(.5f); hw.knob[1] = .8f; hw.knob[5] = 1.f;
       Do(200, [db] { OK(C().Detect(MOD_VESTIGE) == 1.f); C().RemoteSens(MOD_VESTIGE, db); C().RemoteSens(MOD_VESTIGE, 40); });
-      Press(1, 50, 60);
+      Do(50, [] { OK(!slots.mod[0]->Bypassed()); });                // the pedal starts on, Vestige too
       Do(6000, [] {});
       Do(3000, [db] { const bool heard = g_out_rms > 1e-2f; OK(heard == (db > 0)); });   // fully wet: a loop is ~1, the dry residue ~1e-5
       Do(3500, [] {}); });

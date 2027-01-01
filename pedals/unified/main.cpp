@@ -9,8 +9,8 @@
 //   make PEDAL=unified [SLOTS=vestige,armitage,sprawl] [INSTRUMENT=bass|guitar]
 //
 // The shell owns SW3, the K6 dry/wet mix (modules that do not own their
-// output), FS2 bypass for modules without their own, presets and the
-// both-footswitch gestures (preset mode, bootloader).
+// output), the one bypass state of the pedal (FS2 for modules without their own),
+// presets and the both-footswitch gestures (preset mode, bootloader).
 //
 // PROBE=1 adds a serial line every 2 s: CPU load per slot and free stack. The
 // modules themselves compile exactly as without it (unlike DIAG=1).
@@ -82,6 +82,7 @@ alignas(kArenaAlign) static uint8_t g_arena[kArenaBytes];   // .bss = DTCM
 static SlotSet      slots;
 static volatile int g_active = 0;
 static volatile bool g_bypass = false;   // shell bypass (modules without their own)
+static bool g_off = false;                // the pedal's one bypass state, all modules. Starts on
 
 // The stored setup and sounds in QSPI flash. Main loop only: an erase takes tens
 // of ms up to a few hundred; audio keeps running (interrupt, code in SRAM).
@@ -109,6 +110,7 @@ static void OnUsbReceive(uint8_t* d, uint32_t* n) { g_link.OnReceive(d, *n); }
 
 static float wet_buf[kBlockSize], pre_buf[kBlockSize];
 static float mix_smoothed = 0.f, dry_bypass = 0.f;
+static bool  was_clean = false;           // audio thread: the last block was the shell bypass
 
 // ---- Probe ------------------------------------------------------------------
 static CpuLoadMeter g_cpu;
@@ -154,6 +156,7 @@ static void AudioCallback(AudioHandle::InputBuffer in, AudioHandle::OutputBuffer
 
   if (g_bypass) {                             // shell bypass: the clean signal, no module runs
     for (size_t i = 0; i < size; i++) out[0][i] = out[1][i] = in[0][i];
+    was_clean = true;
     if (kProbe) g_cpu.OnBlockEnd();
     return;
   }
@@ -168,6 +171,7 @@ static void AudioCallback(AudioHandle::InputBuffer in, AudioHandle::OutputBuffer
   } else {
     const float mix_target = MixCurve(RemapKnob(cs.Knob(5)));   // K6, equal power
     const float byp_target = m->Bypassed() ? 1.f : 0.f;
+    if (was_clean) dry_bypass = byp_target;   // from the clean signal into a bypassed module: no dip in the dry
     for (size_t i = 0; i < size; i++) {
       mix_smoothed += (mix_target - mix_smoothed) * kMixSmooth;
       dry_bypass   += (byp_target - dry_bypass) * kMixSmooth;
@@ -177,6 +181,7 @@ static void AudioCallback(AudioHandle::InputBuffer in, AudioHandle::OutputBuffer
       out[0][i] = out[1][i] = pre_buf[i] * dg + wet_buf[i] * wg;
     }
   }
+  was_clean = false;
   if (kProbe) g_cpu.OnBlockEnd();
 }
 
@@ -278,18 +283,21 @@ int main() {
     m->SetDetect(cs.core.Detect(run[next]));
     if (cs.core.TakeRestore()) m->RestoreExtras(cs.core.Playing().x, cs.core.Playing().knobs);
     // Bordun, Schism, Armitage: footswitches and LEDs are the shell's.
-    cs.own_feet = slots.info[next]->own_bypass;
+    const bool own = slots.info[next]->own_bypass;
+    cs.own_feet = own;
+    m->SetBypass(g_off);                       // bypassed / on stays so across modules
     m->Controls(cs, led1, led2);
-    g_active = next;
-    if (slots.shared_update) slots.shared_update();
-
-    if (slots.info[next]->own_bypass) {
-      g_bypass = false;
+    if (own) {
+      g_off = m->Bypassed();                   // its FS2 may have changed it
     } else {
-      if (cs.core.Foot(1).rising) g_bypass = !g_bypass;
+      if (cs.core.Foot(1).rising) g_off = !g_off;
+      g_bypass = g_off;                        // before g_active: the entering module never runs while off
       led1.Set(0.f);
-      led2.Set(g_bypass ? 0.f : 1.f);
+      led2.Set(g_off ? 0.f : 1.f);
     }
+    g_active = next;
+    if (own) g_bypass = false;                 // after g_active: it bypasses itself (trails)
+    if (slots.shared_update) slots.shared_update();
     cs.core.AfterControls(System::GetNow(), m->ReadExtras());
     float a, b;                                // preset mode / confirmation over the module's LEDs
     if (cs.core.Leds(System::GetNow(), &a, &b)) { led1.Set(a); led2.Set(b); }

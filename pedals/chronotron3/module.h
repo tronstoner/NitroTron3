@@ -70,6 +70,11 @@ class Module {
   // still mixed as usual. Only consulted when OwnsOutput() is false.
   virtual bool Bypassed() const { return false; }
 
+  // A shell that keeps one bypass state across its modules sets it here, before
+  // Controls(); the module does what its own FS2 tap does (no-op if already so).
+  // Default: the module has no bypass of its own.
+  virtual void SetBypass(bool bypassed) { (void)bypassed; }
+
   // Input sensitivity: the module's detection thresholds are multiplied by `t`
   // (1 = as tuned, below 1 = reacts to softer playing). Detection only, never
   // the volume. Main loop; one float store, read by the audio thread.

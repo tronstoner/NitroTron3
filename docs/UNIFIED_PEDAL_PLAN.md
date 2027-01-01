@@ -1,8 +1,7 @@
 # Unified pedal + editor — plan
 
 Status: **slices 1 and 3 to 7 built and tested on the computer; first hardware
-test running (2027-01-01).** One bypass state for the whole pedal is decided and
-being built. Builds on `HARNESS_CONCEPT.md`
+test running (2027-01-01).** Builds on `HARNESS_CONCEPT.md`
 (footswitches, presets, LEDs) and `ARCHITECTURE.md` (Module interface).
 
 **Goal:** one firmware with all six modules. The player picks which module sits
@@ -97,6 +96,9 @@ for permission a second time on the first update.
 | Vestige | chronotron3 | tap | one tuning |
 
 - FS2 = bypass everywhere. Bordun, Schism and Armitage get it from the shell.
+  One state for the whole pedal: the shell passes it to the module on a slot
+  change (`Module::SetBypass`). The pedal starts on, so Vestige does too. Vestige
+  entered in bypass fades its loops out and deletes them, unless they are kept.
 - FS1 on Bordun and Schism does nothing in the first version. Scenes
   (`HARNESS_CONCEPT.md`) come later as one harness feature, not per module.
 - No tuning changes. Every module must render bit-identically to its source
@@ -263,6 +265,10 @@ decides whether the rest makes sense:
 1. `task flash-unified-a`, then `task flash-unified-b`, each with `task log`:
    every module on SW3, `cpu_max` below 1000 and `stack_free` well above 0.
    Sound as before?
+   **A done 2027-01-01** (`84898f5`, builder: "looks good"), peaks of 1000:
+   Vestige 554, Sprawl 497, Armitage 328; `stack_free` 14052 of 19792. Not known
+   whether Vestige was at its heaviest (two loops + rhythm). B also covers the
+   shared bypass, which A did not have yet.
 2. `task flash-unified`: starts with Bordun / Sprawl / Schism, footswitch presets,
    sounds still there after switching off. ChronoTron3's presets taken over?
 3. Listen while a sound is saved (3 s after the last change): any click or gap?

@@ -558,6 +558,7 @@ class Vestige : public Module {
   // Off (FS2) = bypassed: the shell lifts the dry to unity (hard rule G1) while
   // the loops' fade-out tail still plays on the wet.
   bool Bypassed() const override { return !engaged_; }
+  void SetBypass(bool b) override { SetEngaged(!b); }   // as an FS2 tap
 
   // -------------------------------------------------------------------------
   // Audio-rate. Recording writes, grain scheduler, grain sum, texture.

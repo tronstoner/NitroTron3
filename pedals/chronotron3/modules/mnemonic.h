@@ -734,6 +734,9 @@ class Mnemonic : public Module {
   // In bypass the shell must leave the CLEAN signal fully untouched (K6 must not
   // attenuate the dry). Only the wet trail rings out; the dry is never processed.
   bool Bypassed() const override { return bypassed_; }
+  void SetBypass(bool b) override {                  // as an FS2 tap (cancels a panic)
+    if (b != bypassed_) { bypassed_ = b; panic_active_ = false; }
+  }
 
   // K3 pre-effect ("a pedal in front", dry + send): click-free on/off — a
   // kind change ramps the old effect out first, then the new one in.

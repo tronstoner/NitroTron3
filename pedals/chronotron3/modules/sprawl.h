@@ -399,6 +399,9 @@ class Sprawl : public Module {
 
   bool OwnsOutput() const override { return false; }   // shell applies K6
   bool Bypassed() const override { return bypassed_; }
+  void SetBypass(bool b) override {                  // as an FS2 tap (cancels a panic)
+    if (b != bypassed_) { bypassed_ = b; panic_active_ = false; }
+  }
 
  private:
   float detect_ = 1.f;   // SetDetect

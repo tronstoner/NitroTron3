@@ -3,8 +3,7 @@
 Status: **concept agreed 2026-12-16.** The preset part was tried first on
 ChronoTron3. The unified pedal (`UNIFIED_PEDAL_PLAN.md`) now has presets, the
 module choice and the NitroTron3 modules; tested on the computer, first hardware
-test running. One bypass state for the whole pedal is being built. Scenes are
-not built.
+test running. Scenes are not built.
 
 One harness for every module, replacing the separate NitroTron3 (banks and
 presets) and ChronoTron3 (tap tempo) ones. Goal: simple enough to use on stage

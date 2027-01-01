@@ -289,7 +289,7 @@ a pattern.
 | CONTROL | FUNCTION |
 |---|---|
 | **Footswitch 1** | **Tap three times or more:** Sets the time. Two intervals in a row must be about equal. Turning Knob 2 cancels the tapped time. |
-| **Footswitch 2** | **Tap:** On / off. Off fades the loops out with the time set with Knob 5 and then deletes them.<br/>**Hold, 0.7 s:** Keeps the loops. Nothing new is recorded, and the loops stay when the effect is switched off. Hold again to end it. |
+| **Footswitch 2** | **Tap:** On / off. Off fades the loops out with the time set with Knob 5 and then deletes them.<br/>**Hold, 0.7 s:** Keeps the loops. Nothing new is recorded, and the loops stay when the effect is switched off. Hold again to end it.<br/>Selecting VESTIGE with Switch 3 while the pedal is off also deletes loops that are not kept. |
 | **LED 1** | Flashes in time. Knob 2 at an end stop: on, with short gaps in time. |
 | **LED 2** | On: effect on. Off: effect off. Recording: flickers. Loops kept: blinks, slower when the effect is off. |
 
@@ -303,7 +303,8 @@ Every module has its current sound and two presets. The current sound is stored
 automatically, presets are saved by hand. A preset contains all knobs, Switch 1, Switch
 2, and the tapped tempo. Recorded loops, frozen sounds, and bypass are not stored.
 
-The pedal always starts with the current sound.
+The pedal always starts with the current sound, switched on. On / off applies to the
+whole pedal: it stays the same when Switch 3 selects another module.
 
 ## Preset mode
 
