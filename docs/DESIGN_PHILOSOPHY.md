@@ -218,6 +218,10 @@ Locked in 2027-01-01, from the retrospective on the unified pedal and editor.
   Ray Gun Youth ...). When facts change, adjust those texts, don't replace them,
   and tell him what changed. The same goes for the look: no art or copy
   direction outside the established one.
+- **His texts are never cut, shortened or swapped (2027-01-01):** the README overview
+  (modules, signal-chain philosophy) and the manual's introduction are two texts of
+  their own. "Shorter" or "less detail" never means them. Only wrong facts are changed,
+  and every changed sentence is shown to him.
 - **Fix the class, not the instance.** A complaint about one label, value or
   sentence covers all of its kind.
 - **Contradicting documents:** name the contradiction and resolve it with him;
