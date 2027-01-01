@@ -1,0 +1,52 @@
+/* The look of the editor (app/src/app.css) in print. */
+@page {
+  size: A4; margin: 13mm 15mm 15mm;
+  @bottom-left { content: "NitroTron3 — User Manual"; font: 8pt Arial, Helvetica, sans-serif; }
+  @bottom-right { content: counter(page); font: 8pt Arial, Helvetica, sans-serif; }
+}
+html { font: 10pt/1.45 Arial, Helvetica, sans-serif; color: #161616; }
+body { margin: 0; }
+h1, h2, h3 { font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif; font-weight: 400; break-after: avoid; }
+h1 { font-size: 25pt; line-height: 1.05; margin: 0 0 4mm; }
+h2 { font-size: 15pt; letter-spacing: 0.3px; margin: 7mm 0 2mm; }
+header h1 { font-size: 40pt; text-transform: uppercase; text-shadow: none; margin: 0; }
+header .subtitle { margin: 0 0 4mm; }
+hr { border: 0; margin: 0; height: 0; break-after: page; }
+p, ul, ol { margin: 0 0 3mm; }
+ul, ol { padding-left: 5mm; }
+a { color: inherit; }
+em { font-style: normal; font-weight: 700; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 5mm; font-size: 9pt; line-height: 1.35; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { background: #161616; color: #fff; text-align: left; font-weight: 700; font-size: 8pt; padding: 1.2mm 2mm; }
+td { vertical-align: top; padding: 1.4mm 2mm; border-bottom: 0.5pt solid #ddd; }
+td:first-child { width: 25%; }
+td:first-child strong { font: 400 11.5pt/1.15 Impact, Haettenschweiler, sans-serif; letter-spacing: 0.2px; }
+.ctl-id { color: #555; font-size: 8.5pt; }
+.pos { background: #161616; color: #fff; padding: 0 1.2mm; }
+.block { display: block; margin-bottom: 0.8mm; }
+.line { display: block; padding-left: 12mm; text-indent: -12mm; margin-bottom: 0.4mm; }
+.line + .block { margin-top: 2mm; }
+.side { display: inline-block; width: 12mm; text-indent: 0; color: #555; }
+img.ctl-icon { width: 5.6mm; height: 5.6mm; vertical-align: -1.6mm; }
+img.icon-legend { width: 6mm; height: 6mm; }
+figure { margin: 0; }
+figcaption { display: none; }
+h1 img.band { width: 100%; display: block; }
+img.pedal-layout { display: block; width: 62mm; margin: 2mm auto 3mm; }
+img.screen { display: block; width: 100%; border: 0.75pt solid #161616; margin: 2mm 0 4mm; }
+img.time { display: block; width: 115mm; margin: 2mm 0 4mm; }
+.cover { text-align: center; width: 125mm; margin: 3mm auto 5mm; }
+.cover img { width: 32mm; margin: 0 4mm 3mm; }
+table.divisions th { background: none; color: inherit; border-bottom: 0.5pt solid #ddd; white-space: nowrap; font-size: 9.3pt; }
+table.divisions td, table.divisions td:first-child { width: auto; text-align: center; white-space: nowrap; padding: 2mm 1mm; }
+h2 + p:has(+ figure), h2 + p { break-after: avoid; }
+p + h1 { margin-top: 10mm; }
+/* Short tables stay in one piece: symbols, footswitches and LEDs. */
+h2[id^="reading"] ~ table:has(.icon-legend), h2[id^="footswitches"] + table { break-inside: avoid; }
+table:has(.icon-legend) { margin-bottom: 2mm; }
+table:has(.icon-legend) td { padding-top: 0.4mm; padding-bottom: 0.4mm; vertical-align: middle; }
+h2[id^="hardware"], h2[id^="stored"], h2[id^="reading"] { margin-top: 5mm; }
+/* Vestige: the time scale stays on one page with its explanation. */
+h2#time { break-before: page; }

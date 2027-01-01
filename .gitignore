@@ -3,3 +3,24 @@ build/
 .DS_Store
 .claude/*
 !.claude/skills
+
+# serial-diag captures (tools/diag/capture.sh writes into the cwd)
+sprawl-*.log
+vestige-*.log
+demos/
+
+# devtool live-constant changes (tools/devtool, docs/DEV_INTERFACE.md)
+tune/
+
+# serial logs (task log / devtool) and local research material
+log/
+research/
+
+# Python bytecode caches
+__pycache__/
+*.pyc
+
+# The editor (app/): built into docs/editor by the Pages workflow
+node_modules/
+docs/editor/
+build-host/

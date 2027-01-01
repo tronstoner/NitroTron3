@@ -27,6 +27,136 @@ tasks:
       - make INSTRUMENT=guitar
       - make INSTRUMENT=guitar program-dfu
 
+  build-chronotron3:
+    desc: Build the ChronoTron3 bundle
+    cmds:
+      - make PEDAL=chronotron3
+
+  flash-chronotron3:
+    desc: Build + flash the ChronoTron3 bundle via DFU
+    cmds:
+      - make PEDAL=chronotron3
+      - make PEDAL=chronotron3 program-dfu
+
+  editor:
+    desc: 'Build the browser editor and show it at http://127.0.0.1:8791/editor.html (virtual pedal: the real firmware running on this computer)'
+    dir: app
+    cmds:
+      - deno task build
+      - deno task serve
+
+  editor-test:
+    desc: All tests of the browser editor (values against the module code, rules, types, operated in Chrome)
+    cmds:
+      - tools/app-facts.sh --check
+      - cd app && deno task test && deno task manual --check && deno task check && deno task build && deno task browser
+
+  flash-unified:
+    desc: Build + flash the unified pedal as it will ship (modules and bass / guitar stored on the pedal, set in the editor)
+    cmds:
+      - make PEDAL=unified
+      - make PEDAL=unified program-dfu
+
+  flash-unified-a:
+    desc: Build + flash the unified pedal, fit proof A (SW3 = Vestige / Armitage / Sprawl); read with `task log`
+    cmds:
+      - make PEDAL=unified PROBE=1 SLOTS=vestige,armitage,sprawl
+      - make PEDAL=unified PROBE=1 SLOTS=vestige,armitage,sprawl program-dfu
+
+  flash-unified-b:
+    desc: Build + flash the unified pedal, fit proof B (SW3 = Bordun / Schism / Mnemonic); read with `task log`
+    cmds:
+      - make PEDAL=unified PROBE=1 SLOTS=bordun,schism,mnemonic
+      - make PEDAL=unified PROBE=1 SLOTS=bordun,schism,mnemonic program-dfu
+
+  build-nitrolab:
+    desc: Build the NitroLab test-bench bundle
+    cmds:
+      - make PEDAL=nitrolab
+
+  flash-nitrolab:
+    desc: Build + flash the NitroLab test-bench bundle via DFU
+    cmds:
+      - make PEDAL=nitrolab
+      - make PEDAL=nitrolab program-dfu
+
+  flash-nitrolab-diag:
+    desc: Build + flash the NitroLab DIAG firmware via DFU (serial log; capture with NAME=nitrolab tools/diag/capture.sh)
+    cmds:
+      # DIAG=1 on EVERY make call, or the profile stamp wipes build/ and flashes a rebuild without DIAG
+      - make PEDAL=nitrolab DIAG=1
+      - make PEDAL=nitrolab DIAG=1 program-dfu
+
+  # *-debug: DIAG firmware that answers `?` with its BUILD line; read it with
+  # `task log`. DIAG=1 on EVERY make call (see flash-nitrolab-diag).
+  flash-nitrolab-debug:
+    desc: Build + flash the NitroLab DIAG firmware via DFU (read with `task log`)
+    cmds:
+      - make PEDAL=nitrolab DIAG=1
+      - make PEDAL=nitrolab DIAG=1 program-dfu
+
+  flash-chronotron3-debug:
+    desc: Build + flash the ChronoTron3 DIAG firmware via DFU (read with `task log`)
+    cmds:
+      - make PEDAL=chronotron3 DIAG=1
+      - make PEDAL=chronotron3 DIAG=1 program-dfu
+
+  log:
+    desc: Live serial logger for every pedal (auto-reconnect, / filter, p pause, q quit; files in log/)
+    cmds:
+      - python3 tools/diag/log.py
+    interactive: true
+
+  dev:
+    desc: Dev interface (tools/devtool) - serial log + flash button in the browser; prints its URL. Holds the serial port (no `task log` at the same time)
+    cmds:
+      - python3 tools/devtool/devtool.py
+
+  # NitroTron3m (prototype: NitroTron3 on the Module system). INSTRUMENT and
+  # NT3M_SLOT_B go on EVERY make call, or the profile stamp wipes build/ and the
+  # flash step rebuilds another profile. Guitar: `task flash-nitrotron3m INSTRUMENT=guitar`.
+  build-nitrotron3m:
+    desc: Build NitroTron3m (slot B = explorer; SLOT=sprawl for Mode B; INSTRUMENT=bass|guitar, default bass)
+    vars:
+      INSTRUMENT: '{{.INSTRUMENT | default "bass"}}'
+      SLOT: '{{.SLOT | default "explorer"}}'
+    cmds:
+      - make PEDAL=nitrotron3m NT3M_SLOT_B={{.SLOT}} INSTRUMENT={{.INSTRUMENT}}
+
+  flash-nitrotron3m:
+    desc: Build + flash NitroTron3m (slot B = explorer; SLOT=sprawl for Mode B) via DFU (INSTRUMENT=bass|guitar, default bass)
+    vars:
+      INSTRUMENT: '{{.INSTRUMENT | default "bass"}}'
+      SLOT: '{{.SLOT | default "explorer"}}'
+    cmds:
+      - make PEDAL=nitrotron3m NT3M_SLOT_B={{.SLOT}} INSTRUMENT={{.INSTRUMENT}}
+      - make PEDAL=nitrotron3m NT3M_SLOT_B={{.SLOT}} INSTRUMENT={{.INSTRUMENT}} program-dfu
+
+  flash-nitrotron3m-debug:
+    desc: Build + flash the NitroTron3m DIAG firmware (slot B = explorer; SLOT=sprawl for Mode B) via DFU (read with `task log`; INSTRUMENT=bass|guitar)
+    vars:
+      INSTRUMENT: '{{.INSTRUMENT | default "bass"}}'
+      SLOT: '{{.SLOT | default "explorer"}}'
+    cmds:
+      - make PEDAL=nitrotron3m NT3M_SLOT_B={{.SLOT}} INSTRUMENT={{.INSTRUMENT}} DIAG=1
+      - make PEDAL=nitrotron3m NT3M_SLOT_B={{.SLOT}} INSTRUMENT={{.INSTRUMENT}} DIAG=1 program-dfu
+
+  flash-nitrotron3m-armitage:
+    desc: Build + flash NitroTron3m with armitage in slot B via DFU (INSTRUMENT=bass|guitar, default bass)
+    vars:
+      INSTRUMENT: '{{.INSTRUMENT | default "bass"}}'
+    cmds:
+      - make PEDAL=nitrotron3m NT3M_SLOT_B=armitage INSTRUMENT={{.INSTRUMENT}}
+      - make PEDAL=nitrotron3m NT3M_SLOT_B=armitage INSTRUMENT={{.INSTRUMENT}} program-dfu
+
+  flash-nitrotron3m-explorer:
+    desc: Build + flash NitroTron3m with explorer in slot B via DFU (INSTRUMENT=bass|guitar, default bass)
+    vars:
+      INSTRUMENT: '{{.INSTRUMENT | default "bass"}}'
+    cmds:
+      - make PEDAL=nitrotron3m NT3M_SLOT_B=explorer INSTRUMENT={{.INSTRUMENT}}
+      - make PEDAL=nitrotron3m NT3M_SLOT_B=explorer INSTRUMENT={{.INSTRUMENT}} program-dfu
+
   clean:
     desc: Remove build output
     cmds:

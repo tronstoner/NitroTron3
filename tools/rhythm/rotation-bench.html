@@ -1,0 +1,586 @@
+<title>Vestige Rotation Bench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;600;800&family=Chivo+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#f1f2ee; --panel:#fbfbf8; --ink:#1b1f1d; --muted:#646c67; --line:#d6dad3;
+  --plain:#e4e7e1; --stut:#c27507; --stut-ink:#fff; --rest:#2e3945; --dec:#0f8a7e; --accent:#2a4fa0; --accent-ink:#fff;
+  --great:#1d7d3c; --good:#5d9b2f; --ok:#9a8f2c; --weird:#8a4fb0; --bad:#b8352a;
+  --play:#2a4fa0;
+  --sans:"Chivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Chivo Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#121513; --panel:#1a1e1c; --ink:#e5e8e3; --muted:#8e9791; --line:#2b312e;
+    --plain:#242a27; --stut:#efa232; --stut-ink:#1b1206; --rest:#6f8296; --dec:#35c3b3; --accent:#7f9cf0; --accent-ink:#0d1324;
+    --great:#4cc26f; --good:#93c95b; --ok:#cfc25a; --weird:#b98ad8; --bad:#ef6a5c; --play:#7f9cf0;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#121513; --panel:#1a1e1c; --ink:#e5e8e3; --muted:#8e9791; --line:#2b312e;
+  --plain:#242a27; --stut:#efa232; --stut-ink:#1b1206; --rest:#6f8296; --dec:#35c3b3; --accent:#7f9cf0; --accent-ink:#0d1324;
+  --great:#4cc26f; --good:#93c95b; --ok:#cfc25a; --weird:#b98ad8; --bad:#ef6a5c; --play:#7f9cf0;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45;padding:16px 16px 40px}
+h1{font-size:20px;font-weight:800;margin:0;letter-spacing:.01em;text-wrap:balance}
+h2{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 8px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+.top p{margin:0;color:var(--muted);max-width:70ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px}
+.transport{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.field{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+.field input[type=number]{width:64px}
+input,select,button,textarea{font:inherit;color:var(--ink)}
+input[type=number],select,textarea,input[type=text]{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:4px 6px}
+input[type=range]{width:90px;accent-color:var(--accent)}
+button{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button.primary{background:var(--play);border-color:var(--play);color:var(--accent-ink);font-weight:600;min-width:88px}
+.grid2{display:grid;grid-template-columns:260px 1fr;gap:14px;align-items:start}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+.vlist{display:flex;flex-direction:column;gap:2px;max-height:560px;overflow:auto}
+.vrow{display:grid;grid-template-columns:62px 1fr auto;gap:6px;align-items:center;text-align:left;padding:5px 8px;border-radius:4px;border:1px solid transparent;background:none;font-family:var(--mono);font-size:12.5px}
+.vrow:hover{border-color:var(--line)}
+.vrow.sel{background:var(--accent);color:var(--accent-ink)}
+.vrow .cnt{font-size:11px;opacity:.75}
+.vrow .tp{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;opacity:.8}
+.side-h{font-family:var(--sans);font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:8px 8px 2px}
+.main{display:flex;flex-direction:column;gap:14px}
+.vhead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.vhead .name{font-size:22px;font-weight:800;font-family:var(--mono)}
+.vhead .meta{color:var(--muted);font-family:var(--mono);font-size:13px}
+.rots{display:flex;flex-wrap:wrap;gap:6px}
+.rot{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:6px 8px;font-family:var(--mono);font-size:12px;position:relative}
+.rot.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.rot .mini{display:flex;gap:1px}
+.rot .mini i{display:block;width:6px;height:10px;background:var(--plain);border-radius:1px}
+.rot .mini i.s{background:var(--stut)} .rot .mini i.r{background:var(--rest)}
+.rot .dot{position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:50%}
+.rot .odd{font-size:10px;color:var(--muted)}
+.rot .aud{font-size:10px;color:var(--muted)}
+.rot.ped .aud{color:var(--great);font-weight:600}
+.custom{font-family:var(--mono);font-size:11px;color:var(--bad);font-weight:600}
+.pat{overflow:auto;max-height:360px;border:1px solid var(--line);border-radius:4px;padding:6px;background:var(--bg)}
+.bar{display:grid;grid-template-columns:52px repeat(var(--g,8),minmax(18px,1fr));gap:2px;margin-bottom:2px;align-items:center}
+.bar .bn{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.c{height:22px;border-radius:2px;background:var(--plain);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.c.one{box-shadow:inset 3px 0 0 var(--ink)}
+.c.s{background:var(--stut);color:var(--stut-ink)}
+.c.r{background:transparent;box-shadow:inset 0 0 0 2px var(--rest);color:var(--rest)}
+.c.d{box-shadow:inset 0 -4px 0 var(--dec)}
+.c.dp{background:color-mix(in srgb,var(--dec) 35%,var(--plain));color:var(--ink)}
+.c.now{outline:2px solid var(--ink);outline-offset:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:12px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend b{display:inline-block;width:14px;height:12px;border-radius:2px;background:var(--plain)}
+.rate{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rate button{font-weight:600}
+.rate button[data-r] {border-left:4px solid var(--muted)}
+.rate button.cur{outline:2px solid var(--ink)}
+.note{flex:1 1 220px;min-width:0}
+.k{font-family:var(--mono);font-size:11px;color:var(--muted)}
+textarea#out{width:100%;min-height:150px;font-family:var(--mono);font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint{color:var(--muted);font-size:12.5px;margin:0}
+.flag{font-family:var(--mono);font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <h1>Vestige Rotation Bench</h1>
+    <p>K3 mode 1, engine 0 as in the pedal (12 : 8 CCW, 15 : 10 CW) on the pedal's own step grid: the loop pass is cut into G steps of about 125 ms (G = 2<sup>k</sup> or 3·2<sup>k</sup>), half time doubles the step. The loop is one bass note. Base pattern only: no extra stutter, no hit variation, no ratchets. Stutters always start on the 1 (the loop start).</p>
+  </div>
+
+  <div class="panel transport">
+    <button class="primary" id="play">Play</button>
+    <button id="restart" title="Start the loop again from its 1 (applies at the next loop start)">Restart on 1</button>
+    <label class="field">Loop <input type="range" id="loopsec" min="0.8" max="3" step="0.01" value="1.4" style="width:130px"> <span class="flag" id="loopval"></span></label>
+    <label class="field">Note <select id="note0"><option value="41.2">E1</option><option value="55" selected>A1</option><option value="82.41">E2</option><option value="110">A2</option></select></label>
+    <label class="field">Source <select id="src"><option value="note">One note</option><option value="file">Loaded file</option></select></label>
+    <label class="field">File <input type="file" id="file" accept="audio/*"></label>
+    <label class="field">Pulse <select id="pulse"><option value="1">loop start</option><option value="4" selected>loop quarters</option><option value="step">every step</option></select></label>
+    <label class="field">Pulse level <input type="range" id="click" min="0" max="1" step="0.01" value="0.35"></label>
+    <label class="field">Wet <input type="range" id="wet" min="0" max="1" step="0.01" value="0.9"></label>
+    <label class="field">Dry loop <input type="range" id="dry" min="0" max="1" step="0.01" value="0"></label>
+    <label class="field"><input type="checkbox" id="decon" checked> Decimator</label>
+    <span class="flag" id="status">stopped</span>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h2>Rhythms (as the pedal numbers them)</h2>
+      <div class="vlist" id="vlist"></div>
+    </div>
+
+    <div class="main">
+      <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+        <div class="vhead">
+          <span class="name" id="vname">CCW#1</span>
+          <span class="meta" id="vmeta"></span>
+        </div>
+        <div>
+          <h2>Stutter rotation (on the 1) <span class="k">↑ ↓</span></h2>
+          <div class="rots" id="srots"></div>
+        </div>
+        <div>
+          <div class="row" style="margin-bottom:8px">
+            <h2 style="margin:0">Rest voice</h2>
+            <label class="field">base n <select id="rn"></select></label>
+            <label class="field">hits k <select id="rk"></select></label>
+            <button id="rreset">Pedal values</button>
+            <span class="custom" id="rcustom" hidden>custom, not on the pedal</span>
+          </div>
+          <h2>Rest rotation <span class="k">← →</span> <span class="k">· green "aud" = the pedal may pick it (≥ half the rests audible, even first)</span></h2>
+          <div class="rots" id="rrots"></div>
+        </div>
+        <div class="row" id="decrow">
+          <h2 style="margin:0">Decimator rotation</h2>
+          <select id="dr"></select>
+          <span class="hint">off-beat 8ths, factor by slot (8 / 6 / 4 / 3 kHz)</span>
+        </div>
+        <div class="pat" id="pat"></div>
+        <div class="legend">
+          <span><b style="background:var(--stut)"></b>s stutter (replays the step before)</span>
+          <span><b style="background:transparent;box-shadow:inset 0 0 0 2px var(--rest)"></b>_ rest</span>
+          <span><b style="box-shadow:inset 0 -4px 0 var(--dec)"></b>D decimate on a stutter</span>
+          <span><b style="background:color-mix(in srgb,var(--dec) 35%,var(--plain))"></b>d decimate on a plain step</span>
+          <span><b></b>- plain</span>
+        </div>
+      </div>
+
+      <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+        <h2>Rate this combination <span class="k">keys 1–5</span></h2>
+        <div class="rate" id="rate">
+          <button data-r="great" style="border-left-color:var(--great)">1 great</button>
+          <button data-r="good" style="border-left-color:var(--good)">2 good</button>
+          <button data-r="ok" style="border-left-color:var(--ok)">3 ok</button>
+          <button data-r="weird" style="border-left-color:var(--weird)">4 weird</button>
+          <button data-r="bad" style="border-left-color:var(--bad)">5 bad</button>
+          <button id="clear">clear</button>
+          <input type="text" id="note" class="note" placeholder="note (optional), saved with the rating">
+        </div>
+        <p class="hint">Space = play / stop · [ ] = previous / next rhythm. A rating saves in this browser; copy the list below into the chat.</p>
+      </div>
+
+      <div class="panel" style="display:flex;flex-direction:column;gap:8px">
+        <div class="row" style="justify-content:space-between">
+          <h2 style="margin:0">Ratings (<span id="nrat">0</span>)</h2>
+          <div class="row"><button id="copy">Copy list</button><button id="wipe">Clear all…</button><span class="flag" id="copymsg"></span></div>
+        </div>
+        <textarea id="out" readonly></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+// ---- the pedal's engine 0 (vestige.h / vestige_constants.h, 2026-10-02) ----
+const SIDES = {
+  CCW: { Ns: 12, ks: [2, 7], Nr: 8,  kr: [1, 3] },
+  CW:  { Ns: 15, ks: [2, 8], Nr: 10, kr: [1, 4] },
+};
+const KD = [1, 6], D_SLOTS = 8, DECIM = [6, 8, 12, 16], HALF_U = 0.25, LIST_STEPS = 4096;
+const f = Math.fround;
+const kOf = (mn, mx, u) => Math.floor(f(f(f(mn) + f(f(mx - mn) * f(u))) + 0.5));   // (int)(min + (max-min)*u + 0.5f)
+const hit = (i, k, n, rot) => k > 0 && n > 0 && ((((i + rot) % n) * k) % n) < k;
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const lcm = (a, b) => a / gcd(a, b) * b;
+const pat = (k, n, rot) => { let s = ""; for (let i = 0; i < n; i++) s += hit(i, k, n, rot) ? "x" : "."; return s; };
+
+// The pedal's step grid: G = 2^k or 3 x 2^k steps per pass (<= 64), the step
+// closest in ratio to 125 ms (x (pass / 2 s)^0.5 past a 2 s pass; half time x2);
+// a tie keeps the finer grid.
+function stepsG(passSec, half) {
+  const want = 0.125 * (passSec > 2 ? Math.sqrt(passSec / 2) : 1) * (half ? 2 : 1);
+  let G = 1, best = 1e30;
+  for (const base of [1, 3]) for (let g = base; g <= 64; g *= 2) {
+    const r = passSec / g / want, d = r > 1 ? r : 1 / r, tie = Math.abs(d - best) <= best * 1e-6;
+    if ((d < best && !tie) || (tie && g > G)) { best = d; G = g; }
+  }
+  return G;
+}
+const loopSec = () => (document.getElementById("src").value === "file" && fileBuf) ? fileBuf.duration : +document.getElementById("loopsec").value;
+let fileBuf = null;
+
+// The numbered list per side, the same sampling as the pedal's DIAG list.
+const variants = [];
+for (const side of ["CCW", "CW"]) {
+  const S = SIDES[side]; let num = 0, last = null;
+  for (let i = 1; i <= LIST_STEPS; i++) {
+    const u = i / LIST_STEPS;
+    const half = u < HALF_U;
+    const ks = kOf(S.ks[0], S.ks[1], u), kd = kOf(KD[0], KD[1], u);
+    const kr = (side === "CCW" && half) ? Math.max(2, kOf(S.kr[0], S.kr[1], u)) : kOf(S.kr[0], S.kr[1], u);   // CCW half time: rests >= E(2,8)
+    if (last && last.ks === ks && last.kr === kr && last.kd === kd && last.half === half) { last.u1 = u; continue; }
+    last = { side, num: ++num, ks, kr, kd, half, Ns: S.Ns, Nr: S.Nr, u0: (i - 1) / LIST_STEPS, u1: u };
+    variants.push(last);
+  }
+}
+// Distinct rotations: stutters only those with a hit on step 0 (the 1).
+function rotSet(k, n, on1) {
+  const seen = new Set(), out = [];
+  for (let r = 0; r < n; r++) {
+    const p = pat(k, n, r);
+    if (on1 && p[0] !== "x") continue;
+    if (seen.has(p)) continue;
+    seen.add(p); out.push({ r, p });
+  }
+  return out;
+}
+
+// ---- state ------------------------------------------------------------
+const st = { vi: 0, srot: 0, rrot: 0, dr: 0, decOn: true, rn: null, rk: null };   // rn / rk: rest voice override (null = the pedal's)
+let ratings = {};
+try { ratings = JSON.parse(localStorage.getItem("vrb.ratings") || "{}") || {}; } catch (e) { ratings = {}; }
+const saveRatings = () => { try { localStorage.setItem("vrb.ratings", JSON.stringify(ratings)); } catch (e) {} };
+// The selected rhythm, with the rest voice overridden (st.rn / st.rk) when set.
+const V = () => {
+  const b = variants[st.vi];
+  if (!st.rn) return b;
+  return Object.assign({}, b, { Nr: st.rn, kr: Math.min(st.rk, st.rn), custom: true });
+};
+const keyOf = (v, s, r, dOn, dr) => `${v.side}#${v.num}${v.custom ? `|R${v.kr}/${v.Nr}` : ""}|s${s}|r${r}|${dOn ? "d" + dr : "nodec"}`;
+// The pedal's AUDIBLE RESTS rule (vestige.h RhyRestRot): per rest rotation, its
+// audible rests over lcm(Ns, Nr); candidates = even rotations with >= half
+// audible; else any with >= half; else the most audible (even first).
+function restAudit(v, srot) {
+  const L = lcm(v.Ns, v.Nr), aud = [];
+  let tot = 0;
+  for (let x = 0; x < v.Nr; x++) {
+    let n = 0, a = 0;
+    for (let t = 0; t < L; t++) if (hit(t % v.Nr, v.kr, v.Nr, x)) { n++; if (!hit(t % v.Ns, v.ks, v.Ns, srot)) a++; }
+    aud.push(a); tot = n;
+  }
+  const best = Math.max(...aud), all = [...aud.keys()];
+  let cand = all.filter(x => x % 2 === 0 && 2 * aud[x] >= tot && aud[x] > 0);
+  if (!cand.length) cand = all.filter(x => 2 * aud[x] >= tot && aud[x] > 0);
+  if (!cand.length) cand = all.filter(x => x % 2 === 0 && aud[x] === best && best > 0);
+  if (!cand.length) cand = all.filter(x => aud[x] === best);
+  return { aud, tot, cand: new Set(cand) };
+}
+const curKey = () => keyOf(V(), st.srot, st.rrot, st.decOn, st.dr);
+
+// The cell at running step t: 1 stutter, 2 rest, 0 plain (a stutter wins where both land).
+function cellAt(v, t, srot, rrot) {
+  if (hit(t % v.Ns, v.ks, v.Ns, srot)) return 1;
+  if (hit(t % v.Nr, v.kr, v.Nr, rrot)) return 2;
+  return 0;
+}
+// The decimate factor at t (0 = none): off-beat 8ths (t % 4 == 2), never on a rest.
+function decAt(v, t, c, dOn, dr) {
+  if (!dOn || t % 4 !== 2 || c === 2) return 0;
+  const q = Math.floor(t / 4) % D_SLOTS;
+  return hit(q, v.kd, D_SLOTS, dr) ? DECIM[(q + dr) % DECIM.length] : 0;
+}
+const glyph = (c, d) => c === 2 ? "_" : d ? (c === 1 ? "D" : "d") : (c === 1 ? "s" : "-");
+function bars3(v, s, r, dOn, dr) {
+  let o = "|";
+  for (let t = 0; t < 48; t++) { const c = cellAt(v, t, s, r); o += glyph(c, decAt(v, t, c, dOn, dr)); if (t % 16 === 15) o += "|"; }
+  return o;
+}
+
+// ---- UI -----------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const RCOL = { great: "var(--great)", good: "var(--good)", ok: "var(--ok)", weird: "var(--weird)", bad: "var(--bad)" };
+const pct = x => Math.round(x * 100);
+
+function renderList() {
+  const el = $("vlist"); el.innerHTML = ""; let side = null;
+  variants.forEach((v, i) => {
+    if (v.side !== side) { side = v.side; const h = document.createElement("div"); h.className = "side-h"; h.textContent = side === "CCW" ? "CCW · traditional 12 : 8" : "CW · odd 15 : 10"; el.appendChild(h); }
+    const n = Object.keys(ratings).filter(k => k.startsWith(`${v.side}#${v.num}|`)).length;
+    const b = document.createElement("button");
+    b.className = "vrow" + (i === st.vi ? " sel" : "");
+    b.innerHTML = `<span>${v.side}#${v.num}</span><span>E(${v.ks},${v.Ns}) E(${v.kr},${v.Nr}) <span class="tp">${v.half ? "half" : ""}</span></span><span class="cnt">${n ? n + "★" : ""}</span>`;
+    b.onclick = () => selectVariant(i);
+    el.appendChild(b);
+  });
+}
+function selectVariant(i) {
+  st.vi = (i + variants.length) % variants.length;
+  st.rn = null; st.rk = null;
+  const v = V();
+  st.srot = rotSet(v.ks, v.Ns, true)[0].r;
+  st.rrot = rotSet(v.kr, v.Nr, false)[0].r;
+  if (playing) pendingRestart = true;   // a new rhythm starts on the 1 of the next loop
+  renderAll();
+}
+function renderRots() {
+  const v = V();
+  const mk = (box, list, cur, cls, onPick, isRest) => {
+    box.innerHTML = "";
+    list.forEach(({ r, p }) => {
+      const b = document.createElement("button");
+      b.className = "rot" + (r === cur ? " sel" : "");
+      const mini = [...p].map(ch => `<i class="${ch === "x" ? cls : ""}"></i>`).join("");
+      let dot = "", audTxt = "";
+      if (isRest) {
+        const rt = ratings[keyOf(v, st.srot, r, st.decOn, st.dr)];
+        if (rt) dot = `<span class="dot" style="background:${RCOL[rt.rating]}"></span>`;
+        const au = restAudit(v, st.srot);
+        audTxt = `<span class="aud">aud ${au.aud[r]}/${au.tot}</span>`;
+        if (au.cand.has(r)) b.classList.add("ped");
+      }
+      b.innerHTML = `${dot}<span>r${r}${r % 2 ? ' <span class="odd">odd</span>' : ""}</span><span class="mini">${mini}</span>${audTxt}`;
+      b.onclick = () => onPick(r);
+      box.appendChild(b);
+    });
+  };
+  mk($("srots"), rotSet(v.ks, v.Ns, true), st.srot, "s", r => { st.srot = r; renderAll(); }, false);
+  mk($("rrots"), rotSet(v.kr, v.Nr, false), st.rrot, "r", r => { st.rrot = r; renderAll(); }, true);
+}
+let cellEls = [], patL = 48;
+function renderPattern() {
+  const v = V(), G = stepsG(loopSec(), v.half);
+  let L = lcm(lcm(lcm(v.Ns, v.Nr), G), st.decOn ? 4 * D_SLOTS : 1);
+  patL = L;
+  const box = $("pat"); box.innerHTML = ""; box.style.setProperty("--g", G); cellEls = [];
+  for (let b = 0; b < L / G; b++) {
+    const row = document.createElement("div"); row.className = "bar";
+    row.innerHTML = `<span class="bn">pass ${b + 1}</span>`;
+    for (let j = 0; j < G; j++) {
+      const t = b * G + j, c = cellAt(v, t, st.srot, st.rrot), d = decAt(v, t, c, st.decOn, st.dr);
+      const e = document.createElement("span");
+      e.className = "c" + (j === 0 ? " one" : "") + (c === 1 ? " s" : c === 2 ? " r" : "") + (d ? (c === 1 ? " d" : " dp") : "");
+      e.textContent = glyph(c, d);
+      row.appendChild(e); cellEls.push(e);
+    }
+    box.appendChild(row);
+  }
+}
+function renderRate() {
+  const r = ratings[curKey()];
+  document.querySelectorAll("#rate button[data-r]").forEach(b => b.classList.toggle("cur", !!r && r.rating === b.dataset.r));
+  $("note").value = r ? (r.note || "") : "";
+}
+function renderOut() {
+  const order = k => { const v = variants.find(x => k.startsWith(`${x.side}#${x.num}|`)); return v ? variants.indexOf(v) : 999; };   // (custom keys: "#n|R..")
+  const keys = Object.keys(ratings).sort((a, b) => order(a) - order(b) || ratings[a].srot - ratings[b].srot || ratings[a].rrot - ratings[b].rrot);
+  $("out").value = keys.map(k => {
+    const x = ratings[k];
+    return `${x.side}#${x.num} ${x.half ? "half" : "1x"} loop ${x.loop}s G${x.G} | S E(${x.ks},${x.Ns}) r${x.srot} | R E(${x.kr},${x.Nr})${x.custom ? " CUSTOM" : ""} r${x.rrot} | ${x.decOn ? `dec kd${x.kd} dr${x.dr}` : "no dec"} | ${x.rating}${x.note ? " | " + x.note : ""} | ${x.bars}`;
+  }).join("\n");
+  $("nrat").textContent = keys.length;
+}
+function renderHead() {
+  const v = V();
+  $("vname").textContent = `${v.side}#${v.num}`;
+  const G = stepsG(loopSec(), v.half);
+  $("vmeta").textContent = `stutters E(${v.ks},${v.Ns}) · rests E(${v.kr},${v.Nr}) · decimates E(${v.kd},8) · ${v.half ? "half time" : "1x"} · loop ${loopSec().toFixed(2)} s = ${G} steps of ${Math.round(loopSec() / G * 1000)} ms · ${pct(v.u0)}–${pct(v.u1)} % of the ${v.side} half`;
+  const sel = $("dr"); if (!sel.options.length) for (let i = 0; i < D_SLOTS; i++) sel.add(new Option("dr" + i, i));
+  sel.value = st.dr; $("decrow").style.opacity = st.decOn ? 1 : .45;
+}
+function renderRestCtl() {
+  const v = V(), rn = $("rn"), rk = $("rk");
+  if (!rn.options.length) for (let n = 2; n <= 16; n++) rn.add(new Option(n, n));
+  rn.value = v.Nr;
+  rk.innerHTML = ""; for (let k = 1; k < v.Nr; k++) rk.add(new Option(k, k));
+  rk.value = v.kr;
+  $("rcustom").hidden = !v.custom;
+}
+function setRest(n, k) {
+  const b = variants[st.vi];
+  k = Math.max(1, Math.min(k, n - 1));
+  if (n === b.Nr && k === b.kr) { st.rn = st.rk = null; } else { st.rn = n; st.rk = k; }
+  const list = rotSet(V().kr, V().Nr, false);
+  if (!list.some(x => x.r === st.rrot)) st.rrot = list[0].r;
+  renderAll();
+}
+$("rn").onchange = e => setRest(+e.target.value, +$("rk").value || 1);
+$("rk").onchange = e => setRest(+$("rn").value, +e.target.value);
+$("rreset").onclick = () => setRest(variants[st.vi].Nr, variants[st.vi].kr);
+function renderAll() { renderList(); renderHead(); renderRestCtl(); renderRots(); renderPattern(); renderRate(); renderOut(); }
+
+function rate(r) {
+  const v = V(), k = curKey();
+  ratings[k] = { side: v.side, num: v.num, half: v.half, ks: v.ks, Ns: v.Ns, kr: v.kr, Nr: v.Nr, kd: v.kd, custom: !!v.custom,
+    srot: st.srot, rrot: st.rrot, decOn: st.decOn, dr: st.dr, rating: r, loop: loopSec().toFixed(2), G: stepsG(loopSec(), v.half), note: $("note").value.trim(), bars: bars3(v, st.srot, st.rrot, st.decOn, st.dr) };
+  saveRatings(); renderAll();
+}
+document.querySelectorAll("#rate button[data-r]").forEach(b => b.onclick = () => rate(b.dataset.r));
+$("clear").onclick = () => { delete ratings[curKey()]; saveRatings(); renderAll(); };
+$("note").addEventListener("change", () => { const r = ratings[curKey()]; if (r) { r.note = $("note").value.trim(); saveRatings(); renderOut(); } });
+$("copy").onclick = () => {
+  const txt = $("out").value;
+  const done = m => { $("copymsg").textContent = m; setTimeout(() => $("copymsg").textContent = "", 2500); };
+  navigator.clipboard.writeText(txt).then(() => done("Copied"), () => { $("out").select(); done("Selected: press Cmd/Ctrl+C"); });
+};
+let wipeArm = false;
+$("wipe").onclick = () => {
+  if (!wipeArm) { wipeArm = true; $("wipe").textContent = "Click again to clear all"; setTimeout(() => { wipeArm = false; $("wipe").textContent = "Clear all…"; }, 3000); return; }
+  ratings = {}; saveRatings(); wipeArm = false; $("wipe").textContent = "Clear all…"; renderAll();
+};
+$("dr").onchange = e => { st.dr = +e.target.value; renderAll(); };
+$("decon").onchange = e => { st.decOn = e.target.checked; renderAll(); };
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && e.target.type === "text") return;
+  if (e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
+  const v = V();
+  const step = (list, cur, d) => { const i = list.findIndex(x => x.r === cur); return list[(i + d + list.length) % list.length].r; };
+  if (e.key === " ") { e.preventDefault(); togglePlay(); }
+  else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); st.rrot = step(rotSet(v.kr, v.Nr, false), st.rrot, e.key === "ArrowRight" ? 1 : -1); renderAll(); }
+  else if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); st.srot = step(rotSet(v.ks, v.Ns, true), st.srot, e.key === "ArrowDown" ? 1 : -1); renderAll(); }
+  else if (e.key === "[") selectVariant(st.vi - 1);
+  else if (e.key === "]") selectVariant(st.vi + 1);
+  else if ("12345".includes(e.key) && e.key.length === 1) rate(["great", "good", "ok", "weird", "bad"][+e.key - 1]);
+});
+
+// ---- audio ----------------------------------------------------------------
+let ctx = null, wetG, dryG, clickG, master;
+let srcBuf = null, decBufs = {}, clickHi = null, clickLo = null;
+let playing = false, timer = null, pendingRestart = false;
+let t = 0, nextStep = 0, nextPass = 0, ringQ = [];
+const FADE = 0.002;
+
+function ensureCtx() {
+  if (ctx) return;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  master = ctx.createGain(); master.gain.value = 0.85; master.connect(ctx.destination);
+  makeBuses();
+}
+function makeBuses() {
+  wetG = ctx.createGain(); dryG = ctx.createGain(); clickG = ctx.createGain();
+  [wetG, dryG, clickG].forEach(g => g.connect(master));
+  setLevels();
+}
+function setLevels() {
+  if (!ctx) return;
+  wetG.gain.value = +$("wet").value; dryG.gain.value = +$("dry").value; clickG.gain.value = +$("click").value;
+}
+["wet", "dry", "click"].forEach(id => $(id).addEventListener("input", setLevels));
+
+// One plucked bass note, the whole loop long (a recorded loop of one note).
+function synthNote(sr, sec, f0) {
+  const n = Math.round(sec * sr), out = new Float32Array(n);
+  let ph = 0, lp = 0;
+  for (let i = 0; i < n; i++) {
+    const tt = i / sr;
+    ph += f0 / sr; if (ph >= 1) ph -= 1;
+    const saw = 2 * ph - 1, sq = ph < 0.5 ? 1 : -1;
+    const env = Math.min(1, tt / 0.004) * Math.exp(-tt * 1.6) * Math.min(1, (sec - tt) / 0.01);
+    const cut = 0.03 + 0.25 * Math.exp(-tt * 6);
+    lp += cut * ((0.7 * saw + 0.3 * sq) - lp);
+    out[i] = 0.7 * lp * env;
+  }
+  return out;
+}
+function blip(sr, hz) { const n = Math.round(0.03 * sr), o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = Math.sin(2 * Math.PI * hz * i / sr) * Math.exp(-i / sr * 120) * 0.5; return o; }
+function toBuf(data, twice) {   // twice: the loop twice in a row, so a read past the end runs on into the next pass
+  const n = data.length, b = ctx.createBuffer(1, twice ? 2 * n : n, ctx.sampleRate), ch = b.getChannelData(0);
+  ch.set(data); if (twice) ch.set(data, n);
+  return b;
+}
+function buildBuffers() {
+  const sr = ctx.sampleRate;
+  let mono;
+  if ($("src").value === "file" && fileBuf) {
+    mono = new Float32Array(fileBuf.length);
+    for (let c = 0; c < fileBuf.numberOfChannels; c++) { const d = fileBuf.getChannelData(c); for (let i = 0; i < d.length; i++) mono[i] += d[i] / fileBuf.numberOfChannels; }
+  } else mono = synthNote(sr, loopSec(), +$("note0").value);
+  srcBuf = toBuf(mono, true);
+  decBufs = {};
+  for (const N of DECIM) {   // sample-and-hold N samples at 48 kHz
+    const hold = Math.max(1, Math.round(N * sr / 48000)), o = new Float32Array(mono.length);
+    for (let i = 0; i < o.length; i++) o[i] = mono[i - (i % hold)];
+    decBufs[N] = toBuf(o, true);
+  }
+  clickHi = toBuf(blip(sr, 1600), false); clickLo = toBuf(blip(sr, 1000), false);
+}
+function playSeg(buf, off, when, dur, dest) {
+  const s = ctx.createBufferSource(), g = ctx.createGain();
+  s.buffer = buf; s.connect(g); g.connect(dest);
+  g.gain.setValueAtTime(0, when);
+  g.gain.linearRampToValueAtTime(1, when + FADE);
+  g.gain.setValueAtTime(1, when + dur);
+  g.gain.linearRampToValueAtTime(0, when + dur + FADE);
+  s.start(when, off, dur + FADE + 0.002);
+}
+function playOne(buf, when, dest) { const s = ctx.createBufferSource(); s.buffer = buf; s.connect(dest); s.start(when); }
+
+// One step of the pass (G steps, pedal grid). Running step t never resets while
+// the loop plays; a stutter replays the step before (within the pass).
+function scheduleStep(when) {
+  const v = V(), L = loopSec(), G = stepsG(L, v.half), stepDur = L / G;
+  const i = t % G, c = cellAt(v, t, st.srot, st.rrot), d = decAt(v, t, c, st.decOn, st.dr);
+  if (c !== 2) {
+    const src = c === 1 ? (i - 1 + G) % G : i;
+    playSeg(d ? decBufs[d] : srcBuf, src * stepDur, when, stepDur, wetG);
+  }
+  if ($("pulse").value === "step" && i > 0) playOne(clickLo, when, clickG);
+  ringQ.push({ when, t });
+  return stepDur;
+}
+function tick() {
+  const ahead = ctx.currentTime + 0.12, L = loopSec();
+  for (;;) {   // passes and steps in time order (a restart moves the steps onto a pass start)
+    if (Math.min(nextPass, nextStep) >= ahead) break;
+    if (nextPass <= nextStep + 1e-6) {
+      if (pendingRestart) { pendingRestart = false; t = 0; nextStep = nextPass; }
+      const pu = $("pulse").value;
+      playOne(clickHi, nextPass, clickG);
+      if (pu === "4") for (let q = 1; q < 4; q++) playOne(clickLo, nextPass + q * L / 4, clickG);
+      playSeg(srcBuf, 0, nextPass, L, dryG);
+      nextPass += L;
+      continue;
+    }
+    const d = scheduleStep(nextStep); nextStep += d; t++;
+  }
+  const v = V(), G = stepsG(L, v.half);
+  $("status").textContent = `playing · loop ${L.toFixed(2)} s · ${G} steps of ${Math.round(L / G * 1000)} ms`;
+}
+function start() {
+  ensureCtx(); ctx.resume();
+  buildBuffers();
+  t = 0; ringQ = []; pendingRestart = false;
+  nextPass = nextStep = ctx.currentTime + 0.08;
+  playing = true; $("play").textContent = "Stop";
+  tick(); timer = setInterval(tick, 25);
+  requestAnimationFrame(drawHead);
+}
+function stop() {
+  playing = false; clearInterval(timer); $("play").textContent = "Play"; $("status").textContent = "stopped";
+  if (ctx) { [wetG, dryG, clickG].forEach(g => g.disconnect()); makeBuses(); }   // cut what is already scheduled
+  cellEls.forEach(e => e.classList.remove("now"));
+}
+function togglePlay() { playing ? stop() : start(); }
+let lastNow = null;
+function drawHead() {
+  if (!playing) return;
+  const now = ctx.currentTime; let cur = null;
+  while (ringQ.length && ringQ[0].when <= now) cur = ringQ.shift();
+  if (cur) {
+    if (lastNow) lastNow.classList.remove("now");
+    const e = cellEls[cur.t % patL];
+    if (e) { e.classList.add("now"); lastNow = e; const box = $("pat"), r = e.parentElement; if (r.offsetTop < box.scrollTop || r.offsetTop > box.scrollTop + box.clientHeight - 30) box.scrollTop = r.offsetTop - 20; }
+  }
+  requestAnimationFrame(drawHead);
+}
+$("play").onclick = togglePlay;
+$("restart").onclick = () => { if (playing) pendingRestart = true; };
+const rebuild = () => { renderAll(); if (playing) { stop(); start(); } };
+const showLoop = () => { $("loopval").textContent = `${(+$("loopsec").value).toFixed(2)} s`; };
+$("loopsec").addEventListener("input", showLoop);
+$("loopsec").addEventListener("change", rebuild);
+$("note0").addEventListener("change", rebuild);
+$("src").addEventListener("change", rebuild);
+$("file").addEventListener("change", async e => {
+  const fl = e.target.files[0]; if (!fl) return;
+  ensureCtx();
+  try { fileBuf = await ctx.decodeAudioData(await fl.arrayBuffer()); $("src").value = "file"; $("status").textContent = `loaded ${fl.name} (${fileBuf.duration.toFixed(2)} s)`; rebuild(); }
+  catch (err) { $("status").textContent = "That file could not be decoded. Try a WAV or MP3."; }
+});
+showLoop();
+
+renderAll();
+})();
+</script>
