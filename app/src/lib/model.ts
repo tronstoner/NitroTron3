@@ -132,6 +132,19 @@ export function load(e: Editor, what: Loaded) {
     b.changed = false;
   } else b.loaded = before; // empty preset
 }
+/** What plays in a slot, to return to it later (undo). */
+export type Played = Pick<Bank, 'loaded' | 'playing' | 'changed'>;
+export const played = (b: Bank): Played => ({ loaded: b.loaded, playing: copy(b.playing), changed: b.changed });
+/** Returns to it; gives the sound it was made from, which still has to be changed to it. */
+export function playAgain(e: Editor, p: Played): Sound {
+  const b = bank(e);
+  b.loaded = p.loaded;
+  const from = copy(original(e) ?? p.playing);
+  b.playing = copy(p.playing);
+  b.changed = p.changed;
+  if (p.loaded.from === 'current') b.current = copy(p.playing);
+  return from;
+}
 export const canSave = (e: Editor) => e.link === 'connected' && !waits(e, e.slot);
 /** Saving over a different sound needs a second click. */
 export const overwrites = (e: Editor, n: 1 | 2) => {

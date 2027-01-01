@@ -113,6 +113,13 @@ export class Link {
   load(what: Loaded, sound: Sound) {
     this.send(what.from === 'example' ? `play ${writeSound(sound)}` : `load ${what.from === 'current' ? 0 : what.n}`);
   }
+  /** A preset as the pedal stores it, with the tapped tempo. */
+  stored(id: ModuleId, copy: number, n: number) {
+    return this.sounds[(PEDAL_MODULES.indexOf(id) * COPIES + copy) * SOUNDS_PER_COPY + n];
+  }
+  playStored(hex: string) {
+    this.send(`play ${hex}`);
+  }
   save(n: number) {
     this.send(`save ${n}`);
   }

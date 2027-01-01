@@ -78,7 +78,7 @@ export async function flash(usb: UsbDevice, data: ArrayBuffer, progress: (p: num
   });
   if (!writable) {
     throw new Error(
-      'This is the update mode of the chip, not of the pedal. Unplug the pedal, start it normally and hold both footswitches for 2 seconds.',
+      'This is the update mode of the chip, not of the pedal. Switch the pedal off and on, hold both footswitches for 2 seconds, then click "Try again". A new pedal needs the Daisy bootloader first: see INSTALL.md on GitHub.',
     );
   }
   const device = new dfuse.Device(usb, writable);

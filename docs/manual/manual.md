@@ -368,6 +368,10 @@ switch moves it to the next position.
 _Save_ stores the sound as preset 1 or 2. Each module has three examples. An
 example overwrites nothing until it is saved.
 
+The arrow next to the presets is _Undo_ (also Ctrl+Z, on a Mac Cmd+Z). Each click
+takes back one step made in the editor: a turn of a knob, a switch, a loaded sound,
+an overwritten preset, or a chosen module.
+
 ## Choosing modules
 
 1. Click the module at the position to change, then _Change_.

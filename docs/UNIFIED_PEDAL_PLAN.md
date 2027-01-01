@@ -167,6 +167,10 @@ transferred later: no write button, undo or discard.
   restart is sent together with Restart pedal, not before. Undo changes, or connecting
   again, goes back to what the pedal runs. Connecting shows only what is on this
   pedal, nothing of another one. (Before, the choice was stored at once.)
+- **Undo (builder, 2027-01-01):** one step at a time, button next to the presets and
+  Cmd / Ctrl + Z: knob, switch, loaded sound, overwritten preset, chosen module. Only
+  what was done in the editor, since the last connection. Not: what was done on the
+  pedal, a preset saved into an empty place (the firmware cannot empty one). No redo.
 - Without a pedal everything can be explored; connecting shows what the pedal has.
 - **Anything in several steps is guided (builder, 2027-01-01):** numbered steps, all
   visible from the start, one thing to do per step, a clear end. Written for players

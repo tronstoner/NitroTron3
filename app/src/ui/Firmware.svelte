@@ -2,7 +2,7 @@
   import { type BackupFile, fromFile, presetCount } from '../lib/backup.ts';
   import * as firmware from '../lib/firmware.ts';
   import { count, date, dateTime } from '../lib/format.ts';
-  import { editor, isVirtual, pedal, saveBackup, view } from './state.svelte.ts';
+  import { editor, forgetSteps, isVirtual, pedal, saveBackup, view } from './state.svelte.ts';
   import Update from './Update.svelte';
   import Warning from './WarningSign.svelte';
 
@@ -48,6 +48,7 @@
     busy = true;
     try {
       await pedal()!.restore({ setup: b.setup, sounds: b.sounds });
+      forgetSteps();
       said = 'The backup is on the pedal.';
       restoring = null;
     } catch (x) { refused = (x as Error).message; }
@@ -78,6 +79,7 @@
             <button class="btn main" data-act="update" disabled={!newest || upToDate || loading} onclick={() => begin(`Update to ${newest!.version}`, newest!.version, () => firmware.download(newest!))}>{upToDate ? 'Up to date' : 'Update'}</button>
             <label class={['btn', { off: loading }]}>Install from file<input type="file" accept=".bin" data-file="firmware" disabled={loading} onchange={fromDisk} /></label>
           </div>
+          {#if !connected}<p class="note">Firmware 0.5 or a new pedal: click "Update" without connecting first.</p>{/if}
         {/if}
       </section>
       <section>

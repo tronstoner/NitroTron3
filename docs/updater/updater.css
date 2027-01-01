@@ -172,3 +172,6 @@ input[type="file"] { font: inherit; font-size: 12px; text-transform: none; }
   #subnitro { letter-spacing: 3px; }
   body { font-size: 100%; }
 }
+
+/* pointer to the editor, which replaces this page from firmware 1.0 on */
+.newer { border: 4px solid #E00; padding: 10px 14px; margin: 0 0 26px; color: #000; text-shadow: none; }

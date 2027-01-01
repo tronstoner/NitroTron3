@@ -8,7 +8,7 @@
   import { isFree } from '../modules/vestige-time.ts';
   import { brightness, enclosure, fitText, HEAVY, INK, PAPER, rangeIcon, textWidth, torn } from './drawing.ts';
   import { POSITIONS } from './positions.ts';
-  import { type ControlId, editor, module, playing, setKnob, setSwitch, view } from './state.svelte.ts';
+  import { type ControlId, editor, module, playing, newTurn, setKnob, setSwitch, view } from './state.svelte.ts';
 
   const X = [90, 226, 362], KNOB_Y = [94, 258], SWITCH_Y = 410;
   const m = $derived(module()), s = $derived(playing()), knobs = $derived(m.knobs(s)), c = $derived(m.colours);
@@ -38,6 +38,7 @@
     if (touch && !(e.target as Element).closest('.grip')) return; // perhaps the start of scrolling
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
     view.selected = `k${i}`;
+    newTurn();
     drag = { i, y: e.clientY, from: toPosition(s.raw[i]), moved: false };
   }
   function move(e: PointerEvent) {
@@ -65,11 +66,14 @@
     });
   }
   const ARROWS: Record<string, number> = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 };
+  let lastKey = 0;
   function knobKey(e: KeyboardEvent, i: number) {
     const d = ARROWS[e.key];
     if (!d && e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
     view.selected = `k${i}`;
+    if (e.timeStamp - lastKey > 800) newTurn();
+    lastKey = e.timeStamp;
     if (d) setKnob(i, toRaw(clamp01(toPosition(s.raw[i]) + d * 0.025)));
   }
   function switchClick(e: MouseEvent, i: number) {

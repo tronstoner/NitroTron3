@@ -1,6 +1,6 @@
 <script lang="ts">
   import { bank, canSave, isOlder, overwrites } from '../lib/model.ts';
-  import { editor, load, module, save } from './state.svelte.ts';
+  import { canStepBack, editor, load, module, save, stepBack } from './state.svelte.ts';
 
   const b = $derived(bank(editor)), isChanged = $derived(b.changed);
   let asking = $state(0);                                  // the preset whose Save waits for a second click
@@ -14,9 +14,14 @@
   }
   // any other click withdraws the question
   const elsewhere = (e: MouseEvent) => { if (asking && !(e.target as Element).closest?.(`[data-save="${asking}"]`)) asking = 0; };
+  function shortcut(e: KeyboardEvent) {
+    if (e.key.toLowerCase() !== 'z' || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    stepBack();
+  }
 </script>
 
-<svelte:window onclickcapture={elsewhere} />
+<svelte:window onclickcapture={elsewhere} onkeydown={shortcut} />
 <div class="snds" role="group" aria-label="Sounds">
   {#each [0, 1, 2] as n (n)}
     <div class={{ on: isOn(n), asking: asking > 0 && asking === n }}>
@@ -26,6 +31,9 @@
       {#if n > 0}<button class="sv" data-save={n} disabled={!canSave(editor)} onclick={() => store(n as 1 | 2)}>{asking === n ? 'Overwrite?' : 'Save'}</button>{/if}
     </div>
   {/each}
+  <button class="back" data-act="back" disabled={!canStepBack()} onclick={stepBack}>
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 4L3 10l6 6M4 10h10a5.5 5.5 0 0 1 0 11H9" fill="none" stroke="currentColor" stroke-width="3" /></svg><small>Undo</small>
+  </button>
 </div>
 <div class="exs" role="group" aria-label="Example sounds">
   <span><b>Examples</b><small>{b.loaded.from === 'example' && isChanged ? 'changed' : ''}</small></span>

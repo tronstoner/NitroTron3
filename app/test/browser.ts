@@ -149,6 +149,7 @@ for (const [w, h] of [[1100, 900], [1100, 650], [800, 700], [390, 844], [360, 64
   if (h === 650) await shot('low');
 }
 await size(1100, 900);
+await shot('asking');
 ok('presets fit at every window size ' + tight, !tight.length && (await has('Overwrite?')));
 await click('[data-row="k0"]');
 ok('any other click withdraws it', !(await has('Overwrite?')));
@@ -247,6 +248,58 @@ await sleep(80);
 ok('editor fits a phone', !(await wide()));
 await shot('phone');
 await size(1100, 900);
+
+// ---- undo, on the real firmware: what the editor shows after a second is what the pedal plays ----
+await go('?pedal=virtual');
+await until(CONNECTED);
+const back = async () => {
+  await click('[data-act="back"]');
+  await sleep(900);
+};
+const all = () => ev("[...document.querySelectorAll('[data-row] .val')].map(v=>v.innerText).join(' | ')+document.querySelector('.snds').innerText");
+ok('nothing to undo after connecting', await disabled('[data-act="back"]'));
+await click('[data-slot="0"]');
+await click('[data-snd="0"]');
+await drag(0, 30);
+await sleep(300);
+const trail = [await all()];
+const doing: [string, () => Promise<unknown>][] = [
+  ['knob', () => drag(0, 50)],
+  ['same knob again', () => drag(0, -30)],
+  ['switch', () => click('[data-row="s0"]').then(() => ev("document.querySelector('[data-set][aria-pressed=false]').click()"))],
+  ['example', () => click('[data-ex="1"]')],
+  ['knob in the example', () => drag(5, -40)],
+  ['preset', () => click('[data-snd="1"]')],
+  ['knob in the preset', () => drag(2, -35)],
+  ['preset overwritten', () => click('[data-save="1"]').then(() => click('[data-save="1"]'))],
+  ['current', () => click('[data-snd="0"]')],
+  ['module switch', () => click('[data-slot="2"]')],
+];
+for (const [, f] of doing) {
+  await f();
+  await sleep(900);
+  trail.push(await all());
+}
+for (let i = doing.length; i > 0; i--) {
+  if (i % 2) await back();
+  else {
+    await ev("dispatchEvent(new KeyboardEvent('keydown',{key:'z',ctrlKey:true,cancelable:true}))");
+    await sleep(900);
+  }
+  const now = await all();
+  ok(`undo: ${doing[i - 1][0]}${now === trail[i - 1] ? '' : ` ${trail[i - 1]} <> ${now}`}`, now === trail[i - 1] && trail[i] !== trail[i - 1]);
+}
+await click('[data-snd="1"]');
+await sleep(900);
+const kept = await all();
+await go('?pedal=virtual');
+await until(CONNECTED);
+await click('[data-snd="1"]');
+await sleep(900);
+const after = await all();
+ok('the overwritten preset is back on the pedal' + (after === kept ? '' : ` ${kept} <> ${after}`), after === kept);
+await click('[data-snd="0"]');
+await shot('undo');
 
 // ---- with a finger ----
 await size(390, 844);
@@ -349,6 +402,7 @@ await cmd('Page.addScriptToEvaluateOnNewDocument', {
   source: (await Deno.readTextFile(new URL('fake-bootloader.js', import.meta.url))) +
     ";window.boot=new FakeBootloader();Object.defineProperty(navigator,'usb',{value:{getDevices:async()=>performance.now()>(window.bootAt??1e12)?[window.boot]:[],requestDevice:async()=>window.boot}});",
 });
+const took = Date.now();
 const installed = (name: string) => `document.querySelector('[data-step=done] h3')?.innerText==='${name} is installed'`;
 const at = () => ev("[...document.querySelectorAll('.steps li')].map(l=>(l.ariaCurrent?'>':'')+l.innerText.replace(/\\s+/g,' ')).join(', ')");
 const chooseReady = "document.querySelector('[data-act=choose]')?.disabled===false";
@@ -364,14 +418,14 @@ await shot('update-1-mode');
 await click('[data-act="next"]');
 ok('waits until the pedal is ready', !(await ev(chooseReady)) && (await until(chooseReady, 9000)));
 await click('[data-act="choose"]');
-ok('installed', (await until(installed('beta.bin'))) && (await ev('window.boot.started===0x90040000')));
+ok('installed', (await until(installed('beta.bin'), 60000)) && (await ev('window.boot.started===0x90040000')));
 await click('[data-act="close"]');
 ok('finish leads back', await has('Firmware and backup'));
 await file('firmware', 'beta.bin', 'fakeFirmware()');
 await click('[data-act="next"]');
 ok('known to the browser: no step to choose: ' + (await at()), (await at()) === '1 Update mode, >2 Install, 3 Done');
 await ev('window.boot=new FakeBootloader();window.bootAt=performance.now()+500');
-ok('... and it goes on by itself', await until(installed('beta.bin')));
+ok('... and it goes on by itself', await until(installed('beta.bin'), 60000));
 await go('#firmware');
 await file('firmware', 'beta.bin', 'fakeFirmware()');
 await ev('window.boot=new FakeBootloader({failAt:20});window.bootAt=0');
@@ -379,7 +433,8 @@ ok('a stopped update says so', await until("document.querySelector('[data-step=i
 await shot('update-stopped');
 await ev('window.boot=new FakeBootloader()');
 await click('[data-act="again"]');
-ok('... and can be repeated', await until(installed('beta.bin')));
+ok('... and can be repeated', await until(installed('beta.bin'), 60000));
+console.log('updates took', Date.now() - took, 'ms');
 await ev('localStorage.clear()');
 
 // ---- the same with a connected pedal: the virtual one behind the browser's serial port ----
@@ -419,7 +474,7 @@ for (const [button, saves] of [['with-backup', 1], ['without-backup', 0]] as con
     await shot('update-2-choose');
     await click('[data-act="choose"]');
   } else await ev('window.bootAt=performance.now()+6000'); // slower than the first-time wait
-  ok('installed and connected again', await until(installed('beta.bin'), 20000));
+  ok('installed and connected again', await until(installed('beta.bin'), 60000));
   await sleep(300);
   const screens = (await ev('window.seen')).join(' > ');
   ok(

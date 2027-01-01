@@ -5,7 +5,16 @@ export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function startChrome() {
   const profile = await Deno.makeTempDir();
   const chrome = new Deno.Command(CHROME, {
-    args: ['--headless=new', '--disable-gpu', '--remote-debugging-port=9388', `--user-data-dir=${profile}`, 'about:blank'],
+    args: [
+      '--headless=new',
+      '--disable-gpu',
+      '--disable-background-timer-throttling',
+      '--disable-renderer-backgrounding',
+      '--disable-backgrounding-occluded-windows',
+      '--remote-debugging-port=9388',
+      `--user-data-dir=${profile}`,
+      'about:blank',
+    ],
     stdout: 'null',
     stderr: 'null',
   }).spawn();

@@ -111,6 +111,7 @@
         <li>Connect the pedal to the computer with the USB cable and switch it on.</li>
         <li>Hold both footswitches for 2 seconds. Both LEDs flash alternately, then go out.</li>
       </ul>
+      <p class="note">New pedal? If the Daisy bootloader is installed, it is in update mode as soon as it is switched on: click "Next". If not, <a href="https://github.com/tronstoner/NitroTron3/blob/main/INSTALL.md" target="_blank" rel="noopener">install the bootloader first</a>.</p>
       <div class="row"><button class="btn main" data-act="next" onclick={next}>Next</button><button class="btn" data-act="cancel" onclick={cancel}>Cancel</button></div>
     {:else if step === 'choose'}
       <h3>Choose your pedal</h3>

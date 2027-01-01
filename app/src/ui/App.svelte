@@ -43,4 +43,10 @@
   <main>
     {#if view.page === 'settings'}<Settings />{:else if view.page === 'firmware'}<Firmware />{:else}<EditorPage />{/if}
   </main>
+  <footer>
+    NitroTron3 is a project of <a href="https://nitromahalia.net" target="_blank" rel="noopener">Nitro Mahalia</a>.
+    <a href="https://github.com/tronstoner/NitroTron3" target="_blank" rel="noopener">Source code on GitHub</a>, license GPL v3.
+    <a href="https://github.com/tronstoner/NitroTron3/issues" target="_blank" rel="noopener">Report a problem</a>.
+    Updates use <a href="https://github.com/devanlai/webdfu" target="_blank" rel="noopener">webdfu</a>.
+  </footer>
 </div>
