@@ -267,8 +267,10 @@ decides whether the rest makes sense:
    Sound as before?
    **A done 2027-01-01** (`84898f5`, builder: "looks good"), peaks of 1000:
    Vestige 554, Sprawl 497, Armitage 328; `stack_free` 14052 of 19792. Not known
-   whether Vestige was at its heaviest (two loops + rhythm). B also covers the
-   shared bypass, which A did not have yet.
+   whether Vestige was at its heaviest (two loops + rhythm).
+   **B run 2027-01-01** (`f9a3f62`): Mnemonic 548, Schism 538, Bordun 437;
+   `stack_free` 14188 of 19792. Builder's verdict on sound and shared bypass
+   still open. Start-up of the modules: A 1946 ms, B 61 ms.
 2. `task flash-unified`: starts with Bordun / Sprawl / Schism, footswitch presets,
    sounds still there after switching off. ChronoTron3's presets taken over?
 3. Listen while a sound is saved (3 s after the last change): any click or gap?
