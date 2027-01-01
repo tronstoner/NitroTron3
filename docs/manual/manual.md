@@ -343,6 +343,8 @@ controls, and it needs no installation.
 
 **<https://tronstoner.github.io/NitroTron3/editor/>**
 
+This manual can be downloaded there with _Manual (PDF)_.
+
 {{editor}}
 
 Connecting requires Chrome, Edge, or Opera on a computer. In other browsers, the

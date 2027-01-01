@@ -272,6 +272,10 @@ await size(390, 844);
 ok('firmware page fits a phone', !(await wide()));
 await size(1100, 900);
 
+// ---- the manual: from its published place next to the editor ----
+const manual = await ev("new URL(document.querySelector('[data-act=manual]').getAttribute('href'),'https://x/docs/editor/').pathname");
+ok('the manual is where the link leads', (await Deno.stat(new URL('../..' + manual, import.meta.url))).size > 100000);
+
 // ---- update, with a simulated bootloader ----
 await cmd('Page.addScriptToEvaluateOnNewDocument', {
   source: (await Deno.readTextFile(new URL('fake-bootloader.js', import.meta.url))) +
