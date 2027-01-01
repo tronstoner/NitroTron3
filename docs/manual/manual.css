@@ -46,3 +46,4 @@ table.divisions td, table.divisions td:first-child { width: auto; text-align: ce
 .types li { margin-bottom: 1mm; }
 h2 + p:has(+ figure), h2 + p { break-after: avoid; }
 p + h1 { margin-top: 10mm; }
+.new-page { break-before: page; margin-top: 0; }

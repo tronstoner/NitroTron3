@@ -277,7 +277,7 @@ plays its own rhythm. It depends on the division selected with Knob 2:
 <tr><th>Second line</th><td>1/2</td><td>1/2</td><td>3/4</td><td>1/1</td><td>1/2</td><td>3/4</td><td>1/1</td><td>1/1</td><td>3/4</td><td>1/1</td><td>3/2</td></tr>
 </table>
 
-## PLL types
+## PLL types {.new-page}
 
 With Switch 2 on DOWN, the input becomes a square wave that an oscillator tries to
 follow. Knob 3 selects one of 15 settings, left to right:
