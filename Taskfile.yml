@@ -39,7 +39,7 @@ tasks:
       - make PEDAL=chronotron3 program-dfu
 
   editor:
-    desc: Build the browser editor and show it at http://127.0.0.1:8791/editor.html (virtual pedal: the real firmware running on this computer)
+    desc: 'Build the browser editor and show it at http://127.0.0.1:8791/editor.html (virtual pedal: the real firmware running on this computer)'
     dir: app
     cmds:
       - deno task build
