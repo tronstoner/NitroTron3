@@ -343,7 +343,7 @@ controls, and it needs no installation.
 
 **<https://tronstoner.github.io/NitroTron3/editor/>**
 
-Click _Manual_ there to download this manual.
+Click _Manual_ there to open this manual.
 
 {{editor}}
 
