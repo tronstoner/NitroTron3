@@ -1,7 +1,7 @@
 /* The look: docs/mockups/editor.html, approved there first. */
 :root{--ink:#161616;--paper:#fff;--card:#f7f5ef;--red:#d9201a;--warn:#ffd400;--dirt-light:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='d' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .5' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .62 0 0 0 0 .62 0 0 0 -19 5.7'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23d)' opacity='.7'/%3E%3C/svg%3E");--dirt-dark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='d' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .5' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .08 0 0 0 0 .08 0 0 0 -19 5.7'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23d)' opacity='.7'/%3E%3C/svg%3E");--type:Arial,Helvetica,sans-serif;--fat:Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:#161616;color:var(--ink);font:400 15px/1.45 var(--type)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.45 var(--type)}
 .sheet{max-width:1080px;margin:0 auto;background:var(--paper);min-height:100vh;padding:0 28px 90px}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:14px 0 12px}
 h1{font:400 40px/.95 var(--fat);margin:0;letter-spacing:.5px;color:var(--red);text-shadow:2px 2px 0 var(--warn)}

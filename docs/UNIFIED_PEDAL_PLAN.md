@@ -217,7 +217,7 @@ Two typefaces only: Impact for names, Arial for everything else. No dotted lines
   with dirt, torn band with icon and name in the band's own colours, text on paper
   (builder: two flat colours are dull). `app/src/ui/ModuleBand.svelte`.
   A module always shows its colours, also when it is not selected (outline =
-  selected). The app itself stays black and white with a red misprint edge.
+  selected). The app itself stays black on white, without a dark page background (builder, 2027-01-01).
 - **Modules are chosen in a picker** with an overview of all six, not a drop-down.
 - **Wording = the user manual's style:** what a control does, range, noon. No
   slogans, no describing what the app does by itself ("saves itself"). Say what
