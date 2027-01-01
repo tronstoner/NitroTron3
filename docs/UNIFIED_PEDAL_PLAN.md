@@ -175,6 +175,8 @@ transferred later: no write button, undo or discard.
   Cmd / Ctrl + Z: knob, switch, loaded sound, overwritten preset, chosen module. Only
   what was done in the editor, since the last connection. Not: what was done on the
   pedal, a preset saved into an empty place (the firmware cannot empty one). No redo.
+- **Android:** connecting works over WebUSB (`app/src/lib/transport.ts`), tested by the
+  builder on a Pixel 6a (2027-01-01). Updating from a phone is not tested. No iPhone.
 - Without a pedal everything can be explored; connecting shows what the pedal has.
 - **Anything in several steps is guided (builder, 2027-01-01):** numbered steps, all
   visible from the start, one thing to do per step, a clear end. Written for players

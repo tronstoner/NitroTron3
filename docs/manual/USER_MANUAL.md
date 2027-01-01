@@ -406,7 +406,7 @@ Click _Manual_ there to open this manual.
 
 ![The editor](assets/editor.png){.screen}
 
-Connecting requires Chrome, Edge, or Opera on a computer. In other browsers, the
+Connecting requires Chrome, Edge, or Opera on a computer, or Chrome on Android. In other browsers, the
 editor shows the modules, but it cannot connect.
 
 ## Connecting

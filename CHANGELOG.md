@@ -16,7 +16,8 @@ Six modules in one firmware, and an editor in the browser:
   polymetric rhythm looper. Three of the six
   modules are loaded at a time and selected with Switch 3.
 - **Editor:** choose modules, edit sounds on the connected pedal in both directions, undo,
-  presets, example sounds, backup, and guided firmware updates.
+  presets, example sounds, backup, and guided firmware updates. Runs in Chrome, Edge, and
+  Opera on a computer, and in Chrome on Android.
 - **Input sensitivity,** for all modules together and for each one, with a level meter.
 - **New manual** for all six modules.
 

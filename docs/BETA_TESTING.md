@@ -3,7 +3,7 @@
 Thank you for testing. This version puts six modules into one firmware and adds an editor
 in the browser.
 
-- **Editor:** <https://tronstoner.github.io/NitroTron3/editor/> (Chrome, Edge, or Opera on a computer)
+- **Editor:** <https://tronstoner.github.io/NitroTron3/editor/> (Chrome, Edge, or Opera on a computer, or Chrome on Android)
 - **Manual:** click _Manual_ in the editor
 - **Installing:** page _Firmware and backup_ in the editor; details in [INSTALL.md](../INSTALL.md)
 
@@ -28,6 +28,8 @@ in the browser.
 
 - The example sounds are drafts.
 - Footswitch 1 has no function in BORDUN, SCHISM, and ARMITAGE yet.
+- ARMITAGE: the third voice (Switch 1 down: harmonics, spectral) is work in progress.
+- SCHISM will be reworked.
 - The selection of PLL settings in SCHISM and MNEMONIC may change.
 - The modules may still change until 1.0. Saved sounds can then sound different.
 
