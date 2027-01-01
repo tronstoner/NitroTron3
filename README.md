@@ -11,7 +11,7 @@ A DIY digital bass effects pedal built on the [Electro-Smith Daisy Seed](https:/
 **[Open the NitroTron3 editor](https://tronstoner.github.io/NitroTron3/editor/)**
 
 - **Six modules, one firmware:** BORDUN, SPRAWL, SCHISM, ARMITAGE, MNEMONIC, and VESTIGE. Three are loaded at a time and selected with Switch 3.
-- **The editor** chooses the modules, shows what every control does, turns knobs on the pedal from the screen and back, stores presets and backups, and installs updates. It needs Chrome, Edge, or Opera on a computer. Without a pedal, it can be explored in any browser.
+- **Browser editor:** choose modules, look up what each control does, edit sounds on the connected pedal, save presets and backups, install updates. Connecting a pedal requires Chrome, Edge, or Opera on a computer; without a pedal, the editor works in any browser.
 - **Bass and guitar** in one firmware, set in the editor.
 - [Manual (PDF)](docs/manual/USER_MANUAL.pdf) · [Installing](INSTALL.md) · [Notes for testers](docs/BETA_TESTING.md)
 

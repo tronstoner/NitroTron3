@@ -483,7 +483,7 @@ _Restore from file_ replaces everything on the pedal with the contents of a back
 
 Updates are installed in the editor, on the page _Firmware and backup_.
 
-The editor leads through the update step by step:
+The update has four steps:
 
 1. **Backup.** Connect the pedal, click _Update_, then _Save backup and update_. The
    browser saves one file with your modules, settings, and presets, or asks where to
@@ -513,7 +513,7 @@ with [Zadig](https://zadig.akeo.ie/).
 | **A knob does nothing** | The stored sound is playing. Turn the knob a little further. |
 | **The sound does not match the knobs** | The stored sound is playing, see _Stored settings and knob positions_. |
 | **The pedal does not appear in the browser** | Use a USB data cable, not a charging cable. Close other programs and browser tabs that use the pedal. |
-| **The editor says the pedal does not answer** | The firmware is older than 1.0. Update it. |
+| **Message: This pedal does not answer** | The firmware is older than 1.0. Update it. |
 | **A new module does not play** | Click _Restart pedal_. |
 | **Bordun or Schism jump between notes** | Set the instrument to bass or guitar in the editor. Play single notes: both track one note at a time. |
 | **Feedback does not stop** | Sprawl, Mnemonic: hold Footswitch 2. |
