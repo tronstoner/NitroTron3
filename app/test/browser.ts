@@ -2,8 +2,8 @@
 // on this computer (virtual.ts), and checks what happens. deno task browser [folder for screenshots]
 import { MODULE_IDS } from '../src/modules/index.ts';
 import { VirtualPedal } from '../virtual.ts';
+import { sleep, startChrome } from './chrome.ts';
 
-const CHROME = Deno.env.get('CHROME') ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const shots = Deno.args[0], root = new URL('../../docs/editor/', import.meta.url).pathname;
 const TYPES: Record<string, string> = { html: 'text/html', js: 'text/javascript', css: 'text/css' };
 const flash = await Deno.makeTempFile();
@@ -21,42 +21,7 @@ const server = Deno.serve({ port: 0, hostname: '127.0.0.1', onListen() {} }, asy
   }
 });
 const base = `http://127.0.0.1:${server.addr.port}/`;
-const profile = await Deno.makeTempDir();
-const chrome = new Deno.Command(CHROME, {
-  args: ['--headless=new', '--disable-gpu', '--remote-debugging-port=9388', `--user-data-dir=${profile}`, 'about:blank'],
-  stdout: 'null',
-  stderr: 'null',
-}).spawn();
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-let target: { webSocketDebuggerUrl: string } | undefined;
-for (let i = 0; i < 60 && !target; i++) {
-  await sleep(200);
-  try {
-    target = (await (await fetch('http://127.0.0.1:9388/json')).json()).find((x: { type: string }) => x.type === 'page');
-  } catch { /* not up yet */ }
-}
-const ws = new WebSocket(target!.webSocketDebuggerUrl);
-await new Promise((r) => (ws.onopen = r));
-let id = 0;
-// deno-lint-ignore no-explicit-any
-const waiting: Record<number, (v: any) => void> = {}, errors: string[] = [];
-ws.onmessage = (e) => {
-  const m = JSON.parse(e.data);
-  if (m.id) waiting[m.id](m.result);
-  else if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
-  else if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) errors.push(JSON.stringify(m.params.args));
-};
-// deno-lint-ignore no-explicit-any
-const cmd = (method: string, params = {}) =>
-  new Promise<any>((r) => {
-    waiting[++id] = r;
-    ws.send(JSON.stringify({ id, method, params }));
-  });
-const ev = async (x: string) => {
-  const r = await cmd('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true });
-  if (r.exceptionDetails) errors.push(x + ': ' + r.exceptionDetails.exception?.description);
-  return r.result.value;
-};
+const { cmd, ev, errors, stop } = await startChrome();
 const size = async (w: number, h: number) => {
   await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 500 });
   await sleep(120);
@@ -75,8 +40,6 @@ const go = async (path: string) => {
   for (let i = 0; i < 50 && !(await ev("!!document.querySelector('.pedal svg, .set')")); i++) await sleep(50);
   await sleep(100);
 };
-await cmd('Runtime.enable');
-await cmd('Page.enable');
 
 let bad = 0;
 const ok = (n: string, b: unknown) => {
@@ -360,12 +323,9 @@ for (const m of MODULE_IDS) {
 }
 ok('labels fit in every switch position ' + [...seen].slice(0, 5).join(' | '), !seen.size);
 ok('no errors ' + errors.slice(0, 5).join(' | '), !errors.length);
-ws.close();
-chrome.kill();
-await chrome.status;
+await stop();
 await pedal.stop();
 await server.shutdown();
 await Deno.remove(flash).catch(() => {});
-await Deno.remove(profile, { recursive: true }).catch(() => {});
 console.log(bad ? `${bad} FAILED` : 'ALL OK');
 Deno.exit(bad ? 1 : 0);

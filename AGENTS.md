@@ -46,6 +46,7 @@ Do not jump into code or propose changes without first understanding the project
 **Working on the browser editor** (`app/`), or changing what a control of a module does:
 - `docs/UNIFIED_PEDAL_PLAN.md` § 5 — behaviour, look, wording rules. Texts and value formulas per module: `app/src/modules/*.ts`.
 - After a change to a module's knob ranges: `tools/app-facts.sh`, then `task editor-test`, and correct the module file.
+- Any change to the editor's texts or look also changes the manual: `make manual-v1` (source `docs/manual/manual.md`, never edit `docs/manual/USER_MANUAL.md`).
 
 **Working on repo layout, `core/` vs `pedals/`, or a new pedal:**
 - `docs/ARCHITECTURE.md` — the platform/pedal/module seams and the block/module/mode/shell vocabulary.

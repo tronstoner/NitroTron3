@@ -1,7 +1,7 @@
 <!-- Vestige's Time knob: two behaviours on one knob, so it gets its own scale and an example. -->
 <script lang="ts">
   import { time } from '../lib/format.ts';
-  import { fit, isFree, periodMs, positionOf } from '../modules/vestige-time.ts';
+  import { fit, isFree, periodMs, positionOf, TIME_TEXT } from '../modules/vestige-time.ts';
 
   let { v, freeze }: { v: number; freeze: boolean } = $props();
   const PLAYED = 1200;
@@ -18,6 +18,7 @@
   <span class="bar"><i class={{ solid }} style:flex-basis="{((ms / longest) * 62).toFixed(1)}%"></i><span>{text}</span></span>
 {/snippet}
 
+<div class="time">
 <div class="scale">
   <i class="line"></i>
   {#each MARKS as [z, text] (z)}<i class="tick" style:left="{at(z)}%"></i><span class={{ left: z < -0.3, right: z > 0.3 }} style:left="{at(z)}%">{text}</span>{/each}
@@ -25,24 +26,22 @@
   <i class={['end', { solid: v >= 0.98 }]} style:right="0"></i><b style:right="0">Free</b>
   <i class="thumb" style:left="{thumb}%"></i>
 </div>
-{#if freeze}
-  <div>Freeze: the knob sets the time base for Knob 3. Left and right are the same.</div>
-{:else}
+{#if !freeze}
   <div class="bars">
     {@render bar('Played', PLAYED, `${time(PLAYED)} (example)`)}
     {#if !free}{@render bar('Knob', period, time(period))}{/if}
     {@render bar('Loop', loop, time(loop) + (free ? ', as played' : part[1] === 1 ? '' : `, ${part[0]} of the time`), true)}
   </div>
 {/if}
+</div>
+{#if freeze}<div>{TIME_TEXT.freeze}</div>{/if}
 <div class={{ dim: free }}>
-  <b>Between the end stops:</b> the knob sets a time from 5 ms to 8 s. Each phrase is fitted to that time or to 3/4, 2/3, 1/2, 1/3, 1/4, 1/6 or 1/8 of it,
-  whichever is closest. Playing loops follow the knob, their pitch stays.
+  <b>Between the end stops:</b> {TIME_TEXT.between}
 </div>
 <div class={['gap', { dim: !free }]}>
-  <b>At either end stop:</b> free. The loop is exactly as long as the phrase, up to 8 s, and its length becomes the new time. Loops already playing keep their
-  length. LED 1 is inverted.
+  <b>At either end stop:</b> {TIME_TEXT.ends}
 </div>
-<div class="gap">Three taps on FS1 set the time instead, until the knob is moved.</div>
+<div class="gap">{TIME_TEXT.tap}</div>
 
 <style>
   b { font: inherit; font-weight: 700; }

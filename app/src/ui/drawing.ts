@@ -31,9 +31,10 @@ export function tornClip(rough: number, seed: number, inset = 0, sides = false) 
   })`;
 }
 
-const canvas = document.createElement('canvas').getContext('2d')!;
+let canvas: CanvasRenderingContext2D | undefined;
 /** Width of a text in the pedal's label type. */
 export function textWidth(text: string, size: number) {
+  canvas ??= document.createElement('canvas').getContext('2d')!;
   canvas.font = '700 100px Arial,Helvetica,sans-serif';
   return (canvas.measureText(text).width * size) / 100;
 }
@@ -59,6 +60,12 @@ export function rangeIcon(k: Knob, r: number, colour: string) {
 /** Colours and dirt of a module's enclosure for an element with class "mc". */
 export const enclosureStyle = (c: { body: string; ink: string }) =>
   `--b:${c.body};--i:${c.ink};--dirt:var(--dirt-${brightness(c.body) < 0.3 ? 'light' : 'dark'})`;
+
+/** The small symbols of the control list, also used in the manual. `turned` = position of the switch. */
+export const knobSymbol = (k: Knob) => `${rangeIcon(k, 44, INK)}<circle r="19" fill="${k.type === 'unused' ? '#ddd' : '#aaa'}"/>`;
+export const switchSymbol = (turned: number) =>
+  `<rect x="-18" y="-48" width="36" height="96" rx="18" fill="#aaa"/><circle cy="${[-30, 0, 30][turned]}" r="18" fill="${INK}"/>`;
+export const FOOT_SYMBOL = `<circle r="44" fill="#aaa"/><circle r="25" fill="#fff" stroke="${INK}" stroke-width="7"/>`;
 
 export const brightness = (hex: string) => {
   const n = parseInt(hex.slice(1), 16);

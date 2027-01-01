@@ -151,6 +151,16 @@ ICON_SVGS = docs/assets/icon-ccw.svg docs/assets/icon-cw.svg docs/assets/icon-no
 $(ICON_SVGS) &: docs/gen_icons.py
 	python3 docs/gen_icons.py
 
+# Manual of the unified firmware (1.0): text docs/manual/manual.md, control tables
+# and pictures from the editor (app/manual.ts). Requires deno and Chrome as well.
+.PHONY: manual-v1
+manual-v1:
+	cd app && deno task build && deno task manual
+	cd docs/manual && pandoc USER_MANUAL.md --from gfm+attributes --pdf-engine=weasyprint \
+	  --css=manual.css --standalone \
+	  --metadata pagetitle="NitroTron3 — User Manual" -o USER_MANUAL.pdf
+	@echo "Wrote docs/manual/USER_MANUAL.pdf"
+
 docs/USER_MANUAL.pdf: docs/USER_MANUAL.md docs/manual.css \
                      docs/assets/pedal-mode-a.svg docs/assets/pedal-mode-b.svg docs/assets/pedal-mode-c.svg \
                      $(ICON_SVGS)

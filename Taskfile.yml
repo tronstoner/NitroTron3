@@ -49,7 +49,7 @@ tasks:
     desc: All tests of the browser editor (values against the module code, rules, types, operated in Chrome)
     cmds:
       - tools/app-facts.sh --check
-      - cd app && deno task test && deno task check && deno task build && deno task browser
+      - cd app && deno task test && deno task manual --check && deno task check && deno task build && deno task browser
 
   flash-unified:
     desc: Build + flash the unified pedal as it will ship (modules and bass / guitar stored on the pedal, set in the editor)

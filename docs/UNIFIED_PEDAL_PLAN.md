@@ -245,7 +245,8 @@ Each slice ends in something to try. **R** = builder review before going on.
    editor; none is in it yet, so only "Install from file" works.
 7. **Backup.** Save and restore one file (built 2026-12-31, `app/src/lib/backup.ts`).
    No copying between presets (builder: nobody asked for it).
-8. **Beta.** Release, manual from the description files, retire the old
+8. **Beta.** Release, manual from the description files (written 2027-01-01,
+   `docs/manual/`, `make manual-v1`; it always follows the editor), retire the old
    updater, clean up docs and superseded pedal targets (list first, delete only
    after a go).
 9. **After the beta.** Scenes on FS1. Hearing the modules in the browser without

@@ -28,3 +28,13 @@ export function fit(playedMs: number, periodMs_: number) {
   const target = Math.min(playedMs, periodMs_);
   return PARTS.reduce((a, b) => (Math.abs(b[1] * periodMs_ - target) < Math.abs(a[1] * periodMs_ - target) ? b : a));
 }
+
+/** What the knob does, for the editor and the manual. */
+export const TIME_TEXT = {
+  between:
+    'the knob sets a time from 5 ms to 8 s. Each phrase is fitted to that time or to 3/4, 2/3, 1/2, 1/3, 1/4, 1/6 or 1/8 of it, whichever is closest. Playing loops follow the knob, their pitch stays.',
+  ends:
+    'free. The loop is exactly as long as the phrase, up to 8 s, and its length becomes the new time. Loops already playing keep their length. LED 1 is inverted.',
+  tap: 'Three taps on FS1 set the time instead, until the knob is moved.',
+  freeze: 'Freeze: the knob sets the time base for Knob 3. Left and right are the same.',
+};

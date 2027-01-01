@@ -2,7 +2,7 @@
   import ControlText from './ControlText.svelte';
   import { nameOf } from '../lib/model.ts';
   import { reading } from '../modules/index.ts';
-  import { INK, rangeIcon } from './drawing.ts';
+  import { FOOT_SYMBOL, knobSymbol, switchSymbol } from './drawing.ts';
   import { type ControlId, editor, module, playing, view } from './state.svelte.ts';
 
   const m = $derived(module()), s = $derived(playing()), knobs = $derived(m.knobs(s));
@@ -18,13 +18,7 @@
 {#snippet icon(id: ControlId)}
   {const i = $derived(Number(id[1]))}
   <svg viewBox="-60 -60 120 120" aria-hidden="true">
-    {#if id[0] === 'k'}
-      {@html rangeIcon(knobs[i], 44, INK)}<circle r="19" fill={knobs[i].type === 'unused' ? '#ddd' : '#aaa'} />
-    {:else if id[0] === 's'}
-      <rect x="-18" y="-48" width="36" height="96" rx="18" fill="#aaa" /><circle cy={[-30, 0, 30][i < 2 ? s.sw[i] : editor.slot]} r="18" fill={INK} />
-    {:else}
-      <circle r="44" fill="#aaa" /><circle r="25" fill="#fff" stroke={INK} stroke-width="7" />
-    {/if}
+    {@html id[0] === 'k' ? knobSymbol(knobs[i]) : id[0] === 's' ? switchSymbol(i < 2 ? s.sw[i] : editor.slot) : FOOT_SYMBOL}
   </svg>
 {/snippet}
 

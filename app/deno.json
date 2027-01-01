@@ -7,7 +7,8 @@
     "test": "deno test -A --no-check test",
     "browser": "deno run -A test/browser.ts",
     "serve": "deno run -A serve.ts",
-    "test:web": "deno test -A --no-check test/values.test.ts test/model.test.ts test/firmware.test.ts"
+    "test:web": "deno test -A --no-check test/values.test.ts test/model.test.ts test/firmware.test.ts && deno task manual --check",
+    "manual": "deno run -A manual.ts"
   },
   "fmt": {
     "singleQuote": true,

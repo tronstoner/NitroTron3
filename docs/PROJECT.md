@@ -347,6 +347,7 @@ nobody will find.
 
 - `UNIFIED_PEDAL_PLAN.md` — **current (plan; slices 1 and 3 to 7 built, nothing run on a pedal yet; § "First test on the pedal").** One firmware with all six modules, chosen per SW3 slot in a browser app that also explains the modules, updates the firmware and manages presets: feasibility numbers, storage, app views, slices.
 - `../app/` — **current (slice 4 of `UNIFIED_PEDAL_PLAN.md`).** The browser editor (Svelte + TypeScript, built with deno into `docs/editor/`, not committed). Texts, values, colours and example sounds per module: `app/src/modules/*.ts`. `task editor` shows it, `task editor-test` runs its tests.
+- `manual/manual.md` — **current.** User manual of firmware 1.0 (the unified pedal), text by hand; control tables, symbols and pictures come from the editor (`app/manual.ts`), so the two always match. `make manual-v1` writes `manual/USER_MANUAL.md` + `.pdf`. Replaces `USER_MANUAL.md` (firmware up to 0.5) at the release.
 - `EXAMPLE_SOUNDS.md` — **current (drafts, not tuned by ear).** 18 named example sounds, three per module, to choose from in the browser editor.
 - `mockups/editor.html` — **historical (replaced by `app/`).** Clickable mockup of the browser editor (step 2 of `UNIFIED_PEDAL_PLAN.md`); nothing in it talks to a pedal, texts are drafts.
 - `NITROLAB.md` — **current.** The NitroLab test-bench pedal: working method (one main module on SW3 UP, variation / breakout discovery slots with sweepable controls, overload switch-off) and the current slot assignment.
