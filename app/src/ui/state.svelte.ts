@@ -160,11 +160,15 @@ export function save(n: 1 | 2) {
 }
 export function useModule(id: ModuleId) {
   model.useModule(editor, editor.slot, id);
-  link?.setup();
+  link?.choose();
 }
 export function setInstrument(i: Instrument) {
   editor.setup.instrument = i;
-  link?.setup();
+  link?.choose();
+}
+/** Forgets the changes that wait for a restart. */
+export function undo() {
+  link?.undo();
 }
 export function setSensitivity(id: ModuleId | 'all', db: number) {
   editor.setup.sensitivity[id] = db;

@@ -1,8 +1,11 @@
 // The connection to the pedal: the other end of pedals/unified/link.h, where the
 // protocol is described. The pedal has the last word; what the player just did
-// here is shown at once and not overwritten by an older answer.
+// here is shown at once and not overwritten by an older answer. Modules and bass /
+// guitar go to the pedal only together with the restart that applies them: until
+// then they are the editor's alone, and a new connection shows the pedal's own.
 import { MODULE_IDS, MODULES } from '../modules/index.ts';
 import type { Instrument, ModuleId } from '../modules/types.ts';
+import * as model from './model.ts';
 import { addBanks, bank, bankKey, copy, type Editor, type Loaded, type Sound, waits } from './model.ts';
 
 /** A USB port, or anything that behaves like one. */
@@ -60,6 +63,8 @@ export class Link {
 
   /** told to restart: what it still says no longer counts */
   private leaving = false;
+  /** modules or instrument were chosen here and wait for the restart */
+  private chosen = false;
   private n = 0;
   private sentAt = 0;
   private rest = '';
@@ -111,7 +116,18 @@ export class Link {
   save(n: number) {
     this.send(`save ${n}`);
   }
-  setup() {
+  choose() {
+    this.chosen = true;
+  }
+  /** Back to what the pedal runs. */
+  undo() {
+    const { setup, running } = this.e, stored = toBytes(this.setupHex);
+    model.undo(this.e);
+    this.chosen = false;
+    // a backup may have stored another setup
+    if (running.modules.some((m, i) => PEDAL_MODULES[stored[i]] !== m) || INSTRUMENTS[stored[3]] !== setup.instrument) this.setup();
+  }
+  private setup() {
     const s = this.e.setup;
     this.send(`setup ${s.modules.map((m) => PEDAL_MODULES.indexOf(m)).join(' ')} ${INSTRUMENTS.indexOf(s.instrument)}`);
   }
@@ -122,6 +138,7 @@ export class Link {
     this.send(`meter ${on ? 1 : 0}`);
   }
   restart() {
+    if (this.chosen) this.setup();
     this.send('restart');
     this.leaving = true;
   }
@@ -136,6 +153,7 @@ export class Link {
   }
   /** Sends everything; the pedal changes nothing before the last line. */
   async restore(b: Backup) {
+    this.chosen = false;
     let refused = '';
     const before = this.onRefused;
     this.onRefused = (what) => (refused = what);
@@ -185,6 +203,8 @@ export class Link {
         this.mismatch = Number(w[1]) !== PROTOCOL || PEDAL_MODULES.some((id, i) => v[7 + i] !== MODULES[id].revision);
         e.running = { modules: [0, 2, 4].map((i) => PEDAL_MODULES[v[i]]), copies: [v[1], v[3], v[5]], instrument: INSTRUMENTS[v[6]] };
         this.got = { identity: Number(w[1]) === PROTOCOL && e.running.modules.every(Boolean), setup: false };
+        // nothing of another pedal, or of trying things out without one, may remain
+        for (const b of Object.values(e.banks)) Object.assign(b, { loaded: { from: 'current' }, changed: false });
         break;
       }
       case 'U': {
@@ -193,10 +213,11 @@ export class Link {
         this.got.setup = true;
         if (this.stale(this.n)) break; // a newer choice is on its way
         const b = new Int8Array(toBytes(w[1]).buffer), id = (i: number) => PEDAL_MODULES[b[i]];
-        e.setup.modules = [id(0), id(1), id(2)];
-        e.setup.instrument = INSTRUMENTS[b[3]];
         e.setup.sensitivity.all = b[4];
         PEDAL_MODULES.forEach((m, i) => (e.setup.sensitivity[m] = b[5 + i]));
+        if (this.chosen) break;
+        e.setup.modules = [id(0), id(1), id(2)];
+        e.setup.instrument = INSTRUMENTS[b[3]];
         e.setup.copies = [b[11], b[12], b[13]];
         addBanks(e);
         break;
@@ -211,9 +232,9 @@ export class Link {
         const start = { knobs: [...MODULES[PEDAL_MODULES[Math.floor(c / COPIES)]].start], sw: [0, 0] as [number, number] };
         const b = (e.banks[key] ??= { current: start, presets: [null, null], loaded: { from: 'current' }, playing: copy(start), changed: false });
         if (j) b.presets[j - 1] = valid ? sound : null;
-        else if (valid) {
-          b.current = sound;
-          if (b.loaded.from === 'current') b.playing = copy(sound);
+        else {
+          b.current = valid ? sound : start;
+          if (b.loaded.from === 'current') b.playing = copy(b.current);
         }
         break;
       }

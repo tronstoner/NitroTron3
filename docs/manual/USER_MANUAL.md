@@ -437,6 +437,9 @@ example overwrites nothing until it is saved.
 2. Choose one of the six modules.
 3. Click _Restart pedal_. The pedal plays the old modules until then.
 
+_Undo changes_ returns to the modules and the instrument on the pedal. Changes are also
+dropped when the editor is disconnected before the restart.
+
 Presets stay with their module. They are still there when a module is loaded again
 later. The same module can be loaded at two or three positions, each with its own
 sounds. In Sprawl, Mnemonic, and Vestige these positions share loops and delay
@@ -505,6 +508,6 @@ with [Zadig](https://zadig.akeo.ie/).
 | **The sound does not match the knobs** | The stored sound is playing, see _Stored settings and knob positions_. |
 | **The pedal does not appear in the browser** | Use a USB data cable, not a charging cable. Close other programs and browser tabs that use the pedal. |
 | **The editor says the pedal does not answer** | The firmware is older than 1.0. Update it. |
-| **A new module does not play** | Click _Restart pedal_, or switch the pedal off and on. |
+| **A new module does not play** | Click _Restart pedal_. |
 | **Bordun or Schism jump between notes** | Set the instrument to bass or guitar in the editor. Play single notes: both track one note at a time. |
 | **Feedback does not stop** | Sprawl, Mnemonic: hold Footswitch 2. |

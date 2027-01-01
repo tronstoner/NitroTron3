@@ -190,6 +190,16 @@ ok(
     !(await disabled('[data-act=restart]')),
 );
 await shot('waiting');
+await click('[data-act="undo"]');
+ok('undo: back to the pedal', !(await has('needs restart')) && (await disabled('[data-act=restart]')) && !(await has('Until then')));
+await click('[data-slot="1"]');
+await click('[data-use="vestige"]');
+await click('[data-act="disconnect"]');
+await click('[data-act="connect"]');
+ok('connecting again: the pedal counts', (await until(CONNECTED)) && !(await has('needs restart')) && !(await has('VESTIGE')));
+await click('[data-slot="1"]');
+await click('[data-use="vestige"]');
+await shot('waits');
 await click('[data-act=restart]');
 ok('restart only on the button', await has('Pedal restarts'));
 ok('comes back by itself', await until(CONNECTED));

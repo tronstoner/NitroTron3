@@ -122,9 +122,9 @@ test('footswitches on the pedal show in the editor', async (flash) => {
 test('setup waits for the restart and survives it', async (flash) => {
   let { p, e, l } = await on(flash);
   model.useModule(e, 0, 'vestige');
-  l.setup();
+  l.choose();
   e.setup.instrument = 'guitar';
-  l.setup();
+  l.choose();
   l.sensitivity('all', -5);
   l.sensitivity('sprawl', 9);
   await sleep(300);
@@ -135,6 +135,54 @@ test('setup waits for the restart and survives it', async (flash) => {
   is('runs', e.running.modules[0] === 'vestige' && e.running.instrument === 'guitar' && !model.restartWaits(e) && e.setup.sensitivity.all === -5);
   l.update();
   is('update mode', (await p.code) === 11);
+});
+test('without a restart the pedal keeps its setup; undo and a new connection show it', async (flash) => {
+  const { p, e, l } = await on(flash), stored = l.backup().setup;
+  model.setKnob(e, 0, 0.3);
+  l.knob(0, 0.3);
+  model.useModule(e, 0, 'vestige');
+  e.setup.instrument = 'guitar';
+  l.choose();
+  l.sensitivity('all', 3); // the pedal answers with its setup
+  await sleep(900);
+  is('still chosen', model.waits(e, 0) && model.instrumentWaits(e) && e.setup.sensitivity.all === 3);
+  l.undo();
+  is('undone', !model.restartWaits(e) && e.setup.modules[0] === 'bordun' && e.setup.instrument === 'bass' && e.setup.sensitivity.all === 3);
+  is('sound kept', near(model.bank(e).playing.knobs[0], 0.3));
+  model.useModule(e, 1, 'armitage');
+  l.choose();
+  const again = new Link(e, p.port); // the same editor, connected again
+  again.start();
+  await sleep(1200);
+  is('the pedal counts', !model.restartWaits(e) && e.setup.modules[1] === 'sprawl' && again.backup().setup.slice(0, 8) === stored.slice(0, 8));
+  await p.off();
+});
+test('another pedal: nothing of the first one remains', async (flash) => {
+  const { p, e, l } = await on(flash), second = await Deno.makeTempFile();
+  await Deno.remove(second);
+  for (const slot of [0, 1]) {
+    model.setSwitch(e, 2, slot);
+    l.switchTo(2, slot);
+    model.setKnob(e, 0, 0.77);
+    l.knob(0, 0.77);
+    await sleep(60);
+    model.save(e, 1);
+    l.save(1);
+    await sleep(60);
+  }
+  await sleep(300);
+  await p.off();
+  const q = new Pedal(second);
+  e.link = 'none';
+  new Link(e, q.port).start();
+  await sleep(1500);
+  is('connected', e.link === 'connected');
+  for (const key of ['bordun/0', 'sprawl/0']) {
+    const b = e.banks[key];
+    is(key, !b.presets[0] && !near(b.current.knobs[0], 0.77) && !near(b.playing.knobs[0], 0.77) && b.loaded.from === 'current');
+  }
+  await q.off();
+  await Deno.remove(second).catch(() => {});
 });
 test('backup and restore', async (flash) => {
   const { p, e, l } = await on(flash);
@@ -150,7 +198,7 @@ test('backup and restore', async (flash) => {
   model.save(e, 1);
   l.save(1);
   model.useModule(e, 1, 'mnemonic');
-  l.setup();
+  l.choose();
   await sleep(200);
   await l.restore(b);
   await sleep(1300);

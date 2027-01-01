@@ -158,11 +158,15 @@ transferred later: no write button, undo or discard.
 - Same rules as the footswitches: "current" saves itself, changes to a loaded
   preset are temporary, Save stores to preset 1 / 2 (asks before overwriting).
 - **Nothing ever restarts the pedal by itself (builder).** A module or bass /
-  guitar choice is stored and waits; the app marks it "after restart" and the
+  guitar choice waits in the app; the app marks it "after restart" and the
   pedal keeps playing what is loaded until the player presses Restart pedal
-  (always in the same place, yellow while something waits) or power-cycles it.
+  (always in the same place, yellow while something waits).
   The "still running the old one" lines are yellow on black with a warning sign. Choosing the old one again
-  clears it. The firmware must not restart on a stored setup change either.
+  clears it. The firmware must not restart on a setup change either.
+- **The pedal counts, not the app (builder, 2027-01-01).** A choice that needs a
+  restart is sent together with Restart pedal, not before. Undo changes, or connecting
+  again, goes back to what the pedal runs. Connecting shows only what is on this
+  pedal, nothing of another one. (Before, the choice was stored at once.)
 - Without a pedal everything can be explored; connecting shows what the pedal has.
 - **Anything in several steps is guided (builder, 2027-01-01):** numbered steps, all
   visible from the start, one thing to do per step, a clear end. Written for players

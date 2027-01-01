@@ -5,9 +5,9 @@
   import Pedal from './Pedal.svelte';
   import Sounds from './Sounds.svelte';
   import Warning from './WarningSign.svelte';
-  import { nameOf, waits } from '../lib/model.ts';
+  import { nameOf, restartWaits, waits } from '../lib/model.ts';
   import { MODULES } from '../modules/index.ts';
-  import { editor, module } from './state.svelte.ts';
+  import { editor, module, undo } from './state.svelte.ts';
 
   let picking = $state(false), about = $state(false);
   const m = $derived(module());
@@ -28,7 +28,9 @@
     {#if about}<p>{m.about}</p>{/if}
     {#if twice}<p class="note">{m.name} is loaded more than once, with separate presets.{['sprawl', 'mnemonic', 'vestige'].includes(m.id) ? ' Loops and delay tails are shared.' : ''}</p>{/if}
     {#if waits(editor, editor.slot)}
-      <p class="wait"><Warning /><span>Restart the pedal to use {nameOf(editor, editor.slot)}. Until then, {MODULES[editor.running.modules[editor.slot]].name} plays in this position.</span></p>
+      <p class="wait"><Warning /><span>Restart the pedal to use {nameOf(editor, editor.slot)}. Until then, {MODULES[editor.running.modules[editor.slot]].name} plays in this position.</span><button class="btn" data-act="undo" onclick={undo}>Undo changes</button></p>
+    {:else if restartWaits(editor)}
+      <p class="wait"><Warning /><span>Other changes wait for a restart of the pedal.</span><button class="btn" data-act="undo" onclick={undo}>Undo changes</button></p>
     {/if}
     <Controls />
   </div>

@@ -1,9 +1,9 @@
 <script lang="ts">
   import Warning from './WarningSign.svelte';
   import { decibel } from '../lib/format.ts';
-  import { instrumentWaits, SENSITIVITY_MAX, waits } from '../lib/model.ts';
+  import { instrumentWaits, restartWaits, SENSITIVITY_MAX, waits } from '../lib/model.ts';
   import { MODULE_IDS, MODULES } from '../modules/index.ts';
-  import { editor, module, setInstrument, setSensitivity, view } from './state.svelte.ts';
+  import { editor, module, setInstrument, setSensitivity, undo, view } from './state.svelte.ts';
 
   // the meter: the input against the detection threshold of the playing module, in dB
   const METER_MIN = -40, METER_MAX = 30;
@@ -26,7 +26,9 @@
     {/each}
   </div>
   {#if instrumentWaits(editor)}
-    <p class="wait" style="margin-top:12px"><Warning /><span>Restart the pedal to switch to {setup.instrument}.</span></p>
+    <p class="wait" style="margin-top:12px"><Warning /><span>Restart the pedal to switch to {setup.instrument}.</span><button class="btn" data-act="undo" onclick={undo}>Undo changes</button></p>
+  {:else if restartWaits(editor)}
+    <p class="wait" style="margin-top:12px"><Warning /><span>Changed modules wait for a restart of the pedal.</span><button class="btn" data-act="undo" onclick={undo}>Undo changes</button></p>
   {/if}
   <h3>Input sensitivity</h3>
   <p>Higher: reacts to softer playing. Lower: ignores more noise. The volume does not change.</p>

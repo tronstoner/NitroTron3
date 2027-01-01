@@ -78,7 +78,7 @@ export const bank = (e: Editor, slot = e.slot) => e.banks[bankKey(e.setup.module
 
 const unused = (b: Bank, id: ModuleId) => !b.presets[0] && !b.presets[1] && same(b.current, { knobs: MODULES[id].start, sw: [0, 0] });
 /** Which copy each slot gets: AssignCopies() in harness.h. */
-function assignCopies(e: Editor, before: Setup) {
+function assignCopies(e: Editor, before: { modules: ModuleId[]; copies: number[] }) {
   const { modules, copies } = e.setup, none = -1;
   const taken = (slot: number, c: number) => modules.some((m, o) => o !== slot && m === modules[slot] && copies[o] === c);
   const lowest = (slot: number) => [0, 1, 2].find((c) => !taken(slot, c))!;
@@ -148,9 +148,16 @@ export function save(e: Editor, n: 1 | 2) {
 
 // ---- setup ----
 export function useModule(e: Editor, slot: number, id: ModuleId) {
-  const before: Setup = { ...e.setup, modules: [...e.setup.modules], copies: [...e.setup.copies] };
+  // with a pedal all changes reach it at once, with the restart: counted from what it runs
+  const from = attached(e) ? e.running : e.setup, before = { modules: [...from.modules], copies: [...from.copies] };
   e.setup.modules[slot] = id;
   assignCopies(e, before);
+  addBanks(e);
+}
+/** Modules and instrument as the pedal runs them. */
+export function undo(e: Editor) {
+  const r = e.running;
+  Object.assign(e.setup, { modules: [...r.modules], copies: [...r.copies], instrument: r.instrument });
   addBanks(e);
 }
 const attached = (e: Editor) => e.link === 'connected' || e.link === 'restarting';
