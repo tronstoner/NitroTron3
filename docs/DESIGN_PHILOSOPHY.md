@@ -214,7 +214,7 @@ Locked in 2027-01-01, from the retrospective on the unified pedal and editor.
   a test tool. Check the concept and the last integrated version before it
   becomes a feature, a label or a manual entry.
 - **Copy has a direction already:** the builder's introduction and module texts.
-  Keep their tone, philosophy and inspirational references (FreqBox, Memory Man,
+  Keep their tone, philosophy and inspirational references (FreqBox,
   Ray Gun Youth ...). When facts change, adjust those texts, don't replace them,
   and tell him what changed. The same goes for the look: no art or copy
   direction outside the established one.
