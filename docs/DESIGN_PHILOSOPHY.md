@@ -117,8 +117,9 @@ Consolidated 2026-10-03 from the agents' notes; open points settled 2026-10-07.
 
 - Input levels are low and instrument-dependent: passive bass ~0.02–0.1,
   guitar ~0.0015–0.03 (fast env). Onset / trigger thresholds default VERY low.
-- One firmware for bass and guitar (ChronoTron3): no instrument-specific
-  builds or constants; tune agnostically or adaptively.
+- One firmware for bass and guitar: tune agnostically or adaptively, no
+  instrument-specific builds. The only exception is the bass / guitar setting of
+  Bordun and Schism (pitch tracking, envelope, filter ranges; 2027-01-01).
 - Anything that depends on the real instrument (gates, onsets, envelopes):
   log on hardware early; host models (sines) miss real-signal behaviour.
 
@@ -145,6 +146,9 @@ Consolidated 2026-10-03 from the agents' notes; open points settled 2026-10-07.
   unwritten reads, non-finite samples) keep running. Hardening with tests
   happens only when he says an idea is locked in ("lock it in"). Making a
   prototype production-ready too early kills the project.
+  This is about sound and exploration. Storage, USB, the editor connection and
+  firmware updates are always tested: a fault there costs a player their sounds
+  or their pedal (2027-01-01).
 - Iteration speed matters: when only data changes (e.g. a rhythm set), no
   plumbing in between.
 - Builds (ChronoTron3): build WITHOUT DIAG and hand over
@@ -156,7 +160,8 @@ Consolidated 2026-10-03 from the agents' notes; open points settled 2026-10-07.
   verification level. Never push; never touch `main`; never bypass signing.
 - Never revert or discard work without explicit confirmation; on an
   ambiguous "revert", state target and scope first.
-- Docs are updated only when he says so.
+- Docs are updated when he says so, and always for what a change makes wrong
+  (`agents-instructions.md`).
 
 ## 12. Touch env — the standard envelope model
 

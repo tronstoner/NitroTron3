@@ -13,7 +13,7 @@ without memorising anything.
 | | Function |
 |-|-|
 | FS1 | The module's own: tap tempo, or scene on/off if the module has no tempo |
-| FS2 | On/off (bypass) |
+| FS2 | On/off (bypass). One state for the whole pedal: it stays the same when SW3 selects another module (builder, 2027-01-01) |
 | FS1 + FS2 short | Opens preset mode |
 | FS1 + FS2 held 2 s | Bootloader (only outside preset mode) |
 
