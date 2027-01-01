@@ -22,11 +22,11 @@ The current version is 1.0 beta. The last stable version is [0.5.1](https://gith
 
 **SCHISM.** Dynamic bass filter and digital distortion unit, with a fat pitch-tracked synth voice as a third drive option. The filter can self-oscillate in a controlled manner — singing-into-screaming textures that play well into a downstream overdrive or fuzz. Another drive option is a PLL after the Parasit Studio Ray Gun Youth. The phaser is provisional and likely to be replaced with a different effect once a fitting one is found.
 
-**ARMITAGE.** A polyphonic synth voice without pitch tracking. The input is split into 84 frequency bands, and each band drives its own oscillator: FM, wavetables, or the harmonics of the instrument itself. Chords, bends, and noise are followed without note detection. The touch envelope stays with the string over the whole note, so muting it softly is part of the playing.
+**ARMITAGE.** A polyphonic synth voice without pitch tracking; chords work. The input is split into 84 frequency bands, and each band has its own oscillator. The sound comes from FM, wavetables, or the harmonics of the input.
 
-**MNEMONIC.** A tap-tempo delay in the tradition of the Electro-Harmonix Memory Man and Deluxe Memory Boy. Changing the delay time bends the pitch. Saturation, filtering, and wear sit inside the feedback loop: the longer it rings, the further the sound ages. Two delay lines can interlock into one rhythm; loop, freeze, and spin-up are under the foot.
+**MNEMONIC.** A tap-tempo delay inspired by the Electro-Harmonix Memory Man and Deluxe Memory Boy. Changing the delay time bends the pitch. The repeats are saturated and filtered on every pass. With two delay lines, loop, and freeze.
 
-**VESTIGE.** An automatic looper and freeze. It records each phrase as it is played and keeps what is left of it: one loop, two loops that drift against each other, or a frozen fragment. Rhythms from traditional timelines, slow decay, playback errors, or a shutter take the loops apart again.
+**VESTIGE.** An automatic looper and freeze. It records phrases without a footswitch and plays one loop, two loops, or a frozen sound. Loops can play in rhythms, fade out, or be chopped by a shutter.
 
 All controls are described in the [manual](docs/manual/USER_MANUAL.pdf).
 
