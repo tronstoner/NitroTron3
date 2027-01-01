@@ -31,10 +31,11 @@
   <div class="play" role="group" aria-label="Play">
     {#each [0, 1, 2] as n (n)}
       <button data-snd={n} aria-pressed={isOn(n)} disabled={n > 0 && !b.presets[n - 1]} onclick={() => load(n === 0 ? { from: 'current' } : { from: 'preset', n: n as 1 | 2 })}>
-        {n === 0 ? 'No preset' : `Preset ${n}`}{#if stateText(n)}<small>{stateText(n)}</small>{/if}
+        Preset {n}{#if stateText(n)}<small>{stateText(n)}</small>{/if}
       </button>
     {/each}
   </div>
+  <p>{b.loaded.from === 'current' ? 'Keeps every change.' : 'Changes are lost unless they are saved.'}</p>
   <b>{asking ? '' : 'Save as'}</b>
   <div class="save" role="group" aria-label="Save as">
     {#if asking}

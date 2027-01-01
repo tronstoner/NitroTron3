@@ -22,8 +22,8 @@ Six modules in one firmware, and an editor in the browser:
 ### Changed
 
 - **Bass and guitar in one firmware,** set in the editor. No separate guitar build.
-- **Presets:** two per module, saved and loaded with both footswitches, in addition to the
-  current sound. They replace the 24 global presets, which are not carried over.
+- **Presets:** two per module, saved and loaded with both footswitches, and preset 0,
+  which keeps every change automatically. They replace the 24 global presets, which are not carried over.
 - **SPRAWL:** tap tempo and freeze on Footswitch 1; bucket-brigade and worn tape instead of
   the glitch texture; at noon, Knob 2 keeps the grains running on the live input.
 - **SCHISM:** a PLL after the Parasit Studio Ray Gun Youth replaces the octave-fuzz and

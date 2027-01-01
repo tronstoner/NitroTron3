@@ -1,6 +1,6 @@
 // The editor's state and its rules, without any drawing. The rules are the
 // firmware's (pedals/unified/harness.h, docs/HARNESS_CONCEPT.md):
-//  - "Current" keeps every change. A loaded preset or example can be changed too,
+//  - Preset 0 ("current" here) keeps every change. A loaded preset or example can be changed too,
 //    but only until something else is loaded, unless it is saved.
 //  - Sounds belong to a module copy (Sprawl, Sprawl 2), not to an SW3 position.
 //  - Modules and bass / guitar are read when the pedal starts. Changing them

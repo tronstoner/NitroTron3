@@ -168,8 +168,9 @@ transferred later: no write button, undo or discard.
   again, goes back to what the pedal runs. Connecting shows only what is on this
   pedal, nothing of another one. (Before, the choice was stored at once.)
 - **Below the pedal (builder, 2027-01-01):** one line per action, each with its name: Play
-  (No preset, Preset 1, Preset 2), Save as, Examples. Loading and saving never share a
-  button. "No preset" = the current sound.
+  (Preset 0, 1, 2), Save as, Examples. Loading and saving never share a
+  button. Preset 0 = the working sound (preset zero);
+  this is its only name for players.
 - **Undo (builder, 2027-01-01):** one step at a time, button next to the presets and
   Cmd / Ctrl + Z: knob, switch, loaded sound, overwritten preset, chosen module. Only
   what was done in the editor, since the last connection. Not: what was done on the

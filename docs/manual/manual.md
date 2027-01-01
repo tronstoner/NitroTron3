@@ -299,11 +299,11 @@ If Vestige records too easily or not at all, set the input sensitivity in the ed
 
 # Presets
 
-Every module has its current sound and two presets. The current sound is stored
-automatically, presets are saved by hand. A preset contains all knobs, Switch 1, Switch
+Every module has preset 0, preset 1, and preset 2. Preset 0 is the starting point: it
+keeps every change automatically. Presets 1 and 2 change only when they are saved. A preset contains all knobs, Switch 1, Switch
 2, and the tapped tempo. Recorded loops, frozen sounds, and bypass are not stored.
 
-The pedal always starts with the current sound, switched on. On / off applies to the
+The pedal always starts with preset 0, switched on. On / off applies to the
 whole pedal: it stays the same when Switch 3 selects another module.
 
 ## Preset mode
@@ -315,7 +315,7 @@ preset mode is open. It stays open until one of these is done:
 |---|---|
 | **Footswitch 1 or 2, tap** | Loads preset 1 or 2. |
 | **Footswitch 1 or 2, hold** | Saves the sound to preset 1 or 2 after 1.5 s. The LED on that side starts to blink when it is saved. |
-| **Footswitch 1 + 2** | Returns to the current sound. |
+| **Footswitch 1 + 2** | Returns to preset 0. |
 
 An empty preset cannot be loaded; preset mode stays open.
 
@@ -324,7 +324,7 @@ An empty preset cannot be loaded; preset mode stays open.
 | **Both flash alternately** | Preset mode is open. |
 | **One on, 1 s** | Preset 1, left, or preset 2, right, is loaded. |
 | **One blinks, 2 s** | Saved to preset 1, left, or preset 2, right. |
-| **Both on, 1 s** | Current sound. |
+| **Both on, 1 s** | Preset 0. |
 
 ## Changing a preset
 
@@ -367,8 +367,8 @@ switch moves it to the next position.
 
 Below the pedal:
 
-- **Play:** _No preset_ plays the current sound. _Preset 1_ and _Preset 2_ load a preset.
-  _changed_ means: the preset was changed and not saved.
+- **Play:** loads preset 0, 1, or 2. _changed_ means: the preset was changed and not
+  saved.
 - **Save as:** stores what is playing as preset 1 or 2.
 - **Examples:** three sounds per module. An example overwrites nothing until it is saved.
 - **Undo** (also Ctrl+Z, on a Mac Cmd+Z): takes back one step made in the editor, which is a

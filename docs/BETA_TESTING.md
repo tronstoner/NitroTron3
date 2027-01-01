@@ -20,7 +20,7 @@ in the browser.
 2. **The new modules:** ARMITAGE, MNEMONIC, VESTIGE. In the editor, click a loaded module,
    then _Change_, then _Restart pedal_.
 3. **Presets with the footswitches,** as in rehearsal: press both together, then hold one to
-   save or tap it to load.
+   save or tap it to load. Both together again: back to preset 0.
 4. **The editor while playing:** turn knobs on the screen and on the pedal.
 5. **Input sensitivity** (page _Settings_), if a module reacts too early, too late, or not at all.
 
