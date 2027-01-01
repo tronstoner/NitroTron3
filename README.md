@@ -14,19 +14,12 @@ The current version is 1.0 beta. The last stable version is [0.5.1](https://gith
 
 ## Modules
 
-**BORDUN.** A second voice bound to the instrument: sometimes a shadow, sometimes a fixed point. Inspired by a specific use of the Moog Moogerfooger FreqBox MF-107, BORDUN places an envelope-gated oscillator beside the dry signal, without forcing it into conventional synth behaviour. It can follow the played pitch, lock notes into a chosen octave, or hold a drone while the instrument moves around it. Use it for clean intervals, fifths and octaves, detuned bodies, unstable chords, or FM rupture. Before overdrive or fuzz, both voices fuse into a single larger sound.
-
-**SPRAWL.** A granular delay and texture system for sounds that refuse to stay where they were played. An 8-second rolling buffer is cut into grains that can drift, reverse, scatter, repeat, stretch, and lose their original pitch. The texture stages add crush, fold, bucket-brigade failure, worn tape, or ring modulation, on the grains or on the live input. Feedback turns fragments into clouds; frequency shifting inside the loop makes each return less related to the source until the material spreads beyond recognition.
-
-**SCHISM.** A signal divided, damaged, and rebuilt: drive first, then filter. Wavefolding, harmonic shaping, a PLL after the Parasit Studio Ray Gun Youth, and a pitch-tracked synth voice feed a Moog-style ladder, formant filter, or phaser. The filters range from movement and emphasis to resonance and controlled self-oscillation. SCHISM is equally suited to precise harmonic construction and the point where the sound starts to come apart. The phaser is provisional and may be replaced in a future firmware release.
-
-**ARMITAGE.** A polyphonic synth voice without pitch tracking. The input is split into 84 frequency bands, and each band drives its own oscillator: FM, wavetables, or the harmonics of the instrument itself. Chords, bends, and noise are followed without note detection. The touch envelope stays with the string over the whole note, so muting it softly is part of the playing.
-
-**MNEMONIC.** A tap-tempo delay in the tradition of the Electro-Harmonix Memory Man and Deluxe Memory Boy. Changing the delay time bends the pitch. Saturation, filtering, and wear sit inside the feedback loop: the longer it rings, the further the sound ages. Two delay lines can interlock into one rhythm; loop, freeze, and spin-up are under the foot.
-
-**VESTIGE.** An automatic looper and freeze. It records each phrase as it is played and keeps what is left of it: one loop, two loops that drift against each other, or a frozen fragment. Rhythms from traditional timelines, slow decay, playback errors, or a shutter take the loops apart again.
-
-All controls of each module are described in the [manual](docs/manual/USER_MANUAL.md).
+- **BORDUN.** A second voice bound to the instrument: sometimes a shadow, sometimes a fixed point.
+- **SPRAWL.** A granular delay and texture system for sounds that refuse to stay where they were played.
+- **SCHISM.** A signal divided, damaged, and rebuilt: drive first, then filter.
+- **ARMITAGE.** A polyphonic synth voice without pitch tracking.
+- **MNEMONIC.** A tap-tempo delay in the tradition of the Electro-Harmonix Memory Man and Deluxe Memory Boy.
+- **VESTIGE.** An automatic looper and freeze.
 
 ## Editor
 
@@ -34,71 +27,25 @@ All controls of each module are described in the [manual](docs/manual/USER_MANUA
   <a href="https://tronstoner.github.io/NitroTron3/editor/"><img src="docs/manual/assets/editor.png" alt="The editor: the pedal with its controls, the three loaded modules, and the presets" width="700"></a>
 </p>
 
-- Choose the three modules
-- Look up what each control does
-- Edit sounds on the connected pedal, with undo
-- Save presets and backups
-- Set bass or guitar and the input sensitivity
-- Install updates
-
-Connecting a pedal requires Chrome, Edge, or Opera on a computer. Without a pedal, the editor works in any browser.
-
-## Presets
-
-Every module has three presets. Changes to preset 0 are stored automatically. Presets 1 and 2 are saved and loaded with both footswitches or in the editor.
-
-## Get the firmware
-
-**1.0 beta:** install it with the [editor](https://tronstoner.github.io/NitroTron3/editor/), page _Firmware and backup_.
-
-**0.5.1:** install it with the [old updater](https://tronstoner.github.io/NitroTron3/updater/).
-
-New pedals need the Daisy bootloader once: see [`INSTALL.md`](INSTALL.md), also for installing with `dfu-util`. Binaries, manual, and licenses are attached to every [release](https://github.com/tronstoner/NitroTron3/releases).
+Choose modules, edit sounds on the connected pedal, save presets and backups, install updates. Connecting a pedal requires Chrome, Edge, or Opera on a computer. Without a pedal, the editor works in any browser.
 
 ## Hardware
 
 - [Daisy Seed 65 MB](https://electro-smith.com/products/daisy-seed) (STM32H750, 480 MHz Cortex-M7, 32-bit float, 48 kHz audio; 64 MB QSPI flash variant)
 - [Hothouse DSP Pedal Kit](https://shop.clevelandmusicco.com/products/hothouse-digital-signal-processing-platform-kit) (6 knobs, 3x 3-position toggles, 2 footswitches, LED, true-bypass relay, enclosure)
 
-## Repository
-
-```
-NitroTron3/
-├── pedals/
-│   ├── unified/        # NitroTron3 1.0: all six modules in one firmware
-│   ├── nitrotron3m/    # BORDUN and SCHISM as modules
-│   ├── chronotron3/    # SPRAWL, MNEMONIC, and VESTIGE
-│   ├── nitrolab/       # test bench; ARMITAGE
-│   └── nitrotron3/     # firmware 0.5
-├── src/core/           # shared DSP blocks, math, control reading
-├── app/                # browser editor (TypeScript, Svelte)
-├── docs/               # manual, specs, plans, research
-├── tools/              # tests on the computer, logging, scripts
-├── lib/HothouseExamples/   # submodule with libDaisy and DaisySP
-└── .agents/skills/     # recipes for AI agents
-```
-
-Start with [`docs/PROJECT.md`](docs/PROJECT.md) for the documentation, and with [`AGENTS.md`](AGENTS.md) for working with AI agents.
-
 ## Building
-
-Clone with submodules and build the libraries once:
 
 ```sh
 git clone --recurse-submodules https://github.com/tronstoner/NitroTron3.git
 cd NitroTron3
-make -C lib/HothouseExamples/libDaisy
-make -C lib/HothouseExamples/DaisySP
-```
-
-Build the firmware. To install it, hold both footswitches for 2 seconds first:
-
-```sh
+make -C lib/HothouseExamples/libDaisy     # once
+make -C lib/HothouseExamples/DaisySP      # once
 make PEDAL=unified
-make PEDAL=unified program-dfu
+make PEDAL=unified program-dfu            # hold both footswitches for 2 seconds first
 ```
 
-The editor needs [Deno](https://deno.com). With [Task](https://taskfile.dev), `task editor` builds it and shows it at <http://127.0.0.1:8791/>; `task --list` shows all other commands.
+The firmware is in `pedals/unified/`, the editor in `app/`. Documentation for developers starts with [`docs/PROJECT.md`](docs/PROJECT.md).
 
 ## Acknowledgments
 
@@ -111,14 +58,3 @@ The editor needs [Deno](https://deno.com). With [Task](https://taskfile.dev), `t
 ## Trademarks
 
 All product names, trademarks, and registered trademarks are property of their respective owners. References are for descriptive and educational purposes only — this project is not affiliated with or endorsed by any mentioned company.
-
-## Updating dependencies
-
-```sh
-cd lib/HothouseExamples
-git pull
-git submodule update --recursive
-cd ../..
-make -C lib/HothouseExamples/libDaisy clean && make -C lib/HothouseExamples/libDaisy
-make -C lib/HothouseExamples/DaisySP clean && make -C lib/HothouseExamples/DaisySP
-```
