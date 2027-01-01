@@ -31,7 +31,7 @@ export const playing = () => {
 // ---- the pedal ----
 /** ?pedal=virtual: the firmware running on this computer instead of a pedal (app/virtual.ts). */
 export const isVirtual = new URLSearchParams(location.search).get('pedal') === 'virtual';
-const finder: Finder = isVirtual ? virtual : usb;
+const finder: Finder = isVirtual ? virtual : usb();
 export const canConnect = isVirtual || usbSupported();
 let link: Link | null = null, close = () => {};
 export const pedal = () => link;
@@ -82,7 +82,7 @@ export function disconnect() {
 /** Opens a pedal the player allowed before; also when it is plugged in later. */
 export function connectKnown() {
   attach(finder.known, false);
-  (navigator as unknown as { serial?: EventTarget }).serial?.addEventListener('connect', () => attach(finder.known, false));
+  finder.onPlugged(() => attach(finder.known, false));
 }
 export function restart() {
   if (editor.link !== 'connected') return;
